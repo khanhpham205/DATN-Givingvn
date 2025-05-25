@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react"
 import  KYC_Step1   from "../components/step1.component";
 import  KYC_Step2   from "../components/step2.component";
-import  KYC_Step3   from "../components/step3.component";
+import  KYC_Step3   from "../components/step3new.component";
 import  KYC_Process from "../components/process.component";
 import { Button }   from "react-bootstrap";
 import axios from "axios";

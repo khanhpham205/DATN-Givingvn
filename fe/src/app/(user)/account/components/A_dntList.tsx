@@ -16,7 +16,7 @@ export default function Account_donationList() {
         //call api cac thong tin tu thien cua nguoi dung
     },[])
    
-    return(<div className="fullcol"  style={{userSelect:'none'}}>
+    return(<div className="fullcol select-nonenone ">
         <h1>Danh sách từ thiện </h1>
         <Table striped bordered hover size="sm" >
             <thead>

@@ -1,7 +1,6 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 "use client";
 import { useEffect, useRef, useState } from "react";
-// import * as faceapi from "face-api.js";
 import { Button } from "react-bootstrap";
 import VisibilityIcon from '@mui/icons-material/Visibility';
 import ToggleButton from '@mui/material/ToggleButton';
@@ -88,8 +87,12 @@ export default function KYC_Step3(prop: KYC_Step_Props) {
         if (!videoRef.current) return;
         const stream = videoRef.current.srcObject as MediaStream;
         if (!stream) return;
+        const recorder = new MediaRecorder(stream, {
+            mimeType: "video/webm",
+            videoBitsPerSecond: 2500000, // điều chỉnh bitrate cho phù hợp
+        });
 
-        const recorder = new MediaRecorder(stream);
+        // const recorder = new MediaRecorder(stream);
         const chunks: Blob[] = [];
 
         recorder.ondataavailable = (e) => {
@@ -108,29 +111,29 @@ export default function KYC_Step3(prop: KYC_Step_Props) {
             
             form.append('video',blob,'recorded_video.webm')
 
-            const fe = await fetch(`http://localhost:9000/user/userkyc3`,{
-                method:'POST',
-                headers:{
-                    'authorization': `Bearer ${jwt}`,
-                },
-                body:form
-            })
+            // const fe = await fetch(`http://localhost:9000/user/userkyc3`,{
+            //     method:'POST',
+            //     headers:{
+            //         'authorization': `Bearer ${jwt}`,
+            //     },
+            //     body:form
+            // })
 
-            if(await fe.status == 200){
-                stopRecording()
-                prop.check()
-                router.push('/account')
-                return;
-            }else if(await fe.status==405){
-                recordErr.current = 'Phát hiện deepface'
-                return;
-            }else if(await fe.status==402){
-                recordErr.current = 'Phát hiện deepface'
-                return;
-            }else if(!recordErr.current && !userstop.current){
-                setWarning('xác thực thất bại')
-                startRecording()                
-            }
+            // if(await fe.status == 200){
+            //     stopRecording()
+            //     prop.check()
+            //     router.push('/account')
+            //     return;
+            // }else if(await fe.status==405){
+            //     recordErr.current = 'Phát hiện deepface'
+            //     return;
+            // }else if(await fe.status==402){
+            //     recordErr.current = 'Phát hiện deepface'
+            //     return;
+            // }else if(!recordErr.current && !userstop.current){
+            //     setWarning('xác thực thất bại')
+            //     startRecording()                
+            // }
         };
 
         recorder.start();
@@ -150,7 +153,7 @@ export default function KYC_Step3(prop: KYC_Step_Props) {
         }
     };
 
-    useEffect(() => {
+    useEffect(()=>{
         const loadModels = async () => {
             await Promise.all([
                 faceapi.nets.tinyFaceDetector.loadFromUri("/face_models/tiny_face_detector"),
@@ -159,7 +162,9 @@ export default function KYC_Step3(prop: KYC_Step_Props) {
             ]);
         };
         loadModels();
+    },[])
 
+    useEffect(() => {
         return () => {
             if (cameraStream) {
                 cameraStream.getTracks().forEach((track) => track.stop());
@@ -206,7 +211,7 @@ export default function KYC_Step3(prop: KYC_Step_Props) {
                 }
             }
 
-            if (IsRecording && Date.now() - lastFaceDetected > 2000) {
+            if (IsRecording && Date.now() - lastFaceDetected > 5000) {
                 stopRecording();
                 recordErr.current='Dừng quay video'
             }
@@ -221,7 +226,7 @@ export default function KYC_Step3(prop: KYC_Step_Props) {
         animationId = requestAnimationFrame(detectLoop);
 
         return () => cancelAnimationFrame(animationId);
-        
+
     }, [camIsOpen, support, IsRecording, lastFaceDetected, recordStartTime, maxRecordingTime]);
 
     return (

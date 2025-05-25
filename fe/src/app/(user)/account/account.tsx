@@ -32,7 +32,6 @@ const Account = (prop:accountProp)=>{
 
             <h2 id='userInfo_Name'>Name: {user.name}</h2>
             <h3 id='userInfo_Email'>Email: {user.email}</h3>
-            <h3 id='userInfo_Phone'>Phone Number: {user.phonenumber}</h3>
             <h3 id='userInfo_Role' > Role: {user.role}</h3>
             {(!user.flag) && <Link href='/account/KYC'>Xác thực KYC</Link>}
             
