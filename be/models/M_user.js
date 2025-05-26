@@ -5,7 +5,6 @@ const UserSchema = new mongoose.Schema(
     {
         name: { type: String, required: true},
         email: { type: String, required: true, unique: true },
-        phonenumber: { type: String, unique: true },
         password: { type: String },
 
         role: {
@@ -38,24 +37,21 @@ const UserSchema = new mongoose.Schema(
         dt_back_cccd:           { type: String },
         dt_vid:                 { type: String },
 
-        info_Type:              { type: String },
-
         info_cccdId:            { type: String },
         info_name:              { type: String },
-        info_DateOfBirth:       { type: String },
-        info_sex:               { type: String },
-        info_nationality:       { type: String },
-        info_home:              { type: String },
-        info_address:           { type: String },
-        info_DateOfExpire:      { type: String },
-        info_Features:          { type: String },
-        info_IssueDate:         { type: String }, //ngay lam cccd
-        info_IssueLocation:     { type: String },
+        // info_DateOfBirth:       { type: String },
+        // info_sex:               { type: String },
+        // info_nationality:       { type: String },
+        // info_home:              { type: String },
+        // info_address:           { type: String },
+        // info_DateOfExpire:      { type: String },
+        // info_Features:          { type: String },
+        // info_IssueDate:         { type: String }, //ngay lam cccd
+        // info_IssueLocation:     { type: String },
     },
     { timestamps: true }
 );
 
-// Băm mật khẩu nếu có
 UserSchema.pre("save", async function (next) {
     if (!this.isModified("password") || !this.password) return next();
 

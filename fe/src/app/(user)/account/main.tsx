@@ -10,15 +10,16 @@ import Account from "./account";
 import Loading from "@/components/loadingPage";
 import { toast } from 'react-toastify';
 
+
 export default function Accountpage(){
     const router = useRouter();
     const searchParams = useSearchParams();
     const loginp = searchParams.get("login");
     const JWTtoken = searchParams.get("token");
-    // const [accstatus,setaccstatus] = useState('')
+
     const [isLoading, setIsLoading] = useState(true);
     
-    const { user, checkuser, login, isLoggedIn } =  useAuth();
+    const { user, checkuser, login } =  useAuth();
     const Mouting = async()=>{
         checkuser()
         if(loginp && JWTtoken){
@@ -27,8 +28,6 @@ export default function Accountpage(){
             toast.success('Đăng nhập thành công')
             login()
         }
-        
-        // setaccstatus('logedin')
         setTimeout(() => {
             setIsLoading(false);
             
@@ -41,7 +40,7 @@ export default function Accountpage(){
 
     return(
     <>
-        {isLoading ? <Loading /> : (user && isLoggedIn ? <Account user={user} /> : <Register />)}
+        {isLoading ? <Loading /> : (user ? <Account user={user} /> : <Register />)}
     </>
 
     )

@@ -30,41 +30,32 @@ const Account = (prop:accountProp)=>{
         <div className="gridsys userInfo">
             <Image width={1500} height={1500} src={ user.avatar || '/user.png'} alt='User Avatar'/>
 
-            <h2 id='userInfo_Name'>Name: {user.name}</h2>
-            <h3 id='userInfo_Email'>Email: {user.email}</h3>
-            <h3 id='userInfo_Role' > Role: {user.role}</h3>
-            {(!user.flag) && <Link href='/account/KYC'>Xác thực KYC</Link>}
+            <div className='col-span-9 flex gap-3 items-center' >
+                <h2>{user.name}</h2>
+                {(!user.flag) && <Link href='/account/KYC'>Xác thực KYC</Link>}
+            </div>
+            <h3 className='col-span-9' >Email: {user.email}</h3>
+            <h3 className='col-span-9' > Role: {user.role}</h3>
             
-            {/* <ButtonMUI 
-                variant="outlined" 
+
+            <Button 
+                variant="outline-primary"  
                 id='userInfo_ChangePass' 
                 onClick={()=>{setShowchangepassModel(true)}}
-            >
-                Đổi mật khẩu
-            </ButtonMUI>
+            >Đổi mật khẩu</Button>
 
-            <ButtonMUI 
-                variant="contained" 
+            <Button 
+                variant='primary' 
                 id='userInfo_Edit' 
-                onClick={()=>{setShowModel(true)}}
-                color={'info'}
-            >
-                Edit
-            </ButtonMUI>
+                onClick={()=>{setShowModel(true)}} 
+            >Edit</Button>
 
-            <ButtonMUI 
-                variant="outlined"  
+            <Button 
+                variant='outline-danger' 
                 id='userInfo_Delete' 
-                color="error"
-                // size='lar'
                 onClick={()=>{logout();checkuser()}}
-            >
-                Log out
-            </ButtonMUI> */}
+            >Log out</Button>
 
-            <Button variant="outline-primary"  id='userInfo_ChangePass' onClick={()=>{setShowchangepassModel(true)}} >Đổi mật khẩu</Button>
-            <Button variant='primary' id='userInfo_Edit' onClick={()=>{setShowModel(true)}} >Edit</Button>
-            <Button variant='outline-danger' id='userInfo_Delete' onClick={()=>{logout();checkuser()}} >Log out</Button>
         </div>
 
 

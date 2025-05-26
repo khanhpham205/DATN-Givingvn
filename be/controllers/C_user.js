@@ -166,18 +166,15 @@ const KYC_step1 = async (req, res) => {
             info_cccdId              :userdt.id,
             info_name                :userdt.name,
             info_DateOfBirth         :userdt.dob,
-            info_sex                 :userdt.sex,
-            info_nationality         :userdt.nationality,
-            info_home                :userdt.home,
-            info_address             :userdt.address,
             info_DateOfExpire        :userdt.doe,
             
+            // info_sex                 :userdt.sex,
+            // info_nationality         :userdt.nationality,
+            // info_home                :userdt.home,
+            // info_address             :userdt.address,
+            
         }
-        console.log(userdt);
-        console.log(newinfo);
-        const usercheck = await User.findByIdAndUpdate(user.userId,newinfo)
-
-        
+        await User.findByIdAndUpdate(user.userId,newinfo)
         return res.status(200).json({});
     } catch (error) {return res.status(500).json({error})}
 };
@@ -211,11 +208,6 @@ const KYC_step2 = async (req, res) => {
         }
         const checkfront = userdt.mrz_details
         const userolddt = await User.findById(user.userId)
-        
-        const newinfo = {
-            dt_back_cccd            :filepath,
-            verification_status      :2,
-        }
         if(
             checkfront.id  != userolddt.info_cccdId ||
             checkfront.doe != userolddt.info_DateOfExpire ||
@@ -225,8 +217,6 @@ const KYC_step2 = async (req, res) => {
         }
         userolddt.dt_back_cccd=filepath
         userolddt.verification_status=2
-        userolddt.info_Features= userdt.features
-        userolddt.info_IssueDate= userdt.issue_date
         await userolddt.save()
         return res.status(200).json({});
     } catch (error) {return res.status(500).json({error})}
@@ -258,7 +248,6 @@ const KYC_step3 = async (req, res) => {
                 userdt.verification_status  = 0;
                 userdt.role                 = 'user'
                 userdt.dt_vid               = ''
-
 
                 return res.status(402).json({Error:'Thông tin CCCD đã được người khác dùng vui lòng thử lại sau'})
             }

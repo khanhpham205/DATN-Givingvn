@@ -44,6 +44,7 @@ function ckKOL(req, res, next) {
 function ckcanaddpj(req, res, next) {
     if (rolecanadd.includes(req.user.role)){
         if( req.user.role != 'kol' ){
+            console.log(123)
             req.addforce=true
             switch (req.user.role) {
                 case 'adminlvl1_Bac':

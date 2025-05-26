@@ -5,8 +5,5 @@ export default function Accountpage(){
 
             This is Admin Dashboard
         </main>
-   
-
-
     </>)
 }

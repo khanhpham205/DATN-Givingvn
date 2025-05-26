@@ -9,9 +9,9 @@ import AdminSideBar  from "./adminSideBar";
 
 
 const roleWhiteList = [
-    "adminlvl1_Bac",
-    "adminlvl1_Trung",
-    "adminlvl1_Nam", 
+    "adminlvl1_bac",
+    "adminlvl1_trung",
+    "adminlvl1_nam", 
     "admin"
 ]
 
@@ -24,9 +24,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         
     }    
     useEffect(()=>{
-        console.log(isadmin);
-        setloading(true)
-        if( !roleWhiteList.includes(String(isadmin))){
+        if( !isadmin){
             router.push('/')
         }
         setTimeout(()=>{

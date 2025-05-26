@@ -62,7 +62,6 @@ const addChienDich = async( req, res )=>{
             newChiendich.acceptBy  = req.user.userId
             newChiendich.startDate = new Date()
         }
-
         await newChiendich.save();
        
         return res.status(200).json({})

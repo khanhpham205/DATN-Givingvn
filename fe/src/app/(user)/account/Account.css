@@ -13,11 +13,6 @@
     background-color: #272727;
     border-radius: 20px;
     user-select: none;
-    #supportBt{
-        position: absolute;
-        top:10px;
-        right:10px;
-    }
 }
 
 .KYC_vid_info{

@@ -16,8 +16,7 @@ dotenv.config()
 const apiurl = process.env.NEXT_PUBLIC_API_URL;
 
 type AuthContextType = {
-  isLoggedIn: boolean;
-  isadmin: boolean|string|undefined;
+  isadmin: boolean;
   login: () => void;
   logout: () => void;
   checkuser:()=> void;
@@ -35,9 +34,8 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
-    const [isLoggedIn, setIsLoggedIn] = useState(false);
     const [user, setuser] = useState(null);
-    const [isadmin, setisadmin] = useState<boolean|string|undefined>();
+    const [isadmin, setisadmin] = useState<boolean>(true);
     const [admin, setadmin] = useState<boolean|string>(false);
 
     
@@ -52,27 +50,26 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
                 }
             })
             if(a.status==200 && a.data.userId){
-                setIsLoggedIn(true)
                 setuser(a.data)                
                 if(roleWhiteList.includes(a.data.role)){
-                    setisadmin(a.data.role)
+                    setisadmin(true)
                 }else{
-                    setisadmin(undefined)
+                    setisadmin(false)
                 }
-            }
+            }else{setisadmin(false)}
             return;
-        } catch (error){throw error}
+        } catch (error){
+            setisadmin(false)
+        }
     }
 
     const login = () => {
-        setIsLoggedIn(true)
         checkuser()
     };
 
     const logout = async() => {
         localStorage.removeItem('JWT')
-        setIsLoggedIn(false)
-        setisadmin(undefined)
+        setisadmin(false)
         setuser(null)
         // await checkuser()
     };
@@ -85,7 +82,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     },[])
 
     return (
-        <AuthContext.Provider value={{ user, isLoggedIn, isadmin, login, logout, checkuser }}>
+        <AuthContext.Provider value={{ user, isadmin, login, logout, checkuser }}>
             {children}
         </AuthContext.Provider>
     );

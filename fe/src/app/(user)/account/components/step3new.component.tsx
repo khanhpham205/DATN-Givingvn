@@ -96,29 +96,29 @@ export default function KYC_Step3(prop: KYC_Step_Props) {
 
             form.append("video", blob, "recorded_video.webm");
 
-            // const fe = await fetch(`http://localhost:9000/user/userkyc3`,{
-            //     method:'POST',
-            //     headers:{
-            //         'authorization': `Bearer ${jwt}`,
-            //     },
-            //     body:form
-            // })
+            const fe = await fetch(`http://localhost:9000/user/userkyc3`,{
+                method:'POST',
+                headers:{
+                    'authorization': `Bearer ${jwt}`,
+                },
+                body:form
+            })
 
-            // if(await fe.status == 200){
-            //     stopRecording()
-            //     prop.check()
-            //     router.push('/account')
-            //     return;
-            // }else if(await fe.status==405){
-            //     recordErr.current = 'Phát hiện deepface'
-            //     return;
-            // }else if(await fe.status==402){
-            //     recordErr.current = 'Phát hiện deepface'
-            //     return;
-            // }else if(!recordErr.current && !userstop.current){
-            //     setWarning('xác thực thất bại')
-            //     startRecording()
-            // }
+            if(await fe.status == 200){
+                stopRecording()
+                prop.check()
+                router.push('/account')
+                return;
+            }else if(await fe.status==405){
+                recordErr.current = 'Phát hiện deepface'
+                return;
+            }else if(await fe.status==402){
+                recordErr.current = 'Phát hiện deepface'
+                return;
+            }else if(!recordErr.current && !userstop.current){
+                setWarning('xác thực thất bại')
+                startRecording()
+            }
         };
 
         recorder.start();
@@ -138,17 +138,18 @@ export default function KYC_Step3(prop: KYC_Step_Props) {
         }
     };
 
+    const loadModels = async () => {
+        await Promise.all([
+            faceapi.nets.tinyFaceDetector.loadFromUri(
+                "/face_models/tiny_face_detector"
+            ),
+            faceapi.nets.faceLandmark68TinyNet.loadFromUri(
+                "/face_models/face_landmark_68_tiny"
+            ),
+        ]);
+    };
+
     useEffect(() => {
-        const loadModels = async () => {
-            await Promise.all([
-                faceapi.nets.tinyFaceDetector.loadFromUri(
-                    "/face_models/tiny_face_detector"
-                ),
-                faceapi.nets.faceLandmark68TinyNet.loadFromUri(
-                    "/face_models/face_landmark_68_tiny"
-                ),
-            ]);
-        };
         loadModels();
     }, []);
 
@@ -212,9 +213,9 @@ export default function KYC_Step3(prop: KYC_Step_Props) {
     }, [cameraStream]);
 
     return (
-        <div className="KYC_tab KYC_vid fullcol flex flex-col items-center align-center p-2">
+        <div className="KYC_tab KYC_vid fullcol flex flex-col items-center align-center p-2 ">
             <div
-                className="KYC_vid_camerabox relative flex "
+                className="KYC_vid_camerabox relative flex"
                 style={{ width: 500, height: 500 }}
             >
                 <video
@@ -224,11 +225,10 @@ export default function KYC_Step3(prop: KYC_Step_Props) {
                     playsInline
                     width="500"
                     height="500"
+                    className='bg-gray-700 h-full rounded-xl'
                     style={{
                         objectFit: "cover",
-                        borderRadius: "12px",
                         transform: "scaleX(-1)",
-                        height: "100%",
                     }}
                 />
                 <canvas
@@ -248,7 +248,6 @@ export default function KYC_Step3(prop: KYC_Step_Props) {
                         right: "10px",
                         top: "10px",
                     }}
-                    id="supportBt"
                     value="check"
                     selected={!support}
                     onChange={() => setsupport((a) => !a)}
@@ -270,7 +269,7 @@ export default function KYC_Step3(prop: KYC_Step_Props) {
 
             <div className="KYC_vid_info">
                 <p style={{ margin: "5px 0 15px 0 ", height: 15 }}>
-                    {" "}
+                    
                     {warning}
                 </p>
                 <h4
