@@ -9,6 +9,10 @@
     "lint": "cls & next lint"
   },
   "dependencies": {
+    "@blocknote/core": "^0.31.1",
+    "@blocknote/mantine": "^0.31.1",
+    "@blocknote/react": "^0.31.1",
+    "@blocknote/server-util": "^0.31.1",
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.0",
     "@mui/icons-material": "^7.1.0",

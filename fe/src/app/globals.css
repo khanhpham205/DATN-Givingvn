@@ -136,13 +136,19 @@
     .card {
         grid-column: var(--colsOfCard);
     }
-    p,
+    p:not(.bn-inline-content),
     Link {
         margin: 0;
         display: flex;
         justify-content: center;
         align-items: center;
     }
+    label{
+        font-weight: bold;
+    }
+}
+.bn-button{
+    margin:0;
 }
 
 *{
@@ -163,4 +169,23 @@ input:not([type=submit]),textarea,select{
 
 Button {
     margin: 10px;
+}
+
+
+/* ẩn nút mui tên của tất cả react-bootstrap dropdown */
+.dropdown-toggle::after {
+  display: none !important;
+}
+
+.bn-editor {
+  min-height: 300px !important;
+}
+
+
+/* css cho booknote editor */
+.bn-block-group{
+    padding:0;
+}
+.bn-editor{
+    padding-top: 20px;
 }

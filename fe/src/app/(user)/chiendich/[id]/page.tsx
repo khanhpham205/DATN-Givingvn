@@ -149,7 +149,7 @@ export default function Chiendichdetail({ params }: Prop) {
 
 
                 </div>
-                
+                {/* <div dangerouslySetInnerHTML={{ __html: a || "" }} /> */}
             </div>
         :<Loading/>}
     </>);

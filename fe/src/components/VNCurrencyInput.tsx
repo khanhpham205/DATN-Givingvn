@@ -84,7 +84,7 @@ export default function VNDInput({
                     onBlur={handleBlurOrEnter}
                     onKeyDown={handleKeyDown}
                     placeholder={min.toLocaleString("vi-VN")}
-                    className="pr-16 pl-2 py-2 border-t border-b border-gray-300 w-full"
+                    className="pr-16 pl-2 py-2 m-0 border-t border-b border-gray-300 w-full"
                     autoComplete="off"
                 />
                 <span className="absolute right-3 text-gray-500 pointer-events-none select-none">
@@ -92,13 +92,13 @@ export default function VNDInput({
                 </span>
             </div>
             <div>
-                <div className="flex flex-col ml-2">
+                <div className="flex flex-col ml-2 p-0 ">
                     <ChevronUp
-                        className="text-gray-500 hover:text-black cursor-pointer"
+                        className="h-[50%] text-gray-500 hover:text-black cursor-pointer"
                         onClick={handleIncrease}
                     />
                     <ChevronDown
-                        className="text-gray-500 hover:text-black cursor-pointer"
+                        className="h-[50%] text-gray-500 hover:text-black cursor-pointer"
                         onClick={handleDecrease}
                     />
                 </div>

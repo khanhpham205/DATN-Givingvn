@@ -2,7 +2,6 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import Button from "react-bootstrap/Button";
 import Modal from "react-bootstrap/Modal";
-import Form from "react-bootstrap/Form";
 import { useEffect, useState } from "react";
 import { toast } from "react-toastify";
 import { mutate } from "swr";
@@ -17,7 +16,6 @@ interface Prop {
     ShowUpdateModel: boolean;
     setShowUpdateModel: (value: boolean) => void;
 }
-
 
 export default function Add(props: Prop) {
     const { ShowUpdateModel, setShowUpdateModel } = props;
@@ -58,7 +56,9 @@ export default function Add(props: Prop) {
 
     const handleSubmit = async () => {
         if (!selectedProvinceId || !selectedDistrict || !selectedWard) {
-            toast.warning("Vui lòng chọn đầy đủ địa chỉ (tỉnh/thành phố, quận/huyện, phường/xã)");
+            toast.warning(
+                "Vui lòng chọn đầy đủ địa chỉ (tỉnh/thành phố, quận/huyện, phường/xã)"
+            );
             return;
         }
         const formData = new FormData();
@@ -73,8 +73,8 @@ export default function Add(props: Prop) {
         formData.append("ward", ward!);
         formData.append("detail", detail!);
         if (image) {
-            formData.append("img", image)
-        }else{
+            formData.append("img", image);
+        } else {
             toast.warning("Vui lòng chọn ảnh");
             return;
         }
@@ -84,7 +84,7 @@ export default function Add(props: Prop) {
             const fe = await axios.post(`${apiurl}/chiendich/add`, formData, {
                 headers: {
                     authorization: `Bearer ${jwt}`,
-                    'Content-Type': 'multipart/form-data',
+                    "Content-Type": "multipart/form-data",
                 },
             });
             if (fe.status == 200) {
@@ -114,23 +114,22 @@ export default function Add(props: Prop) {
     const Mount = async () => {
         const fe1 = await axios.get("/json/ABC.json");
         const feDM = await axios.get(`${apiurl}/danhmuc/`);
-        
-        
-        setDanhmucs(feDM.data?.map((item:M_danhmuc) => {
-            item.label = item.name;
-            item.value = item._id;
-            return item;
-        }));
 
-
+        setDanhmucs(
+            feDM.data?.map((item: M_danhmuc) => {
+                item.label = item.name;
+                item.value = item._id;
+                return item;
+            })
+        );
 
         setLocationTree(fe1.data);
     };
 
     useEffect(() => {
         if (ShowUpdateModel) {
-            setname('');
-            setdesc('');
+            setname("");
+            setdesc("");
             setdanhmuc(null);
             settarget(0);
             setendDate(null);
@@ -177,7 +176,6 @@ export default function Add(props: Prop) {
     const selectedWardObj =
         wardOptions.find((w: WardOption) => w.value === selectedWard) || null;
 
-
     return (
         <div
             className="modal show"
@@ -188,7 +186,7 @@ export default function Add(props: Prop) {
                 onHide={handleClose}
                 backdrop={true}
                 keyboard={true}
-                size="lg"
+                size="xl"
             >
                 <Modal.Header closeButton>
                     <Modal.Title style={{ color: "var(--secondary)" }}>
@@ -197,7 +195,6 @@ export default function Add(props: Prop) {
                 </Modal.Header>
                 <Modal.Body>
                     <form
-                        
                         id="form_add_chiendich"
                         onSubmit={(e) => {
                             e.preventDefault();
@@ -207,10 +204,14 @@ export default function Add(props: Prop) {
                     >
                         <div className="flex gap-2">
                             {/* image preview */}
-                            <div className="w-50 aspect-square flex justify-center items-center row-span-3 relative">
+                            <div className=" h-full w-[400px] aspect-square flex justify-center items-center row-span-3 relative">
                                 <img
                                     className="w-full object-contain aspect-square rounded-md absolute top-0 left-0 z-0"
-                                    src={imagePreview ? imagePreview : '/blankimg.png'}
+                                    src={
+                                        imagePreview
+                                            ? imagePreview
+                                            : "/blankimg.png"
+                                    }
                                     alt="preview"
                                 />
 
@@ -250,7 +251,7 @@ export default function Add(props: Prop) {
                                 </div>
                                 <div className="">
                                     <label htmlFor="add_endDate">
-                                        Thời gian kết thúc
+                                        Thời gian kết thúc kêu gọi
                                     </label>
                                     <input
                                         type="date"
@@ -267,16 +268,22 @@ export default function Add(props: Prop) {
                                     <label htmlFor="add_danhmuc">
                                         Danh mục
                                     </label>
-                                    <select 
-                                        id='add_danhmuc' 
-                                        required 
-                                        name='danhmuc' 
-                                        onChange={(e) => setdanhmuc(e.target.value)}
+                                    <select
+                                        id="add_danhmuc"
+                                        required
+                                        name="danhmuc"
+                                        onChange={(e) =>
+                                            setdanhmuc(e.target.value)
+                                        }
                                     >
-                                        <option disabled selected style={{ color: "gray" }}>
+                                        <option
+                                            disabled
+                                            selected
+                                            style={{ color: "gray" }}
+                                        >
                                             Chọn danh mục
                                         </option>
-                                        <hr/>
+                                        <hr />
                                         {danhmucs.map((item, index) => {
                                             return (
                                                 <option
@@ -288,7 +295,6 @@ export default function Add(props: Prop) {
                                             );
                                         })}
                                     </select>
-                                    
                                 </div>
 
                                 <div className="col-span-2">
@@ -308,132 +314,181 @@ export default function Add(props: Prop) {
                                     />
                                 </div>
 
-                                <div className=" col-span-3">
-                                    <label htmlFor="add_desc">Mô tả</label>
-                                    <textarea
-                                        id="add_desc"
-                                        style={{ resize: "none" }}
-                                        placeholder="Mô tả danh mục"
-                                        onChange={(e) =>
-                                            setdesc(e.target.value)
-                                        }
-                                        required
-                                    />
-                                </div>
+                                
+                                {/* thong tin dia chi */}
+                                {/* <h5 className="border-b-1 ">Địa điểm </h5> */}
+                                <div className=" col-span-3 grid grid-cols-3 gap-2">
+                                    {/* thanh pho  */}
+                                    <div>
+                                        <label htmlFor="add_province">
+                                            Tỉnh/Thành phố
+                                        </label>
+                                        <Select
+                                            id="add_province"
+                                            options={provinceOptions}
+                                            value={selectedProvinceObj}
+                                            onChange={(option) => {
+                                                if (option) {
+                                                    setSelectedProvinceId(
+                                                        (
+                                                            option as ProvinceOption
+                                                        ).value
+                                                    );
+                                                    setprovinceId(
+                                                        (
+                                                            option as ProvinceOption
+                                                        ).value
+                                                    );
+                                                    setprovince(
+                                                        (
+                                                            option as ProvinceOption
+                                                        ).label
+                                                    );
+                                                } else {
+                                                    setSelectedProvinceId(null);
+                                                    setprovinceId("");
+                                                    setprovince("");
+                                                }
+                                                setSelectedDistrict(null);
+                                                setdistrict("");
+                                                setSelectedWard(null);
+                                                setward("");
+                                            }}
+                                            placeholder="Chọn tỉnh/thành phố"
+                                            isClearable
+                                            menuShouldScrollIntoView={false}
+                                            maxMenuHeight={210}
+                                        />
+                                    </div>
+
+                                    {/* quan huyen */}
+                                    <div>
+                                        <label htmlFor="add_district">
+                                            Quận/Huyện
+                                        </label>
+                                        <Select
+                                            id="add_district"
+                                            options={districtOptions}
+                                            value={selectedDistrictObj}
+                                            onChange={(option) => {
+                                                setSelectedDistrict(
+                                                    option
+                                                        ? (
+                                                              option as DistrictOption
+                                                          ).value
+                                                        : null
+                                                );
+                                                setdistrict(
+                                                    option
+                                                        ? (
+                                                              option as DistrictOption
+                                                          ).value
+                                                        : ""
+                                                );
+                                                setSelectedWard(null);
+                                                setward("");
+                                            }}
+                                            placeholder="Chọn quận/huyện"
+                                            isClearable
+                                            isDisabled={!selectedProvinceId}
+                                            menuShouldScrollIntoView={false}
+                                            maxMenuHeight={210}
+                                        />
+                                    </div>
+
+                                    {/* phuong xa */}
+                                    <div>
+                                        <label htmlFor="add_ward">
+                                            Phường/Xã
+                                        </label>
+                                        <Select
+                                            id="add_ward"
+                                            options={wardOptions}
+                                            value={selectedWardObj}
+                                            onChange={(option) => {
+                                                setSelectedWard(
+                                                    option
+                                                        ? (option as WardOption)
+                                                              .value
+                                                        : null
+                                                );
+                                                setward(
+                                                    option
+                                                        ? (option as WardOption)
+                                                              .value
+                                                        : ""
+                                                );
+                                            }}
+                                            placeholder="Chọn phường/xã"
+                                            isClearable
+                                            isDisabled={!selectedDistrict}
+                                            menuShouldScrollIntoView={false}
+                                            maxMenuHeight={210}
+                                        />
+                                    </div>
+
+                                    <div className="col-span-3">
+                                        <label htmlFor="add_detail">
+                                            Địa chỉ chi tiết
+                                        </label>
+                                        <input
+                                            type="text"
+                                            id="add_detail"
+                                            name="name"
+                                            placeholder="Địa chỉ chi tiết"
+                                            onChange={(e) =>
+                                                setdetail(e.target.value)
+                                            }
+                                            required
+                                        />
+                                    </div>
+                                </div> 
                             </div>
                         </div>
 
-                        {/* thong tin dia chi */}
-                        <div className="grid grid-cols-3 gap-2">
-                            {/* thanh pho  */}
-                            <div className="">
-                                <label htmlFor="add_province">
-                                    Tỉnh/Thành phố
-                                </label>
-                                <Select
-                                    id="add_province"
-                                    options={provinceOptions}
-                                    value={selectedProvinceObj}
-                                    onChange={(option) => {
-                                        if (option) {
-                                            setSelectedProvinceId(
-                                                (option as ProvinceOption).value
-                                            );
-                                            setprovinceId(
-                                                (option as ProvinceOption).value
-                                            );
-                                            setprovince(
-                                                (option as ProvinceOption).label
-                                            );
-                                        } else {
-                                            setSelectedProvinceId(null);
-                                            setprovinceId("");
-                                            setprovince("");
-                                        }
-                                        setSelectedDistrict(null);
-                                        setdistrict("");
-                                        setSelectedWard(null);
-                                        setward("");
-                                    }}
-                                    placeholder="Chọn tỉnh/thành phố"
-                                    isClearable
-                                    menuShouldScrollIntoView={false}
-                                    maxMenuHeight={210}
-                                />
-                            </div>
+                        <div className=" col-span-3">
+                            <h5 className="border-b-1">Mô tả / giới thiệu</h5>
+                            <textarea
+                                id="add_desc"
+                                // style={{ resize: "none" }}
+                                placeholder="Mô tả chiến dịch"
+                                onChange={(e) =>
+                                    setdesc(e.target.value)
+                                }
+                                required
+                            />
+                        </div>
 
-                            {/* quan huyen */}
-                            <div className="">
-                                <label htmlFor="add_district">Quận/Huyện</label>
-                                <Select
-                                    id="add_district"
-                                    options={districtOptions}
-                                    value={selectedDistrictObj}
-                                    onChange={(option) => {
-                                        setSelectedDistrict(
-                                            option
-                                                ? (option as DistrictOption)
-                                                      .value
-                                                : null
-                                        );
-                                        setdistrict(
-                                            option
-                                                ? (option as DistrictOption)
-                                                      .value
-                                                : ""
-                                        );
-                                        setSelectedWard(null);
-                                        setward("");
-                                    }}
-                                    placeholder="Chọn quận/huyện"
-                                    isClearable
-                                    isDisabled={!selectedProvinceId}
-                                    menuShouldScrollIntoView={false}
-                                    maxMenuHeight={210}
-                                />
-                            </div>
 
-                            {/* phuong xa */}
-                            <div className="">
-                                <label htmlFor="add_ward">Phường/Xã</label>
-                                <Select
-                                    id="add_ward"
-                                    options={wardOptions}
-                                    value={selectedWardObj}
-                                    onChange={(option) => {
-                                        setSelectedWard(
-                                            option
-                                                ? (option as WardOption).value
-                                                : null
-                                        );
-                                        setward(
-                                            option
-                                                ? (option as WardOption).value
-                                                : ""
-                                        );
-                                    }}
-                                    placeholder="Chọn phường/xã"
-                                    isClearable
-                                    isDisabled={!selectedDistrict}
-                                    menuShouldScrollIntoView={false}
-                                    maxMenuHeight={210}
-                                />
-                            </div>
+                        <h5 className="border-b-1">Kế hoạch từ thiện</h5>
+                        <div className="flex gap-2">
 
-                            <div className="col-span-3">
-                                <label htmlFor="add_detail">
-                                    Địa chỉ chi tiết
+                            <div>
+                                <label htmlFor="input_thuhuong">
+                                    File đối tượng thụ hưởng
                                 </label>
                                 <input
-                                    type="text"
-                                    id="add_detail"
-                                    name="name"
-                                    placeholder="Địa chỉ chi tiết"
-                                    onChange={(e) => setdetail(e.target.value)}
-                                    required
+                                    id="input_thuhuong"
+                                    type="file"
+                                    accept=".xlsx,.xls,.doc,.docx"
                                 />
                             </div>
+                            
+                            <div>
+                                <label htmlFor="input_thamgia">
+                                    File danh sách người tham gia
+                                </label>
+                                <input
+                                    id="input_thamgia"
+                                    type="file"
+                                    accept=".xlsx,.xls,.doc,.docx"
+                                />
+                            </div> 
+
+
+
                         </div>
+                        
                     </form>
                 </Modal.Body>
 

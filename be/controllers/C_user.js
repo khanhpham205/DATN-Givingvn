@@ -91,17 +91,20 @@ const register = async (req, res) => {
 const check = async (req, res) => {
     try {
         let data = req.user
+
         if(!!data){
-            const user = await User.findById(req.user.userId)
-            data._id          = user._id
-            data.name         = user.name
-            data.email        = user.email
-            data.phonenumber  = user.phonenumber
-            data.avatar       = user.avatar
-            data.role         = user.role
-            data.flag         = user.flag
+            const user = await User
+            .findById(req.user.userId)
+            .select('_id name email avatar role flag appBalance availableBalance')
+            // data._id          = user._id
+            // data.name         = user.name
+            // data.email        = user.email
+            // data.avatar       = user.avatar
+            // data.role         = user.role
+            // data.flag         = user.flag
+            return res.status(200).json(user)
         }
-        return res.status(200).json(data)
+        return res.status(400).json()
     } catch (error) {return res.status(500).json({ status: false, error })}
 }
 

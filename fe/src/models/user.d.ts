@@ -6,6 +6,8 @@ interface M_user{
     avatar: string;
     role:string;
     flag:boolean;
+    availableBalance:number;
+    appBalance:number;
 }
 
 //KYC
