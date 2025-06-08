@@ -17,10 +17,6 @@ const MA_MIEN_NAM = [
   "86", "87", "89", "91", "92", "93", "94", "95", "96"
 ]; // ✅ 19 tỉnh/thành
 
-const locationSchema = new  mongoose.Schema({
-    
-});
-
 const ChiendichSchema = new mongoose.Schema({
         danhmuc: {
             type: mongoose.Schema.Types.ObjectId,
@@ -40,6 +36,7 @@ const ChiendichSchema = new mongoose.Schema({
 
         target:  { type: Number, required: true },
         current: { type: Number, default: 0, },
+        deposit: { type: Number, default: 0,},
 
         thumbnail: { type: String, required: true }, //ảnh bìa chiến dịch
 
@@ -52,6 +49,11 @@ const ChiendichSchema = new mongoose.Schema({
         startDate: { type: Date },
         endDate: { type: Date },
 
+
+        file_Recipient:  {type:String, requiref:true },
+        file_Volunteer:  {type:String, requiref:true },
+        file_Plan:       {type:String, requiref:true },
+
         location: {
             provinceId: { type: String, required: true }, // mã tỉnh lọc 3 miền
             province:   { type: String, required: true }, // tỉnh | thành phố
@@ -62,14 +64,7 @@ const ChiendichSchema = new mongoose.Schema({
                 type: String,
                 enum: ["Bắc", "Trung", "Nam"],
             },
-            regionId:{
-                type: Number,
-                enum: [0, 1, 2],
-            }
         },
-
-
-
     },
     { timestamps: true }
 );
@@ -83,12 +78,9 @@ ChiendichSchema.pre("save", function (next) {
 
     if(MA_MIEN_TRUNG.includes(String(provinceId))){
         this.location.region = "Trung";
-        this.location.regionId = 1;
     }else if(MA_MIEN_NAM.includes(String(provinceId))){
-        this.location.regionId = 2;
         this.location.region = "Nam";
     }else{
-        this.location.regionId = 0;
         this.location.region = "Bắc";
     }
     next();

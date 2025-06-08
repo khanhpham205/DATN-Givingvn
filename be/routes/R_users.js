@@ -14,10 +14,7 @@ const passport = require('passport');
 const storage = multer.diskStorage({
     destination: function (req, file, cb) {
         const userDir = path.join('public/KYC', req.user.userId);
-        fs.mkdir(userDir, { recursive: true }, (err) => {
-            if (err) {
-                return cb(err, userDir);
-            }
+        fs.mkdir(userDir, { recursive: true }, () => {
             cb(null, userDir);
         });        
     },

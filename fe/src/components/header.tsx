@@ -14,28 +14,24 @@ import Dropdown from 'react-bootstrap/Dropdown';
 
 const rolecanadd = [
     "kol",
-    "adminlvl1_zone0",
-    "adminlvl1_zone1",
-    "adminlvl1_zone2",  
+    "admin_zone",
     "admin"
 ]
 
 export default function Header(){
-    const {user,isadmin,logout} = useAuth()
+    const {user,admin,logout} = useAuth()
     const [showmenu,setshowmenu] = useState<boolean>(false)
     const accountdropdown = useRef<HTMLDivElement | null>(null)
+    const role = user?.role || admin?.role
 
     return <nav id='usernav' className="h-20 gridsys select-text">
         <Link href='/' style={{gridColumn:'span 2',overflow:'hidden'}} >
             <img src="/GivingVn.png" alt="Home" />
         </Link>
         <Link href='/admin'>admin</Link>
-
-
-
         
-        {rolecanadd.includes(String(user?.role)) && (<Link 
-            href={!isadmin?'/chiendich/add':'/admin/chiendich'}
+        {rolecanadd.includes(String(role)) && (<Link 
+            href={'/chiendich/add'}
             className='
                 w-full flex items-center justify-center lg:col-start-8 lg:col-end-10
             '>
@@ -46,16 +42,6 @@ export default function Header(){
                     endIcon={<SendIcon />}>Tạo chiến dịch
                 </Button>
         </Link>)}
-        
-
-
-
-
-
-
-
-
-
 
         {(!user)?
             <Link href='/account'
@@ -83,10 +69,10 @@ export default function Header(){
                     />
 
                     <div className="flex flex-col justify-start items-start ml-1 ">
-                        <p className=" select-text whitespace-nowrap text-green-700">
+                        <p className=" select-text whitespace-nowrap text-green-700 flex justify-center items-center">
                             <Wallet /> {user?.availableBalance.toLocaleString('vi', {style : 'currency', currency : 'VND'}).replace('₫', 'VND')}
                         </p>
-                        <p className='text-gray-500 select-text'>
+                        <p className='text-gray-500 select-text flex justify-center items-center'>
                             <Dock /> {user?.appBalance.toLocaleString('vi', {style : 'currency', currency : 'VND'}).replace('₫', 'VND')}
                         </p>
                     </div>

@@ -10,6 +10,24 @@ interface M_user{
     appBalance:number;
 }
 
+interface M_nhanvien{
+    _id:    string;
+    name:   string;
+    email:  string
+    avatar: string;
+    role:   string;
+    location: {
+        provinceId: string;
+        province:   string;
+        district:   string;
+        ward:       string;
+        detail:     string;
+        region:     string;
+        regionId:   string;
+    }
+}
+
+
 //KYC
 interface KYC_user_dt{
     front : string | null | undefined;

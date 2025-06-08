@@ -25,6 +25,7 @@ interface M_chien_dich {
     }
     createdAt: string;
     updatedAt: string;
+    deposit:number;
 }
 
 

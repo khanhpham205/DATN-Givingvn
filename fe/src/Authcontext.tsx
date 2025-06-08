@@ -16,29 +16,21 @@ dotenv.config()
 const apiurl = process.env.NEXT_PUBLIC_API_URL;
 
 type AuthContextType = {
-  isadmin: boolean;
   canadd:boolean;
+  user: M_user|null;
+  admin: M_nhanvien|undefined;
   login: () => void;
   logout: () => void;
   checkuser:()=> void;
-  user: M_user|null;
 };
-
-const roleWhiteList = [
-    "adminlvl1_Bac",
-    "adminlvl1_Trung",
-    "adminlvl1_Nam", 
-    "admin"
-]
-
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
     const [user, setuser] = useState(null);
-    const [isadmin, setisadmin] = useState<boolean>(true);
-    const [admin, setadmin] = useState<boolean|string>(false);
+    const [admin, setadmin] = useState<M_nhanvien|undefined>(undefined);
+
     const [canadd, setcanadd] = useState<boolean>(true);
     
     const checkuser = async()=>{
@@ -51,25 +43,21 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
                     'Authorization': `Bearer ${jwt}`
                 }
             })
-            if(a.status==200 && a.data._id){
+            if(a.status!=200){setcanadd(false)}
+
+            if(['admin','admin_zone'].includes(a.data.role)){
+                //admin 
+                setadmin(a.data)
+            }else{
+                //user | kol
                 setuser(a.data)
                 if(a.data.role=='user'){
                     setcanadd(false)
                 }
-                if(!roleWhiteList.includes(a.data.role)){
-                    setisadmin(false)
-                }
-                // else{
-                //     setisadmin(true)
-                // }
-            }else{
-                setisadmin(false)
-                setcanadd(false)
             }
             return;
         } catch (error){
             setcanadd(false)
-            setisadmin(false)
         }
     }
 
@@ -79,9 +67,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     
     const logout = async() => {
         localStorage.removeItem('JWT')
-        setisadmin(false)
+        setadmin(undefined)
         setuser(null)
-        // await checkuser()
+        await checkuser()
     };
     const Mount=async()=>{
         await checkuser()
@@ -92,7 +80,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     },[])
 
     return (
-        <AuthContext.Provider value={{ canadd, user, isadmin, login, logout, checkuser }}>
+        <AuthContext.Provider value={{ canadd, user, admin, login, logout, checkuser }}>
             {children}
         </AuthContext.Provider>
     );

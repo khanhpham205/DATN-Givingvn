@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable react/jsx-key */
 "use client";
-import useSWR from "swr";
+import useSWR,{ mutate } from "swr";
 import { useEffect, useState } from "react";
 import { DataGrid, GridColDef, GridActionsCellItem } from "@mui/x-data-grid";
 import Pagination from "@mui/material/Pagination";
@@ -13,6 +13,8 @@ import EditModal from "./edit.modal";
 import AddModal from "./add.modal";
 import { toast } from "react-toastify";
 import { PaginationItem } from "@mui/material";
+
+import axios from "axios";
 
 const apiurl = process.env.NEXT_PUBLIC_API_URL;
 
@@ -40,8 +42,24 @@ const DanhmucPage = () => {
         setshoweditmodal(true);
     };
 
-    const handleDeleteClick = (a: M_danhmuc) => {
-        toast.success("tính năng chưa hoàn tất");
+    const handleDeleteClick = async(a: M_danhmuc) => {
+        const jwt = localStorage.getItem('JWT')
+        const fe = await axios.delete(`${apiurl}/danhmuc/del/${a._id}`,{
+            headers:{
+                'authorization': `Bearer ${ jwt }`,
+            }
+        })
+        switch (fe.status) {
+            case 200:
+                mutate(`${apiurl}/danhmuc/`)
+                toast.success("Xóa danh mục thành công");
+                break;        
+            default:
+                toast.warning("Lỗi khi xóa danh mục");
+                break;
+        }
+        
+        // toast.success("tính năng chưa hoàn tất");
     };
 
     const columns: GridColDef[] = [
@@ -83,18 +101,6 @@ const DanhmucPage = () => {
     return (
         <>
             <h2 className="text-center">Danh mục</h2>
-
-            <div className="flex gap-3 my-3">
-                <div className="flex-1 bg-gray-800 rounded p-3">
-                    Tổng số danh mục: {data.length}
-                </div>
-                <div className="flex-1 bg-gray-800 rounded p-3">
-                    Trang hiện tại: {page}
-                </div>
-                <div className="flex-1 bg-gray-800 rounded p-3">
-                    Dòng mỗi trang: {pageSize}
-                </div>
-            </div>
 
             <ButtonMUI
                 variant="outlined"

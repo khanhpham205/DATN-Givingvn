@@ -139,9 +139,7 @@
     p:not(.bn-inline-content),
     Link {
         margin: 0;
-        display: flex;
-        justify-content: center;
-        align-items: center;
+        
     }
     label{
         font-weight: bold;
@@ -171,7 +169,6 @@ Button {
     margin: 10px;
 }
 
-
 /* ẩn nút mui tên của tất cả react-bootstrap dropdown */
 .dropdown-toggle::after {
   display: none !important;
@@ -188,4 +185,17 @@ Button {
 }
 .bn-editor{
     padding-top: 20px;
+}
+
+.blocknote{
+    input{
+        display:none;
+    }
+    
+    ul{
+        list-style-type: disc;
+    }
+    ol {
+        list-style-type: decimal !important;
+    }
 }

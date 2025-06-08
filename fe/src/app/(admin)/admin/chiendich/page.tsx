@@ -9,14 +9,13 @@ import ButtonMUI from "@mui/material/Button";
 import Select from "@mui/material/Select";
 import MenuItem from "@mui/material/MenuItem";
 import { EditIcon, SquarePlus,View, Delete } from "lucide-react";
-// import EditModal from "./edit.modal";
-import AddModal from "./add.modal";
+import ViewModal from "./view.modal";
 import { toast } from "react-toastify";
 import { PaginationItem } from "@mui/material";
 
 const apiurl = process.env.NEXT_PUBLIC_API_URL;
 
-const DanhmucPage = () => {
+const ChiendichPage = () => {
     const fetcher = (url: string) => fetch(url).then((e) => e.json());
     const {
         data = [],
@@ -29,24 +28,15 @@ const DanhmucPage = () => {
     });
 
 
-    const [showeditmodal, setshoweditmodal] = useState(false);
-    const [showaddmodal, setshowaddmodal] = useState(false);
-    const [danhmuc, setdanhmuc] = useState<M_danhmuc | undefined>();
+    const [showviewmodal, setshowviewmodal] = useState(false);
+    const [chiendich, setChiendich] = useState<M_chien_dich | undefined>();
 
     const [page, setPage] = useState(1);
     const [pageSize, setPageSize] = useState(5);
 
-    const handleViewClick = (a: M_danhmuc) => {
-        toast.success("tính năng chưa hoàn tất");
-    };
-
-    const handleEditClick = (a: M_danhmuc) => {
-        setdanhmuc(a);
-        setshoweditmodal(true);
-    };
-    
-    const handleDeleteClick = (a: M_danhmuc) => {
-        toast.success("tính năng chưa hoàn tất");
+    const handleViewClick = (a: M_chien_dich) => {
+        setChiendich(a)
+        setshowviewmodal(true)
     };
 
     const columns: GridColDef[] = [
@@ -65,7 +55,7 @@ const DanhmucPage = () => {
 
         {
             field: "actions",
-            headerName: "Hành động",
+            headerName: "Xem",
             type: "actions",
             flex: 1,
             getActions: (params) => [
@@ -74,19 +64,7 @@ const DanhmucPage = () => {
                     label="Xem"
                     onClick={() => handleViewClick(params.row)}
                     showInMenu={false}
-                />,
-                <GridActionsCellItem
-                    icon={<EditIcon />}
-                    label="Sửa"
-                    onClick={() => handleEditClick(params.row)}
-                    showInMenu={false}
-                />,
-                <GridActionsCellItem
-                    icon={<Delete />}
-                    label="Xóa"
-                    onClick={() => handleDeleteClick(params.row)}
-                    showInMenu={false}
-                />,
+                />
             ],
         },
     ];
@@ -101,7 +79,7 @@ const DanhmucPage = () => {
             <ButtonMUI
                 variant="outlined"
                 className="gap-2 mb-3"
-                onClick={() => setshowaddmodal(true)}
+                onClick={() => setshowviewmodal(true)}
             >
                 <SquarePlus /> Add
             </ButtonMUI>
@@ -160,17 +138,13 @@ const DanhmucPage = () => {
                 />
             </div>
 
-            {/* <EditModal
-                ShowUpdateModel={showeditmodal}
-                setShowUpdateModel={setshoweditmodal}
-                danhmuc={danhmuc}
-            /> */}
-            <AddModal
-                ShowUpdateModel={showaddmodal}
-                setShowUpdateModel={setshowaddmodal}
+            <ViewModal
+                ShowUpdateModel={showviewmodal}
+                setShowUpdateModel={setshowviewmodal}
+                chiendich={chiendich}
             />
         </>
     );
 };
 
-export default DanhmucPage;
+export default ChiendichPage;

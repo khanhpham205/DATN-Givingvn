@@ -16,7 +16,7 @@ app.use(cors())
 
 app.use(logger("dev"));
 app.use(express.json());
-app.use(express.urlencoded({ extended: false }));
+app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 app.use(express.static(path.join(__dirname, "public")));
 
@@ -32,13 +32,14 @@ app.use(passport.session({
 var r_User = require("./routes/R_users");
 var r_chiendich = require("./routes/R_chienDich");
 var r_danhmuc = require("./routes/R_danhMuc");
-// var r_donation = require("./routes/R_thanhtoan");
+var r_nhanvien = require("./routes/R_nhanvien");
 var r_donation = require("./routes/R_donation");
 
 app.use("/user", r_User);
 app.use("/chiendich", r_chiendich);
 app.use("/danhmuc", r_danhmuc);
 app.use("/donation", r_donation);
+app.use("/nhanvien", r_nhanvien);
 
 
 app.use(function (req, res, next) {

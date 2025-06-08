@@ -89,20 +89,18 @@ const register = async (req, res) => {
 };
 
 const check = async (req, res) => {
-    try {
+    try {        
         let data = req.user
-
-        if(!!data){
-            const user = await User
-            .findById(req.user.userId)
+        
+        if(req.admin){
+            return res.status(200).json(req.admin)
+        }
+        console.log(12);
+        if(req.user){
+            const user = await User.findById(req.user.userId)
             .select('_id name email avatar role flag appBalance availableBalance')
-            // data._id          = user._id
-            // data.name         = user.name
-            // data.email        = user.email
-            // data.avatar       = user.avatar
-            // data.role         = user.role
-            // data.flag         = user.flag
-            return res.status(200).json(user)
+
+            return res.status(200).json(req.user)
         }
         return res.status(400).json()
     } catch (error) {return res.status(500).json({ status: false, error })}
@@ -114,6 +112,7 @@ const GGOauthsuccess = async(req, res)=>{
     const token = genToken(user);
     return res.redirect(`http://localhost:3000/account?login=true&token=${token}`);
 }
+
 const FBOauthsuccess = async(req, res)=>{
     const user = req.user;
     const token = genToken(user);
@@ -271,7 +270,6 @@ const KYC_step3 = async (req, res) => {
         return res.status(500).json({ status: false, error });
     }
 };
-
 
 module.exports = {
     login,

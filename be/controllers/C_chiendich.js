@@ -1,9 +1,32 @@
+
 const mongoose = require('mongoose')
 const Chiendich = require('../models/M_chiendich')
+// const path = require('path');
+
 require('dotenv').config()
 
+const getFilePath = (file) => {
+    if (!file?.path) return null;
+    
+    return String(file?.path.replace('public',''));
+};
 
 const addChienDich = async( req, res )=>{
+    const uploadedFiles = {
+        thumbnail: getFilePath(req.files.thumbnail?.[0]),
+        fileVolunteer: getFilePath(req.files.fileVolunteer?.[0]),
+        fileRecipient: getFilePath(req.files.fileRecipient?.[0]),
+        filePlan: getFilePath(req.files.filePlan?.[0]),
+        file: req.files.file?.map(getFilePath) || []
+    };
+    console.log(uploadedFiles);
+
+ 
+    if(!uploadedFiles.thumbnail){
+        return res.status(400).json({Error:'Vui lòng tải lên ảnh bìa'})
+    }
+
+
     const {
         danhmuc,
         name,
@@ -15,7 +38,12 @@ const addChienDich = async( req, res )=>{
         province,
         district,
         ward,
-        detail
+        detail,
+
+        deposit,
+        current,
+
+        fileID
 
     } = req.body;
 
@@ -27,43 +55,47 @@ const addChienDich = async( req, res )=>{
         detail,     // số nhà, tên đường...   
     }
 
-    if(!req.file){
-        return res.status(400).json({Error:'Vui lòng tải lên ảnh bìa'})
-    }
-
-    if(!req.user){
-        return res.status(401).json({Error:'Vui lòng đăng nhập'})       
-    }
-
     if(!name || !desc || !target || !danhmuc || !location || !endDate){
-        return res.status(400).json({Error:'Vui lòng nhập đủ thông tin'})
+        return res.status(401).json({Error:'Vui lòng nhập đủ thông tin'})
     }
+    const fileIds = JSON.parse(fileID)
 
-    try {
-        const filepath = req.file.path.replace('public', '');
-        
+    const desctmp = JSON.parse(desc).map(e=>{
+        if(e.type=='audio'|| e.type=='video' ||e.type == "file" || e.type == "image"){
+            const indexfile = fileIds.indexOf(e.props.url)
+            e.props.url = uploadedFiles.file[indexfile]
+            console.log(e.props.url);
+        }
+        return e
+    })    
+    try {        
         const newChiendich = new Chiendich({
             _id : req.body._id,
-            author : req.user.userId,
+            author : req.user._id,
             danhmuc,
 
             name,
-            desc,
+            desc:JSON.stringify(desctmp),
             target,
-            thumbnail : filepath,
+
+            current: current ,
+            deposit: deposit ,
+
+            file_Recipient: uploadedFiles.fileVolunteer,
+            file_Volunteer: uploadedFiles.fileRecipient,
+            file_Plan: uploadedFiles.filePlan,
+            thumbnail : uploadedFiles.thumbnail,
 
             location,
-
             endDate
         })
-        if(req.addforce){
+        if(req.admin){
             // add thẳng vào ko cần chờ xác nhận ( do admin | admin khu vuc tạo )
             newChiendich.status    = 'inProcess'
             newChiendich.acceptBy  = req.user.userId
             newChiendich.startDate = new Date()
         }
         await newChiendich.save();
-       
         return res.status(200).json({})
     } catch (error) {return res.status(500).json({ status: false, error })}
 }

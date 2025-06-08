@@ -1,48 +1,9 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 "use client"
-
-import { useEffect, useState } from "react";
-import { useAuth } from "@/Authcontext";
-import { useRouter } from "next/navigation";
-import Loading  from "@/components/loadingPage";
-import AdminSideBar  from "./adminSideBar";
-
-
-const roleWhiteList = [
-    "adminlvl1_bac",
-    "adminlvl1_trung",
-    "adminlvl1_nam", 
-    "admin"
-]
-
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
-    const { user, isadmin, checkuser } = useAuth()
-    const router = useRouter()
-    const [loading,setloading] = useState<boolean>(true)
-    
-    const Mount = async()=>{
-        
-    }    
-    useEffect(()=>{
-        if( !isadmin){
-            router.push('/')
-        }
-        setTimeout(()=>{
-            setloading(false)
-        },2000)
-    },[isadmin])
-
     return (
         <div className="gap-3 p-3 h-screen w-full flex flex-1 bg-black overflow-hidden text-white ">
-            {(loading)?
-            <Loading/>:
-            <>
-                <AdminSideBar />
-                <div className="flex-1">
-                    {children}
-                </div>
-            </>
-            }
+            {children}
         </div>
     );
 }

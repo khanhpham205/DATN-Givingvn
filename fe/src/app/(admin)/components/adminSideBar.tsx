@@ -10,7 +10,7 @@ import {
     ChevronDown,
     TableOfContents,
 } from "lucide-react";
-import "./admin.css";
+// import "./admin.css";
 
 type MenuItem = {
     title: string;

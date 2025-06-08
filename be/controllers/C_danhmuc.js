@@ -1,11 +1,12 @@
-require('dotenv').config()
 const Danhmuc = require("../models/M_danhmuc");
+const Chiendich = require("../models/M_chiendich");
+require('dotenv').config()
 
 const addDanhMuc = async(req,res)=>{
     const {name,desc} = req.body
 
     if(!name,!desc) {return res.status(400).json({Error:'vui lòng nhập đủ thông tin'})}
-    if(!req.admin)  {return res.status(401).json({Error:'Bạn không có quyền thay đổi nội dung này'})}
+    if(req.admin.role != 'admin' )  {return res.status(401).json({Error:'Bạn không có quyền thay đổi nội dung này'})}
 
     try{
         const newDanhMuc = new Danhmuc({
@@ -32,35 +33,17 @@ const editDanhMuc = async(req,res)=>{
 }
 
 const delDanhMuc = async(req,res)=>{
-    const {id} = req.body
+    const {id} = req.params
 
     if(!id)         {return res.status(400).json({Error:'vui lòng nhập đủ thông tin'})}
     if(!req.admin)  {return res.status(401).json({Error:'Bạn không có quyền thay đổi nội dung này'})}
 
     try{
-        // const catalogs = await Danhmuc.aggregate([
-        //     {
-        //         $lookup: {
-        //             from: "chien",
-        //             let: { catalogId: "$_id" },
-        //             pipeline: [
-        //                 {
-        //                     $match: {
-        //                         $expr: { $eq: ["$catalog", "$$catalogId"] }
-        //                     }
-        //                 }
-        //             ],
-        //             as: "books"
-        //         }
-        //     },
-        //     {
-        //         $project: {
-        //             name: 1,
-        //             desc: 1,
-        //             countbook: { $size: "$books" }
-        //         }
-        //     }
-        // ]);
+        if((await Chiendich.find({danhmuc:id})).length > 0){
+            return res.status(400).json({Error:'Không thể xóa danh mục đang chứa chiến dịch'})
+        }
+        await Danhmuc.findByIdAndDelete(id)
+
         return res.status(200).json({})
     }catch(error){return res.status(500).json({status:false, error })}
 }
