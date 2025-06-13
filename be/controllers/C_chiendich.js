@@ -1,6 +1,6 @@
 
 const mongoose = require('mongoose')
-const Chiendich = require('../models/M_chiendich')
+const Chiendich = require('../models/M_chienDich')
 // const path = require('path');
 
 require('dotenv').config()
@@ -58,24 +58,26 @@ const addChienDich = async( req, res )=>{
     if(!name || !desc || !target || !danhmuc || !location || !endDate){
         return res.status(401).json({Error:'Vui lòng nhập đủ thông tin'})
     }
-    const fileIds = JSON.parse(fileID)
+    const fileIds = JSON.parse(fileID | {})
+    console.log(req.user?._id || req.admin?._id);
+    
 
     const desctmp = JSON.parse(desc).map(e=>{
-        if(e.type=='audio'|| e.type=='video' ||e.type == "file" || e.type == "image"){
+        if(e.type=='audio'|| e.type=='video' ||e.type == "file" || e.type == "image" && String(e.props.url).includes('blob')){
             const indexfile = fileIds.indexOf(e.props.url)
             e.props.url = uploadedFiles.file[indexfile]
             console.log(e.props.url);
         }
-        return e
-    })    
+        return e;
+    })
     try {        
         const newChiendich = new Chiendich({
             _id : req.body._id,
-            author : req.user._id,
+            author : req.user?._id || req.admin?._id ,
             danhmuc,
 
             name,
-            desc:JSON.stringify(desctmp),
+            desc: JSON.stringify(desctmp),
             target,
 
             current: current ,
@@ -92,7 +94,7 @@ const addChienDich = async( req, res )=>{
         if(req.admin){
             // add thẳng vào ko cần chờ xác nhận ( do admin | admin khu vuc tạo )
             newChiendich.status    = 'inProcess'
-            newChiendich.acceptBy  = req.user.userId
+            newChiendich.acceptBy  = req.admin._id
             newChiendich.startDate = new Date()
         }
         await newChiendich.save();
@@ -102,7 +104,6 @@ const addChienDich = async( req, res )=>{
 
 const acceptChienDich = async( req, res )=>{
     let accept = false;
-    
     const chiendichID = req.params.id;
     const user        = req.user;
 
@@ -145,7 +146,25 @@ const getChiendich = async( req, res )=>{
     .populate('danhmuc')
     .populate('author', 'name avatar')
     .populate('acceptBy', 'name avatar')
+    chiendich.map(e=>{
+        e.thumbnail = process.env.BASE_URL + e.thumbnail
+        return e
+    })
+    try {
+        return res.status(200).json(chiendich);
+    } catch (error) {return res.status(500).json({ status: false, error })}
+}
+const getPendingChiendich = async( req, res )=>{
+    // const chiendich = await Chiendich.find({}).populate('author', 'name avatar').sort({createdAt: -1});
     
+    const chiendich = await Chiendich.find({status: 'pending'})
+    .populate('danhmuc')
+    .populate('author', 'name avatar')
+    .populate('acceptBy', 'name avatar')
+    chiendich.map(e=>{
+        e.thumbnail = process.env.BASE_URL + e.thumbnail
+        return e
+    })
     try {
         return res.status(200).json(chiendich);
     } catch (error) {return res.status(500).json({ status: false, error })}
@@ -173,6 +192,7 @@ module.exports ={
     addChienDich,
     acceptChienDich,
     getChiendich,
+    getPendingChiendich,
     getChiendichById
 
 }

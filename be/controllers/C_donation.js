@@ -1,7 +1,7 @@
 require("dotenv").config();
 const { VNPay, ProductCode, VnpLocale } = require("vnpay");
 
-const Donation = require("../models/M_donation");
+const Donation = require("../models/M_quyenGop");
 
 
 const addDonation = async (req, res, next) => {

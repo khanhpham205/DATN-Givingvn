@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable react/jsx-key */
 "use client";
-import useSWR,{ mutate } from "swr";
+import useSWR,{ Fetcher, mutate } from "swr";
 import { useEffect, useState } from "react";
 import { DataGrid, GridColDef, GridActionsCellItem } from "@mui/x-data-grid";
 import Pagination from "@mui/material/Pagination";
@@ -19,7 +19,7 @@ import axios from "axios";
 const apiurl = process.env.NEXT_PUBLIC_API_URL;
 
 const DanhmucPage = () => {
-    const fetcher = (url: string) => fetch(url).then((e) => e.json());
+    const fetcher: Fetcher<M_danhmuc[]> = (url: string) => fetch(url).then((e) => e.json());
     const {
         data = [],
         error,

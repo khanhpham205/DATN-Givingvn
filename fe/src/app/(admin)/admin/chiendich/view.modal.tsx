@@ -17,7 +17,7 @@ const apiurl = process.env.NEXT_PUBLIC_API_URL;
 interface Prop {
     ShowUpdateModel: boolean;
     setShowUpdateModel: (value: boolean) => void;
-    chiendich: M_chien_dich | undefined
+    chiendich: M_chiendich | undefined
 }
 export default function ViewChiendich(props: Prop) {
     const { ShowUpdateModel, setShowUpdateModel , chiendich } = props;
@@ -48,11 +48,11 @@ export default function ViewChiendich(props: Prop) {
                 </Modal.Header>
                 
                 <Modal.Body>
-                    {!chiendich?
+                    {(!chiendich || !chiendich.author)?
                     <></>:
                     <div className="flex gap-2 ">
                         <img 
-                            src={`${process.env.NEXT_PUBLIC_API_URL}/${chiendich?.thumbnail}`} alt="anh nen chien dich"
+                            src={chiendich.thumbnail} alt="anh nen chien dich"
                             className='flex-1 max-w-[30%] aspect-square object-cover rounded'
                         />
                         <div className="">

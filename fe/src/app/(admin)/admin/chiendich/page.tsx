@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable react/jsx-key */
 "use client";
-import useSWR from "swr";
+import useSWR, { Fetcher } from "swr";
 import { useEffect, useState } from "react";
 import { DataGrid, GridColDef, GridActionsCellItem } from "@mui/x-data-grid";
 import Pagination from "@mui/material/Pagination";
@@ -12,29 +12,25 @@ import { EditIcon, SquarePlus,View, Delete } from "lucide-react";
 import ViewModal from "./view.modal";
 import { toast } from "react-toastify";
 import { PaginationItem } from "@mui/material";
+import Card from '@/components/cardforadmin'
 
 const apiurl = process.env.NEXT_PUBLIC_API_URL;
 
 const ChiendichPage = () => {
-    const fetcher = (url: string) => fetch(url).then((e) => e.json());
-    const {
-        data = [],
-        error,
-        isLoading,
-    } = useSWR(`${apiurl}/chiendich/`, fetcher, {
+    const fetcher: Fetcher<M_chiendich[]> = (url: string) => fetch(url).then((e) => e.json());
+    const {data = []} = useSWR(`${apiurl}/chiendich/`, fetcher, {
         revalidateIfStale: true,
         revalidateOnFocus: false,
         revalidateOnReconnect: false,
     });
 
-
     const [showviewmodal, setshowviewmodal] = useState(false);
-    const [chiendich, setChiendich] = useState<M_chien_dich | undefined>();
+    const [chiendich, setChiendich] = useState<M_chiendich | undefined>();
 
     const [page, setPage] = useState(1);
     const [pageSize, setPageSize] = useState(5);
 
-    const handleViewClick = (a: M_chien_dich) => {
+    const handleViewClick = (a: M_chiendich) => {
         setChiendich(a)
         setshowviewmodal(true)
     };
@@ -75,6 +71,28 @@ const ChiendichPage = () => {
     return (
         <>
             <h2 className="text-center">Chiến dịch</h2>
+            <h4 className='border-b-1'>Danh sách chiến dịch chờ duyệt</h4>
+            <div className="!relative flex items-center gap-2 w-full mb-3 h-[300] overflow-hidden ">
+                {data?.map((e,i) => {
+                    console.log(e);
+                    
+                    return <Card
+                        key={i}
+                        chiendich = {e}
+                        onClick={() => {
+                            handleViewClick(e);
+                        }}
+                        className = {` 
+                            w-[250] bg-gray-700 rounded -mr-45
+                            transition transition-transform duration-700 
+                            overflow-hidden !shadow-2xl
+                            transform z-0
+                            -skew-y-2
+                            hover:skew-y-0 hover:scale-105 hover:!z-1 hover:skew-y-0
+                        `}
+                    />
+                })}
+            </div>
 
             <ButtonMUI
                 variant="outlined"
@@ -84,7 +102,7 @@ const ChiendichPage = () => {
                 <SquarePlus /> Add
             </ButtonMUI>
 
-            <div className="bg-gray-800 rounded p-3">
+            <div className="bg-gray-800 rounded p-3 flex-1">
                 <div className=" relative flex justify-end items-center mb-4">
                     <Pagination
                         className="absolute left-1/2 -translate-x-1/2 "
@@ -135,6 +153,7 @@ const ChiendichPage = () => {
                     hideFooterPagination
                     hideFooterSelectedRowCount
                     sx={{ border: 0, width: "100%" }}
+                    
                 />
             </div>
 

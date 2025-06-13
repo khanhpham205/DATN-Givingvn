@@ -18,39 +18,35 @@ const MA_MIEN_NAM = [
   "86", "87", "89", "91", "92", "93", "94", "95", "96"
 ]; // ✅ 19 tỉnh/thành
 
-const NhanvienSchema = new mongoose.Schema(
-    {
-        name: { type: String, required: true },
-        email: { type: String, required: true, unique: true },
+const NhanvienSchema = new mongoose.Schema({
+    name: { type: String, required: true },
+    email: { type: String, required: true, unique: true },
 
-        password: { type: String, required: true },
-        role: {
-            type: String,
-            default: "admin_zone",
-            enum: ["admin_zone", "admin"],
-        },
-        avatar: { type: String },
-        location: {
-            provinceId: { type: String, required: true }, // mã tỉnh lọc 3 miền
-            province:   { type: String, required: true }, // tỉnh | thành phố
-            district:   { type: String, required: true }, // quận | huyện
-            ward:       { type: String, required: true }, // phường
-            detail:     { type: String, required: true }, // số nhà, tên đường...
-            region: {
-                type: String,
-                enum: ["Bắc", "Trung", "Nam"],
-            },
-            regionId:{
-                type: Number,
-                enum: [0, 1, 2],
-            }
-        },
+    password: { type: String, required: true },
+    role: {
+        type: String,
+        default: "admin_zone",
+        enum: ["admin_zone", "admin"],
     },
-    { timestamps: true }
+    avatar: { type: String },
+    location: {
+        provinceId: { type: String, required: true }, // mã tỉnh lọc 3 miền
+        province:   { type: String, required: true }, // tỉnh | thành phố
+        district:   { type: String, required: true }, // quận | huyện
+        ward:       { type: String, required: true }, // phường
+        detail:     { type: String, required: true }, // số nhà, tên đường...
+        region: {
+            type: String,
+            enum: ["Bắc", "Trung", "Nam"],
+        },
+    }
+},{ 
+    timestamps: true, 
+    collection: "nhanVien"
+}
 );
 
-NhanvienSchema.pre("save", async function (next) {
-    
+NhanvienSchema.pre("save", async function (next) { 
 
     if (
         !this.isModified("location") &&
@@ -63,12 +59,9 @@ NhanvienSchema.pre("save", async function (next) {
 
         if (MA_MIEN_TRUNG.includes(String(provinceId))) {
             this.location.region = "Trung";
-            this.location.regionId = 1;
         } else if (MA_MIEN_NAM.includes(String(provinceId))) {
-            this.location.regionId = 2;
             this.location.region = "Nam";
         } else {
-            this.location.regionId = 0;
             this.location.region = "Bắc";
         }
     }
@@ -87,5 +80,6 @@ NhanvienSchema.pre("save", async function (next) {
     next()
 });
 
-const User = mongoose.model("nhanvien", NhanvienSchema);
-module.exports = User;
+// const NhanVien = mongoose.model("nhanVien", NhanvienSchema);
+// module.exports = NhanVien;
+module.exports = mongoose.models.nhanVien || mongoose.model("nhanVien", NhanvienSchema);

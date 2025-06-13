@@ -22,8 +22,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         {(loading)? <Loading/> : (!admin)? 
             <AdminLogin/>:
             <>
-                <AdminSideBar />
-                <div className="flex-1">
+                <AdminSideBar  />
+                <div className = "flex-1  ">
                     {children}
                 </div>
             </>

@@ -9,23 +9,20 @@ import Link from 'next/link';
 
 
 interface Prop{ 
-    item: M_chien_dich
+    item: M_chiendich
 }
 
 
 
 export default function Card( {item} : Prop) {
-    const img = process.env.NEXT_PUBLIC_API_URL + item.thumbnail;
     const current = item.current.toLocaleString('vi', {style : 'currency', currency : 'VND'});
     const target = item.target.toLocaleString('vi', {style : 'currency', currency : 'VND'});
     const bar = Math.round((item.current / item.target)*100);
-
-
     
     return (
         // card cho gridsystem 12cols trong global.css
         <Link href={`/chiendich/${item._id}`}  className="card relative overflow-hidden border-0">
-            <img className='rounded-lg aspect-square object-cover' src={img} alt="thumnailcard" />
+            <img className='rounded-lg aspect-square object-cover' src={item.thumbnail} alt="thumnailcard" />
             
             {/* thong tin nha tu thien */}
             <div className="relative flex items-end ">
@@ -34,11 +31,11 @@ export default function Card( {item} : Prop) {
                     <Image 
                         className="rounded-full w-15 border "
                         width={300} height={300} 
-                        src={item.author.avatar} alt="anh"
+                        src={item.author?.avatar||'/user.png'} alt="anh"
                     /> 
                 </div>
                 <div className="w-20 "></div>
-                <p className='font-bold ' >{item.author.name}</p>
+                <p className='font-bold '>{item.author?.name}</p>
             </div>
 
 

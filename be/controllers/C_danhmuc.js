@@ -1,5 +1,5 @@
 const Danhmuc = require("../models/M_danhmuc");
-const Chiendich = require("../models/M_chiendich");
+const Chiendich = require("../models/M_chienDich");
 require('dotenv').config()
 
 const addDanhMuc = async(req,res)=>{

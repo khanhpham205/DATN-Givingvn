@@ -94,10 +94,12 @@ export default function VNDInput({
             <div>
                 <div className="flex flex-col ml-2 p-0 ">
                     <ChevronUp
+                        size={15}
                         className="h-[50%] text-gray-500 hover:text-black cursor-pointer select-none"
                         onClick={handleIncrease}
                     />
                     <ChevronDown
+                        size={15}
                         className="h-[50%] text-gray-500 hover:text-black cursor-pointer select-none"
                         onClick={handleDecrease}
                     />

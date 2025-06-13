@@ -7,7 +7,7 @@ const axios = require('axios')
 require('dotenv').config()
 
 
-const User = require("../models/M_user");
+const User = require("../models/M_User");
 
 const genToken = (user) => {
     return jwt.sign(

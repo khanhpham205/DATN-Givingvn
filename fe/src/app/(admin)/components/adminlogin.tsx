@@ -17,15 +17,32 @@ export default function AdminLogin() {
 
     const [email,setEmail] = useState<string>('')
     const [password,setPassword] = useState<string>('')  
+
+    
     
    
     const handlesubmit = async()=>{
-        const fe = await axios.post(`${apiurl}/nhanvien/login`,{email,password});
+        const jwt = localStorage.getItem('JWT')
+        const fe = await fetch(`${apiurl}/nhanvien/login`,{
+            method:'POST',
+            headers:{
+                'Accept': 'application/json',
+                'Content-Type': 'application/json',
+                'authorization': `Bearer ${ jwt }`,
+            },
+            body: JSON.stringify({email,password})
+        })
+        const re = await fe.json()
+        // const fe = await axios.post(`${apiurl}/nhanvien/login`,{email,password});
+        console.log(fe.status)
         switch (fe.status) {
             case 200:
-                localStorage.setItem('JWT',fe.data)
+                localStorage.setItem('JWT',re)
                 checkuser()
                 toast.success('Đăng nhập thành công')
+                break;
+            case 401:
+                toast.warning('Sai mật khẩu')
                 break;
             case 404:
                 toast.warning('Không tìm thấy tài khoản')

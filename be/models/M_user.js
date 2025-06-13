@@ -12,14 +12,9 @@ const UserSchema = new mongoose.Schema(
             default: "user",
             enum: [
                 "user", 
-                "KOL", 
-                "admin_zone0",
-                "admin_zone1",
-                "admin_zone2", 
-                "admin"
+                "kol",
             ],
         },
-        kolre:      { type: Boolean },
 
         googleId:   { type: String, unique: true, sparse: true },
         facebookId: { type: String, unique: true, sparse: true },
@@ -30,8 +25,6 @@ const UserSchema = new mongoose.Schema(
             enum: ["local", "Oauth"],
             required: true,
         },
-
-
 
         flag:                   { type: Boolean, default: false, required: true },
         verification_status:    { type: Number, default: 0, require: true },
@@ -45,7 +38,10 @@ const UserSchema = new mongoose.Schema(
         info_cccdId:            { type: String },
         info_name:              { type: String },
     },
-    { timestamps: true }
+    { 
+        timestamps: true, 
+        collection: "Users" 
+    }
 );
 
 UserSchema.pre("save", async function (next) {
@@ -59,6 +55,6 @@ UserSchema.pre("save", async function (next) {
         next(err);
     }
 });
-
-const User = mongoose.model("users", UserSchema);
-module.exports = User;
+module.exports = mongoose.models.User || mongoose.model("User", UserSchema);
+// const User = mongoose.model("User", UserSchema);
+// module.exports = User;

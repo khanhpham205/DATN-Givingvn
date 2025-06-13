@@ -9,6 +9,9 @@ import {
     Settings,
     ChevronDown,
     TableOfContents,
+    UserCog,
+    FolderKanban,
+    Wallet,
 } from "lucide-react";
 // import "./admin.css";
 
@@ -21,13 +24,37 @@ type MenuItem = {
 
 const menu: MenuItem[] = [
     {
-        title: "Dashboard",
+        title: "Thống kê",
         icon: <LayoutDashboard />,
         link: "/admin",
     },
     {
         title: "Quản lý nội dung",
         icon: <TableOfContents />,
+        children: [
+            { name: "Danh mục", link: "/admin/danhmuc" },
+            { name: "Chiến dịch", link: "/admin/chiendich" },
+        ],
+    },
+    {
+        title: "Chiến dịch",
+        icon: <FolderKanban  />,
+        children: [
+            { name: "Danh mục", link: "/admin/danhmuc" },
+            { name: "Chiến dịch", link: "/admin/chiendich" },
+        ],
+    },
+    {
+        title: "Giải ngân",
+        icon: <Wallet />,
+        children: [
+            { name: "Danh mục", link: "/admin/danhmuc" },
+            { name: "Chiến dịch", link: "/admin/chiendich" },
+        ],
+    },
+    {
+        title: "Account",
+        icon: <UserCog  />,
         children: [
             { name: "Danh mục", link: "/admin/danhmuc" },
             { name: "Chiến dịch", link: "/admin/chiendich" },
@@ -44,7 +71,7 @@ const menu: MenuItem[] = [
 ];
 
 export default function AdminSideBar() {
-    const { user, logout } = useAuth();
+    const { admin, logout } = useAuth();
     const [openIndex, setOpenIndex] = useState<number | null>(null);
     const [collapsed, setCollapsed] = useState(false);
     const [hovered, setHovered] = useState(false);
@@ -158,15 +185,15 @@ export default function AdminSideBar() {
                         <Image
                             className="rounded-full w-10 aspect-square  "
                             src={
-                                !!user && user.avatar
-                                    ? `${user?.avatar}`
+                                !!admin && admin.avatar
+                                    ? `${admin?.avatar}`
                                     : "/user.png"
                             }
                             height={300}
                             width={300}
                             alt=""
                         />
-                        <h5 className="text-nowrap p-0 m-0">{user?.name}</h5>
+                        <h5 className="text-nowrap p-0 m-0">{admin?.name}</h5>
                     </div>
                 )}
                 <div

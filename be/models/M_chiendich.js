@@ -18,56 +18,59 @@ const MA_MIEN_NAM = [
 ]; // ✅ 19 tỉnh/thành
 
 const ChiendichSchema = new mongoose.Schema({
-        danhmuc: {
-            type: mongoose.Schema.Types.ObjectId,
-            ref: "catalogs",
-            required: true,
-        },
-        author: {
-            type: mongoose.Schema.Types.ObjectId,
-            ref: "users",
-            required: true,
-        },
-        
-        acceptBy: { type: mongoose.Schema.Types.ObjectId, ref: "users" },
+    danhmuc: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "catalogs",
+        required: true,
+    },
+    author: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "users",
+        required: true,
+    },
+    
+    acceptBy: { type: mongoose.Schema.Types.ObjectId, ref: "users" },
 
-        name:    { type: String, required: true, unique: true },
-        desc:    { type: String, required: true },
+    name:    { type: String, required: true, unique: true },
+    desc:    { type: String, required: true },
 
-        target:  { type: Number, required: true },
-        current: { type: Number, default: 0, },
-        deposit: { type: Number, default: 0,},
+    target:  { type: Number, required: true },
+    current: { type: Number, default: 0, },
+    deposit: { type: Number, default: 0,},
 
-        thumbnail: { type: String, required: true }, //ảnh bìa chiến dịch
+    thumbnail: { type: String, required: true }, //ảnh bìa chiến dịch
 
-        status: {
+    status: {
+        type: String,
+        default: "pending",
+        enum: ["pending", "inProcess", "success", "fail"],
+    },
+
+    startDate: { type: Date },
+    endDate: { type: Date },
+
+
+    file_Recipient:  {type:String, requiref:true },
+    file_Volunteer:  {type:String, requiref:true },
+    file_Plan:       {type:String, requiref:true },
+
+    location: {
+        provinceId: { type: String, required: true }, // mã tỉnh lọc 3 miền
+        province:   { type: String, required: true }, // tỉnh | thành phố
+        district:   { type: String, required: true }, // quận | huyện
+        ward:       { type: String, required: true }, // phường
+        detail:     { type: String, required: true }, // số nhà, tên đường...
+        region: {
             type: String,
-            default: "pending",
-            enum: ["pending", "inProcess", "success", "fail"],
-        },
-
-        startDate: { type: Date },
-        endDate: { type: Date },
-
-
-        file_Recipient:  {type:String, requiref:true },
-        file_Volunteer:  {type:String, requiref:true },
-        file_Plan:       {type:String, requiref:true },
-
-        location: {
-            provinceId: { type: String, required: true }, // mã tỉnh lọc 3 miền
-            province:   { type: String, required: true }, // tỉnh | thành phố
-            district:   { type: String, required: true }, // quận | huyện
-            ward:       { type: String, required: true }, // phường
-            detail:     { type: String, required: true }, // số nhà, tên đường...
-            region: {
-                type: String,
-                enum: ["Bắc", "Trung", "Nam"],
-            },
+            enum: ["Bắc", "Trung", "Nam"],
         },
     },
-    { timestamps: true }
+},{ 
+        timestamps: true,
+        collection: 'chienDich'
+}
 );
+
 
 ChiendichSchema.pre("save", function (next) {
     if (!this.isModified("location") && !this.isModified("location.provinceId")) {
@@ -86,6 +89,6 @@ ChiendichSchema.pre("save", function (next) {
     next();
 });
 
-const Chiendich = mongoose.model("charityCampaigns", ChiendichSchema);
 
+const Chiendich = mongoose.model("chienDich", ChiendichSchema);
 module.exports = Chiendich;

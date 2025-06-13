@@ -89,7 +89,7 @@ export default function AddCampaignPage() {
     const editor = useCreateBlockNote({
         uploadFile: async (file) => {
             const url = URL.createObjectURL(file);
-            setdescfiles((prev) => [...prev, { id:url, file: file }]);
+            setdescfiles((prev) => [...prev, { id: url, file: file }]);
             return url;
         },
     });
@@ -109,50 +109,67 @@ export default function AddCampaignPage() {
             : 0
     );
 
-    const handleSubmit = async() => {
+    const handleSubmit = async () => {
         const formdata = new FormData();
         console.clear();
-        const a: string[] = []
+        console.log(editor.document);
 
-        editor.document
-        .filter(e=>e.type=='audio'|| e.type=='video' ||e.type == "file" || e.type == "image")
-        .map((e) => {
-            const index = descfiles.findIndex((file) => file.id === e.props.url);
-            formdata.append('file',descfiles[index].file)
-            a.push(e.props.url)
+        const a: string[] = [];
+        if (descfiles.length > 0) {
+            editor.document
+                .filter(
+                    (e) =>
+                        e.type == "audio" ||
+                        e.type == "video" ||
+                        e.type == "file" ||
+                        e.type == "image"
+                )
+                .map((e) => {
+                    const index = descfiles.findIndex(
+                        (file) => file.id === e.props.url
+                    );
+                    formdata.append("file", descfiles[index].file);
+                    a.push(e.props.url);
+                });
+            formdata.append("fileID", JSON.stringify(a));
+        }
+
+        formdata.append("provinceId", provinceId!);
+        formdata.append("province", province!);
+        formdata.append("district", district!);
+        formdata.append("ward", ward!);
+        formdata.append("detail", detail!);
+
+        formdata.append("fileVolunteer", fileVolunteer!);
+        formdata.append("fileRecipient", fileRecipient!);
+        formdata.append("filePlan", filePlan!);
+        formdata.append("thumbnail", img!);
+
+        formdata.append("name", name);
+        formdata.append("endDate", endDate);
+        formdata.append("danhmuc", danhmuc);
+
+        formdata.append("desc", JSON.stringify(editor.document));
+
+        formdata.append(
+            "target",
+            String(parseInt(amount.replace(/\./g, ""), 10))
+        );
+
+        formdata.append(
+            "current",
+            String(parseInt(current.replace(/\./g, ""), 10))
+        );
+        formdata.append(
+            "deposit",
+            String(parseInt(deposit.replace(/\./g, ""), 10))
+        );
+
+        const fe = await axios.post(`${apiurl}/chiendich/add`, formdata, {
+            headers: {
+                Authorization: `Bearer ${localStorage.getItem("JWT")}`,
+            },
         });
-        formdata.append('fileID', JSON.stringify(a) )
-
-        formdata.append('provinceId'     ,provinceId!)
-        formdata.append('province'       ,province!)
-        formdata.append('district'       ,district!)
-        formdata.append('ward'           ,ward!)
-        formdata.append('detail'         ,detail!)
-
-        formdata.append('fileVolunteer'  ,fileVolunteer!)
-        formdata.append('fileRecipient'  ,fileRecipient!)
-        formdata.append('filePlan'       ,filePlan!)
-        formdata.append('thumbnail'      ,img!)
-
-        formdata.append('name'           ,name)
-        formdata.append('endDate'        ,endDate)
-        formdata.append('danhmuc'        ,danhmuc)
-
-        formdata.append('desc', JSON.stringify(editor.document))
-
-
-        formdata.append('target', String(parseInt(amount.replace(/\./g, ""), 10)))
-
-        formdata.append('current', String(parseInt(current.replace(/\./g, ""), 10)))
-        formdata.append('deposit', String(parseInt(deposit.replace(/\./g, ""), 10)))
-      
-        
-        const fe = await axios.post(`${apiurl}/chiendich/add`,formdata,{
-            headers:{
-                Authorization:`Bearer ${localStorage.getItem('JWT')}`
-            }
-        })
-        
     };
 
     const handleChangeImg = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -188,7 +205,9 @@ export default function AddCampaignPage() {
         const fe1 = await axios.get("/json/ABC.json");
         setLocationTree(fe1.data);
     };
-    useEffect(() => {Mount()}, []);
+    useEffect(() => {
+        Mount();
+    }, []);
 
     useEffect(() => {
         if (!user) return;
@@ -230,7 +249,7 @@ export default function AddCampaignPage() {
     // const loaddetail = async () => {
     //     const htmlContent = await editor.blocksToHTMLLossy(editor.document);
     //     setdesc(htmlContent);
-    //     console.log(editor.document); 
+    //     console.log(editor.document);
     // };
 
     const provinceOptions: ProvinceOption[] = locationTree ? locationTree : [];
@@ -287,7 +306,7 @@ export default function AddCampaignPage() {
                         type="file"
                         accept="image/*"
                         id="img"
-                        // hidden
+                        hidden
                         required
                     />
                 </div>
@@ -296,12 +315,13 @@ export default function AddCampaignPage() {
                 <div className="col-span-6">
                     <label htmlFor="inp_name">Tiêu đề chiến dịch: </label>
                     <input
+                        className='m-0'
                         id="inp_name"
                         type="text"
                         placeholder="Tiêu đề chiến dịch"
                         required
                         value={name}
-                        onChange={e=>setname(e.target.value)}
+                        onChange={(e) => setname(e.target.value)}
                     />
                 </div>
 
@@ -312,6 +332,7 @@ export default function AddCampaignPage() {
                         Thời gian kết thúc kêu gọi:{" "}
                     </label>
                     <input
+                        className='m-0'
                         type="date"
                         id="add_endDate"
                         placeholder="Thời gian kết thúc"
@@ -341,7 +362,7 @@ export default function AddCampaignPage() {
 
                 {/* amount */}
                 <div className="col-span-6">
-                    <label htmlFor="inp_amount">Số tiền kêu gọi: </label>
+                    <label htmlFor="inp_amount">Số tiền của chiến dịch: </label>
                     <VNInput
                         max={1000000000000}
                         min={1000000}
@@ -558,47 +579,48 @@ export default function AddCampaignPage() {
                 </div>
 
                 {/* user balance */}
-                <div className="col-span-4 bg-gray-200 flex h-full items-center rounded px-3 py-1">
-                    {!!user && (
-                        <>
-                            <Image
-                                className="rounded-full m-2"
-                                src={user.avatar}
-                                alt="useravatar"
-                                height={100}
-                                width={100}
-                            ></Image>
+                
 
-                            <div className="w-full">
-                                <h5>{user.name}</h5>
+                {(!!user && (user.appBalance >0 || user.availableBalance>0 )) &&
+                    <div className="col-span-4  bg-gray-200 flex h-full items-center rounded px-3 py-1">
+                        <Image
+                            className="rounded-full m-2"
+                            src={user.avatar}
+                            alt="useravatar"
+                            height={100}
+                            width={100}
+                        />
+                        <div className="w-full ">
+                            <h5>{user.name}</h5>
 
-                                <div className="flex flex-col justify-start items-start ml-1 ">
-                                    <p className=" select-text whitespace-nowrap text-green-700 flex justify-center items-center">
-                                        <Wallet />{" "}
-                                        {availableBalancetmp
-                                            .toLocaleString("vi", {
-                                                style: "currency",
-                                                currency: "VND",
-                                            })
-                                            .replace("₫", "VND")}
-                                    </p>
-                                    <p className="text-gray-500 select-text flex justify-center items-center">
-                                        <Dock />{" "}
-                                        {appBalancetmp
-                                            .toLocaleString("vi", {
-                                                style: "currency",
-                                                currency: "VND",
-                                            })
-                                            .replace("₫", "VND")}
-                                    </p>
-                                </div>
+                            <div className="flex flex-col justify-start items-start ml-1 ">
+                                <p className=" select-text whitespace-nowrap text-green-700 flex justify-center items-center">
+                                    <Wallet />{" "}
+                                    {availableBalancetmp
+                                        .toLocaleString("vi", {
+                                            style: "currency",
+                                            currency: "VND",
+                                        })
+                                        .replace("₫", "VND")}
+                                </p>
+                                <p className="text-gray-500 select-text flex justify-center items-center">
+                                    <Dock />{" "}
+                                    {appBalancetmp
+                                        .toLocaleString("vi", {
+                                            style: "currency",
+                                            currency: "VND",
+                                        })
+                                        .replace("₫", "VND")}
+                                </p>
                             </div>
-                        </>
-                    )}
+                        </div>
+                        
                 </div>
+                
+                }
 
                 {/* tien the chan */}
-                {user?.availableBalance && (
+                {!!user?.availableBalance && (
                     <div className="col-span-4 relative">
                         <label htmlFor="">Tiền thế chân: </label>
 
@@ -609,16 +631,8 @@ export default function AddCampaignPage() {
                             value={deposit}
                             onChange={setdeposit}
                         />
-                        {/* <p>
-                            Tiền thế chân (30% tiền kêu gọi):
-                            {(parseInt(amount.replace(/\./g, "")) * 0.3)
-                                .toLocaleString("vi", {
-                                    style: "currency",
-                                    currency: "VND",
-                                })
-                                .replace("₫", "VND")}
-                        </p> */}
-                        <div className="h-3 w-full bg-gray-200 rounded-full flex overflow-hidden ">
+                        
+                        <div className="h-3 w-full mt-1 bg-gray-200 rounded-full flex overflow-hidden ">
                             <div
                                 className="bg-blue-400 h-full rounded"
                                 style={{ width: `${bardeposit}%` }}
@@ -670,7 +684,7 @@ export default function AddCampaignPage() {
                     </div>
                 )}
                 {/* tien hien co cua chien dich */}
-                {user?.appBalance && (
+                {!!user?.appBalance && (
                     <div className="col-span-4 self-start">
                         <label htmlFor="">
                             {" "}
@@ -689,7 +703,7 @@ export default function AddCampaignPage() {
                             value={current}
                             onChange={setcurrent}
                         />
-                        <div className="bg-gray-200 h-3 rounded flex overflow-hidden">
+                        <div className="bg-gray-200 h-3 mt-1 rounded flex overflow-hidden">
                             {/* process */}
                             <div
                                 className="bg-blue-400 h-full rounded "
@@ -710,14 +724,13 @@ export default function AddCampaignPage() {
                 <Button
                     variant="contained"
                     type="submit"
-                    className="col-start-11 col-span-2"
+                    className="col-start-11 col-span-2 row-start-8"
                     endIcon={<SendHorizontal />}
                 >
                     {" "}
                     Xác nhận{" "}
                 </Button>
             </form>
-
         </div>
     );
 }

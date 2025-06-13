@@ -1,4 +1,4 @@
-interface M_chien_dich {
+interface M_chiendich {
     _id: string;
     danhmuc: M_danhmuc;
     author:{

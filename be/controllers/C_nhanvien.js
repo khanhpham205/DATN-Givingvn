@@ -1,7 +1,7 @@
 const jwt = require('jsonwebtoken');
 const bcrypt = require('bcrypt')
 require('dotenv').config()
-const Nhanvien = require("../models/M_nhanvien");
+const Nhanvien = require("../models/M_nhanVien");
 
 const genToken = (user) => {
     return jwt.sign(
@@ -48,17 +48,21 @@ const addNhanVien = async(req,res)=>{
     } = req.body
 
     if(
-        !name,
-        !email,
-        !password,
-        !provinceId,
-        !province,
-        !district,
-        !ward,
-        !detail
+        !name || !email ||
+        !password || !provinceId ||
+        !province || !district ||
+        !ward || !detail
     ){return res.status(400).json({Error:'vui lòng nhập đủ thông tin'})}
 
-    if(req.admin.role != 'admin' )  {return res.status(401).json({Error:'Bạn không có quyền thay đổi nội dung này'})}
+    // if(req.admin.role != 'admin' )  {return res.status(401).json({Error:'Bạn không có quyền thay đổi nội dung này'})}
+    try{
+
+        const existingNhanvien = await Nhanvien.findOne({ email });
+        console.log(existingNhanvien);
+        
+        if (!!existingNhanvien) {
+            return res.status(401).json({ Error: "Email đã tồn tại" });
+        }
 
         const newNhanvien = new Nhanvien({
             name, email, password,
@@ -70,10 +74,7 @@ const addNhanVien = async(req,res)=>{
                 detail
             }
         })
-
         await newNhanvien.save()
-    try{
-
         return res.status(200).json({})
     }catch(error){return res.status(500).json({status:false, error })}
 }
