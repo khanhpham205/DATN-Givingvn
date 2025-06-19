@@ -30,14 +30,13 @@ interface Block{
 
 export default function Chiendichdetail({ params }: Prop) {
     const editor = useCreateBlockNote();
-    // const editor = ;
     const [desc, setdesc] = useState<string>("");
 
     const id = use(params).id;
 
     const [loaded, setloaded] = useState<boolean>(false);
 
-    const [chiendich, setChiendich] = useState<M_chien_dich>();
+    const [chiendich, setChiendich] = useState<M_chiendich>();
     const [amount, setAmount] = useState<number>(0);
 
     const Mount = async () => {
@@ -99,17 +98,33 @@ export default function Chiendichdetail({ params }: Prop) {
 
                         {/* thong tin chi tiet du an */}
                         <div className="w-full flex flex-col gap-2">
-                            <div className="w-full flex flex-col p-6 items-start gap-2 items-center rounded bg-gray-200 ">
+                            <div className="w-full flex flex-col p-6 gap-2 items-center rounded bg-gray-200 ">
                                 {/* thong tin nha tu thien */}
                                 <div className="flex w-full flex-row items-center gap-3">
-                                    <Image
-                                        className="rounded-full w-15 border "
-                                        width={300}
-                                        height={300}
-                                        src={`${chiendich?.author.avatar}`}
-                                        alt="anh"
-                                    />
-                                    <h5>{chiendich?.author.name}</h5>
+                                    {
+                                        (!!chiendich.tacGia ) ? 
+                                        <>
+                                            <Image
+                                                className="rounded-full w-15 border "
+                                                width={300}
+                                                height={300}
+                                                src={`${chiendich.tacGia.avatar}`}
+                                                alt="anh"
+                                            />
+                                            <h5>{chiendich.tacGia.name}</h5>
+                                        </> :
+                                        <>
+                                            <Image
+                                                className="rounded-full w-15 border "
+                                                width={300}
+                                                height={300}
+                                                src={`${chiendich.nhanVien?.avatar}`}
+                                                alt="anh"
+                                            />
+                                            <h5>{chiendich.nhanVien?.name}</h5>
+                                        </>
+                                    }
+                                    
                                 </div>
 
                                 <div className=" w-full flex justify-between">

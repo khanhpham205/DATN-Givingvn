@@ -1,11 +1,21 @@
 interface M_chiendich {
     _id: string;
     danhmuc: M_danhmuc;
-    author:{
+    author?:{
         _id: string;
         name: string;
         avatar: string;
-    }
+    } | null
+    tacGia?:{
+        _id: string;
+        name: string;
+        avatar: string;
+    }| null
+    nhanVien?:{
+        _id: string;
+        name: string;
+        avatar: string;
+    }| null
     name: string;
     desc: string;
     status: string;
@@ -14,7 +24,7 @@ interface M_chiendich {
     thumbnail: string;
     startDate: string;
     endDate: string;
-    lication:{
+    location:{
         provinceId:number
         province: string;
         district: string;
