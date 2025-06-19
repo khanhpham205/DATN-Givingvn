@@ -1,10 +1,6 @@
 <h1 align='center'>GivingVn - Dự án trang web góp quỹ từ thiện</h1>
 <p>  </p>
 
-<style>
-    
-</style>
-
 <h2>Tech stack: </h2>
 <ul>
     <li>Front - end:</li>
@@ -45,8 +41,6 @@
  </a>
  
 </ul>
-
-
 
 <h3> ⚙️ Setup </h3>
 <p>Front - end</p>

@@ -24,7 +24,7 @@ export default function Header(){
     const accountdropdown = useRef<HTMLDivElement | null>(null)
     const role = user?.role || admin?.role
 
-    return <nav id='usernav' className="h-20 gridsys select-text">
+    return <nav id='usernav' className="h-20 bg-gray-100 gridsys select-text">
         <Link href='/' style={{gridColumn:'span 2',overflow:'hidden'}} >
             <img src="/GivingVn.png" alt="Home" />
         </Link>

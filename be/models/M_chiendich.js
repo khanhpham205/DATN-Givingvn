@@ -20,16 +20,16 @@ const MA_MIEN_NAM = [
 const ChiendichSchema = new mongoose.Schema({
     danhmuc: {
         type: mongoose.Schema.Types.ObjectId,
-        ref: "catalogs",
+        ref: "danhMuc",
         required: true,
     },
-    author: {
+    tacGia: {
         type: mongoose.Schema.Types.ObjectId,
-        ref: "users",
+        ref: "User",
         required: true,
     },
     
-    acceptBy: { type: mongoose.Schema.Types.ObjectId, ref: "users" },
+    nhanVien: { type: mongoose.Schema.Types.ObjectId, ref: "nhanVien" },
 
     name:    { type: String, required: true, unique: true },
     desc:    { type: String, required: true },
@@ -37,13 +37,14 @@ const ChiendichSchema = new mongoose.Schema({
     target:  { type: Number, required: true },
     current: { type: Number, default: 0, },
     deposit: { type: Number, default: 0,},
+    wallet: { type: Number, default: 0,},
 
     thumbnail: { type: String, required: true }, //ảnh bìa chiến dịch
 
     status: {
         type: String,
         default: "pending",
-        enum: ["pending", "inProcess", "success", "fail"],
+        enum: ["pending", "inProcess","isDisbursement", "success", "fail"],
     },
 
     startDate: { type: Date },

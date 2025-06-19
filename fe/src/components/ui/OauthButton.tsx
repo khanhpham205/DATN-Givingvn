@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable @next/next/no-img-element */
 import dotenv from 'dotenv';
+
 dotenv.config()
 const apiurl = process.env.NEXT_PUBLIC_API_URL;
 
@@ -9,18 +10,19 @@ const BEURL={
     FB:`${apiurl}/user/login/facebook`
 }
 
-export const OauthbuttonFB = () =>{
+export const OauthbuttonGG = () =>{
     return (
-    <button className="google-btn" 
+    <button 
+        className="google-btn" 
         onClick={(e)=>{e.preventDefault();window.location.href=BEURL.GG}}
     >
         <img src="/GGlogo.png" alt="Google" width="20"/>
         Google
     </button>
     )
-
 }
-export const OauthbuttonGG = () =>{
+
+export const OauthbuttonFB = () =>{
     return (
     <button className="facebook-btn" 
         onClick={(e)=>{e.preventDefault();window.location.href=BEURL.FB}}
@@ -35,7 +37,7 @@ const Oauthbutton = () =>{
     return(
     <div className="OauthButtonList">
         <OauthbuttonGG/>
-        <OauthbuttonFB/>
+        {/* <OauthbuttonFB/> */}
     </div>)
 
 }

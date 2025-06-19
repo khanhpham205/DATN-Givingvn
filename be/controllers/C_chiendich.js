@@ -66,21 +66,22 @@ const addChienDich = async( req, res )=>{
         if(e.type=='audio'|| e.type=='video' ||e.type == "file" || e.type == "image" && String(e.props.url).includes('blob')){
             const indexfile = fileIds.indexOf(e.props.url)
             e.props.url = uploadedFiles.file[indexfile]
-            console.log(e.props.url);
+            // console.log(e.props.url);
         }
         return e;
     })
     try {        
+
         const newChiendich = new Chiendich({
             _id : req.body._id,
-            author : req.user?._id || req.admin?._id ,
+            tacGia : req.user?._id ,
             danhmuc,
 
             name,
             desc: JSON.stringify(desctmp),
             target,
 
-            current: current ,
+            wallet: current ,
             deposit: deposit ,
 
             file_Recipient: uploadedFiles.fileVolunteer,
@@ -91,13 +92,20 @@ const addChienDich = async( req, res )=>{
             location,
             endDate
         })
+
         if(req.admin){
             // add thẳng vào ko cần chờ xác nhận ( do admin | admin khu vuc tạo )
+            console.log(3);
             newChiendich.status    = 'inProcess'
-            newChiendich.acceptBy  = req.admin._id
+            newChiendich.nhanVien  = req.admin._id
             newChiendich.startDate = new Date()
+            console.log(4);
         }
+
         await newChiendich.save();
+
+        console.log(5);
+
         return res.status(200).json({})
     } catch (error) {return res.status(500).json({ status: false, error })}
 }
@@ -105,36 +113,34 @@ const addChienDich = async( req, res )=>{
 const acceptChienDich = async( req, res )=>{
     let accept = false;
     const chiendichID = req.params.id;
-    const user        = req.user;
+    const nhanvien    = req.admin;
 
     if(!chiendichID){
-        return res.status(400).json({Error:'Vui lòng nhập đủ thông tin'})
+        return res.status(400).json({Error:'Chiến dịch không tồn tại'})
     }
 
     try {
         const chiendich = await Chiendich.findById(chiendichID);
-        if(!chiendich){
-            return res.status(400).json({Error:'Chiến dịch không tồn tại'})
-        }
+        if(!chiendich){return res.status(400).json({Error:'Chiến dịch không tồn tại'})}
         
         if(chiendich.status !== 'pending'){
             return res.status(400).json({Error:'Chiến dịch đã được duyệt hoặc không cần duyệt'})
         }
 
-        if(req.admin){
+        if(req.admin.role == 'admin'){
             accept = true;
-        }else if (req.canaccept && chiendich.location.regionId == user.role.split('_zone')[1]){
-            // admin khu vực 
+        }else if (chiendich.location.region == admin.location.region){
             accept = true;
         }
         
         if(accept){
             chiendich.status    = 'inProcess';
-            chiendich.acceptBy  = user.userId;
+            chiendich.acceptBy  = req.admin._id ;
             chiendich.startDate = new Date();
             await chiendich.save();   
             return res.status(200).json({})
         }
+
         return res.status(401).json({Error:'Bạn không có quyền duyệt chiến dịch này'});
     } catch (error) {return res.status(500).json({ status: false, error })}
 }
@@ -144,8 +150,8 @@ const getChiendich = async( req, res )=>{
     
     const chiendich = await Chiendich.find()
     .populate('danhmuc')
-    .populate('author', 'name avatar')
-    .populate('acceptBy', 'name avatar')
+    .populate('tacGia', 'name avatar')
+    .populate('nhanVien', 'name avatar')
     chiendich.map(e=>{
         e.thumbnail = process.env.BASE_URL + e.thumbnail
         return e
@@ -154,13 +160,37 @@ const getChiendich = async( req, res )=>{
         return res.status(200).json(chiendich);
     } catch (error) {return res.status(500).json({ status: false, error })}
 }
-const getPendingChiendich = async( req, res )=>{
+
+const getIsPendingChiendich = async( req, res )=>{
+    if(!req.admin){
+        return res.status(401).json({Error:'Bạn không có quyền truy cập'})
+    }
     // const chiendich = await Chiendich.find({}).populate('author', 'name avatar').sort({createdAt: -1});
     
     const chiendich = await Chiendich.find({status: 'pending'})
     .populate('danhmuc')
-    .populate('author', 'name avatar')
-    .populate('acceptBy', 'name avatar')
+    .populate('tacGia', 'name avatar')
+
+    chiendich.map(e=>{
+        e.thumbnail = process.env.BASE_URL + e.thumbnail
+        if(!req.query.region){
+            return e
+        }else{
+            return (e.location.region == req.query.region || e.location.region==req.admin.location.region) ?  e : null ;
+        }
+    })
+    try {
+        return res.status(200).json(chiendich);
+    } catch (error) {return res.status(500).json({ status: false, error })}
+}
+
+const getIsProcessChiendich = async( req, res )=>{
+    // const chiendich = await Chiendich.find({}).populate('author', 'name avatar').sort({createdAt: -1});
+    const chiendich = await Chiendich.find({status: 'inProcess'})
+    .populate('danhmuc')
+    .populate('tacGia', 'name avatar')
+    .populate('nhanVien', 'name avatar')
+
     chiendich.map(e=>{
         e.thumbnail = process.env.BASE_URL + e.thumbnail
         return e
@@ -169,6 +199,8 @@ const getPendingChiendich = async( req, res )=>{
         return res.status(200).json(chiendich);
     } catch (error) {return res.status(500).json({ status: false, error })}
 }
+
+
 
 const getChiendichById = async( req, res )=>{
     const chiendichID = req.params.id;
@@ -179,8 +211,8 @@ const getChiendichById = async( req, res )=>{
     try {
         const chiendich = await Chiendich.findById(chiendichID)
         .populate('danhmuc')
-        .populate('author', 'name avatar')
-        .populate('acceptBy', 'name avatar')
+        .populate('tacGia', 'name avatar')
+        .populate('nhanVien', 'name avatar')
         chiendich.thumbnail = process.env.BASE_URL + chiendich.thumbnail
     
         return res.status(200).json(chiendich);
@@ -192,7 +224,7 @@ module.exports ={
     addChienDich,
     acceptChienDich,
     getChiendich,
-    getPendingChiendich,
+    getIsPendingChiendich,
     getChiendichById
 
 }

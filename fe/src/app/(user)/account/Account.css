@@ -294,19 +294,17 @@
         background-color: white;
         color: #333;
         border: 1px solid #ccc;
+        &:hover{
+            background-color: #f8f8f8;
+        }
     }
 
     .facebook-btn {
         background-color: #1877f2; /* Xanh Facebook */
         color: white;
-    }
-
-    .google-btn:hover {
-        background-color: #f8f8f8;
-    }
-
-    .facebook-btn:hover {
-        background-color: #1454b8; /* Màu xanh đậm hơn khi hover */
+        &:hover{
+            background-color: #1454b8; /* Màu xanh đậm hơn khi hover */   
+        }
     }
 
     .Oauthbutton {
@@ -331,15 +329,6 @@
             white-space: nowrap;
             padding: 0;
         }
-    }
-    .FBOauth {
-        background-color: blue !important;
-        border: 2px solid blue !important;
-        p {
-            color: white;
-        }
-    }
-    .GGOauth {
     }
 }
 

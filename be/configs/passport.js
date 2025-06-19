@@ -32,7 +32,6 @@ passport.use(
                 let user = await User.findOne({
                     $or: [{ googleId }, { email }],
                 });
-                console.log("123");
                 if (user) {
                     console.log("User found");
                     let updated = false;
