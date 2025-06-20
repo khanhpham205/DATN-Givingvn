@@ -1,0 +1,44 @@
+const yeuCauKOL = async (req, res) => {
+    const userdt = req.user
+    if(!userdt.flag){
+        return res.status(400).json({Error:'Bạn chưa xác minh KYC vui lòng xác minh KYC trước khi yêu cầu KOL'})
+    }
+    try {
+        const newdata = new YeuCauKOL({
+            user: userdt._id,
+            status: 'pending'
+        });
+        await newdata.save();
+        return res.status(200).json({status:true});
+    } catch (error) {
+        return res.status(500).json({ status: false, error });
+    }
+};
+const duyetKOL = async (req, res) => {
+    const id = req.params.id
+    if(!id){
+        return res.status(400).json({Error:'Thiếu id'})
+    }
+    if(!req.admin || req.admin.role != 'admin'){
+        return res.status(403).json({Error:'Bạn không có quyền duyệt KOL'})
+    }
+    try {
+        const yeucaukoldata = await YeuCauKOL.findById(id).populate('user');
+        if(!yeucaukoldata){
+            return res.status(404).json({Error:'Yêu cầu KOL không tồn tại'})
+        }
+        if(yeucaukoldata.status != 'pending'){
+            return res.status(400).json({Error:'Yêu cầu KOL đã được duyệt hoặc từ chối'})
+        }
+        yeucaukoldata.status = 'success';
+        yeucaukoldata.nhanVien = req.admin._id;
+        await yeucaukoldata.user.updateOne({ $set: { flag: true } });
+        
+        
+        
+        await yeucaukoldata.save();
+        return res.status(200).json({status:true});
+    } catch (error) {
+        return res.status(500).json({ status: false, error });
+    }
+};

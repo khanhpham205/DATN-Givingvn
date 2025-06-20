@@ -293,18 +293,17 @@ export default function AddCampaignPage() {
                         />
 
                         <div
-                            className="absolute top-[50%] left-[50%] -translate-1/2 border-blue-700 h-fit w-fit px-3 py-1 rounded 
-                        text-blue-700 border-blue-700 border-1 font-bold
-                        hover:bg-blue-700 hover:text-white 
+                            className="
+                                absolute top-[50%] left-[50%] -translate-1/2 border-blue-700 h-fit w-fit px-3 py-1 rounded 
+                                text-blue-700 border-1 font-bold
+                                hover:bg-blue-700 hover:text-white 
                         "
-                        >
-                            Ảnh bìa
-                        </div>
+                        >Ảnh bìa</div>
                     </label>
                     <input
                         onChange={handleChangeImg}
                         type="file"
-                        accept="image/*"
+                        accept="image/png,image/jpeg,image/jpg,image/webp"
                         id="img"
                         hidden
                         required

@@ -14,5 +14,5 @@ const yeucauKOLSchema = new Schema({
     collection: 'yeuCauKOL'
 });
 
-const Danhmuc = mongoose.model('yeuCauKOL', yeucauKOLSchema);
-module.exports = Danhmuc;
+const YeuCauKOL = mongoose.model('yeuCauKOL', yeucauKOLSchema);
+module.exports = YeuCauKOL;

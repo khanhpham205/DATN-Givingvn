@@ -19,9 +19,7 @@ export default function KYCPage(){
 
     const [ step, setStep ] = useState<number>(0)
     const [ isIn, setisIn ] = useState<number>(0)
-    
-    const [ fimg, setfimg ] = useState<KYC_user_dt|null>(null)
-    
+        
     const [ process, setprocess ] = useState<Step[]>([])
 
     const checkKYC = async()=>{
@@ -36,11 +34,10 @@ export default function KYCPage(){
         const re = await fe.json()
         
         if(fe.ok && re.usercheck.verification_status){
+            console.log(re.usercheck.verification_status);
+            
             setStep(re.usercheck.verification_status)
-            setfimg({
-                front:re.usercheck?.dt_front_cccd,
-                back:re.usercheck?.dt_back_cccd
-            })
+            setisIn(re.usercheck.verification_status)
         }
         if(re.usercheck.verification_status == 3 && re.usercheck.flag){
             router.push('/account')
@@ -70,9 +67,9 @@ export default function KYCPage(){
     const renderKYCStep = ()=>{
         switch (isIn) {
             case 0:
-                return <KYC_Step1 dturl={fimg} done={step} move={setisIn} handleStep={setStep} check={checkKYC} />
+                return <KYC_Step1 dturl={null} done={step} move={setisIn} handleStep={setStep} check={checkKYC} />
             case 1:
-                return <KYC_Step2 dturl={fimg} done={step} move={setisIn} handleStep={setStep} check={checkKYC} />
+                return <KYC_Step2 dturl={null} done={step} move={setisIn} handleStep={setStep} check={checkKYC} />
             case 2:
                 return <KYC_Step3 dturl={null} done={step} move={setisIn} handleStep={setStep} check={checkKYC} />
             default:

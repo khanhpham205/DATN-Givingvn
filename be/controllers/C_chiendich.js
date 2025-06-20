@@ -1,7 +1,6 @@
 
 const mongoose = require('mongoose')
 const Chiendich = require('../models/M_chienDich')
-// const path = require('path');
 
 require('dotenv').config()
 
@@ -19,8 +18,6 @@ const addChienDich = async( req, res )=>{
         filePlan: getFilePath(req.files.filePlan?.[0]),
         file: req.files.file?.map(getFilePath) || []
     };
-    console.log(uploadedFiles);
-
  
     if(!uploadedFiles.thumbnail){
         return res.status(400).json({Error:'Vui lòng tải lên ảnh bìa'})
@@ -70,8 +67,12 @@ const addChienDich = async( req, res )=>{
         }
         return e;
     })
-    try {        
 
+        const check = await Chiendich.findOne({name})
+        console.log(check);
+        if(check){
+            return res.status(402).json({Error:'Tên chiến dịch đã tồn tại'})
+        }
         const newChiendich = new Chiendich({
             _id : req.body._id,
             tacGia : req.user?._id ,
@@ -95,16 +96,12 @@ const addChienDich = async( req, res )=>{
 
         if(req.admin){
             // add thẳng vào ko cần chờ xác nhận ( do admin | admin khu vuc tạo )
-            console.log(3);
             newChiendich.status    = 'inProcess'
             newChiendich.nhanVien  = req.admin._id
             newChiendich.startDate = new Date()
-            console.log(4);
         }
-
         await newChiendich.save();
-
-        console.log(5);
+    try {        
 
         return res.status(200).json({})
     } catch (error) {return res.status(500).json({ status: false, error })}

@@ -31,11 +31,11 @@ export default function Card( {item} : Prop) {
                     <Image 
                         className="rounded-full w-15 border "
                         width={300} height={300} 
-                        src={item.author?.avatar||'/user.png'} alt="anh"
+                        src={item.tacGia?.avatar || item.nhanVien?.avatar ||'/user.png'} alt="anh"
                     /> 
                 </div>
                 <div className="w-20 "></div>
-                <p className='font-bold '>{item.author?.name}</p>
+                <p className='font-bold '>{item.tacGia?.name || item.nhanVien?.name}</p>
             </div>
 
 

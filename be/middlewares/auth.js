@@ -30,7 +30,7 @@ function auth(req, res, next) {
         if (!!err) return res.status(402).json({ error: 'tai khoang khong ton tai' });
         if(['user','kol'].includes(user.role)){
             const userdata = await User.findById(user.userId)
-                .select('_id name email avatar role flag appBalance availableBalance')
+                .select('_id name email avatar role flag appBalance availableBalance verification_status')
 
             if(!userdata) return res.status(402).json({ error: 'tai khoang khong ton tai' });
             req.user = userdata;

@@ -7,7 +7,8 @@ const axios = require('axios')
 require('dotenv').config()
 
 
-const User = require("../models/M_User");
+const User = require("../models/M_user");
+const YeuCauKOL = require("../models/M_yeuCauKOL");
 
 const genToken = (user) => {
     return jwt.sign(
@@ -121,19 +122,32 @@ const FBOauthsuccess = async(req, res)=>{
 
 const KYC_check = async (req, res) => {
     try {
-        const user = req.user;
-        const usercheck = await User.findOne({
-            user:user._id
-        }).select('name email phonenumber role provider dt_front_cccd dt_back_cccd verification_status flag ')
-        return res.status(200).json({usercheck});
+        const {
+            name,
+            email,
+            role,
+            verification_status,
+            flag
+        } = req.user;
+
+        return res.status(200).json({
+            usercheck : {
+                name,
+                email,
+                role,
+                verification_status,
+                flag
+            }
+        })
+        
     } catch (error) {
         return res.status(500).json({ status: false, error });
     }
 };
-
 const KYC_step1 = async (req, res) => {
-    try {
         const user = req.user;
+        console.log(req.file);
+        
         const filepath = req.file.path.replace('public', '');
         const fullPath = path.join(__dirname,'../',req.file.path)
         const formdata = new form();
@@ -153,7 +167,7 @@ const KYC_step1 = async (req, res) => {
             }
         })
         if(a.data.errorCode){
-            return res.status(400).json({Error:a.data.errorMessage});
+            return res.status(401).json({Error:a.data.errorMessage});
         }
 
         const userdt = await a.data.data[0]
@@ -167,7 +181,6 @@ const KYC_step1 = async (req, res) => {
 
             info_cccdId              :userdt.id,
             info_name                :userdt.name,
-            info_DateOfBirth         :userdt.dob,
             info_DateOfExpire        :userdt.doe,
             
             // info_sex                 :userdt.sex,
@@ -176,24 +189,22 @@ const KYC_step1 = async (req, res) => {
             // info_address             :userdt.address,
             
         }
-        await User.findByIdAndUpdate(user.userId,newinfo)
+        await User.findByIdAndUpdate(user._id, newinfo)
+    try {
+
         return res.status(200).json({});
     } catch (error) {return res.status(500).json({error})}
 };
 const KYC_step2 = async (req, res) => {
     try {
         const user = req.user;
-        const filepath = req.file.path.replace('public', '');
-        const fullPath = path.join(__dirname,'../',req.file.path)
+        
         const formdata = new form();
-        formdata.append(
-            'image', 
-            fs.createReadStream(fullPath),
-            {
-                filename: req.file.originalname,
-                contentType: req.file.mimetype
-            }
-        );
+        formdata.append('image', req.file.buffer, {
+            filename: req.file.originalname,
+            contentType: req.file.mimetype,
+        });
+
         const a = await axios.post(process.env.KYC_apiurl,formdata,{
             headers: {
                 ...formdata.getHeaders(),
@@ -209,33 +220,35 @@ const KYC_step2 = async (req, res) => {
             return res.status(400).json({Error:'Vui vòng gửi ảnh CCCD mặt sau'});
         }
         const checkfront = userdt.mrz_details
-        const userolddt = await User.findById(user.userId)
+        const userolddt = await User.findById(user._id)
+        console.log(userolddt);
+        console.log(checkfront);
+        
         if(
             checkfront.id  != userolddt.info_cccdId ||
-            checkfront.doe != userolddt.info_DateOfExpire ||
-            checkfront.dob != userolddt.info_DateOfBirth 
+            checkfront.doe != userolddt.info_DateOfExpire
         ){
             return res.status(401).json({Error:'Thông tin không trùng khớp với CCCD mặt trước'})
         }
-        userolddt.dt_back_cccd=filepath
+
         userolddt.verification_status=2
         await userolddt.save()
         return res.status(200).json({});
     } catch (error) {return res.status(500).json({error})}
 };
 const KYC_step3 = async (req, res) => {
-    try {        
-        const user = req.user;
-        const userdt = await User.findById(user.userId)
+    const userdt = req.user
+    try {
 
-        const filepath = req.file.path.replace('public', '');
-        const fullPath_video = path.join(__dirname,'../',req.file.path)
-
-        const fullPath_img = path.join(__dirname,'../public',userdt.dt_front_cccd)
+        const fullPath_img = path.join(__dirname,'../public',req.user.dt_front_cccd)
 
         const formdata = new form();
         formdata.append('cmnd', fs.createReadStream(fullPath_img));
-        formdata.append('video',fs.createReadStream(fullPath_video))
+        formdata.append('video', req.file.buffer, {
+            filename: req.file.originalname,
+            contentType: req.file.mimetype,
+        });
+
         const a = await axios.post(process.env.KYC_apiliveness,formdata,{
             headers: {
                 ...formdata.getHeaders(),
@@ -243,33 +256,37 @@ const KYC_step3 = async (req, res) => {
             }
         })
         const result = a.data.liveness
+
         if(Boolean(result.is_live) && result.code == 200 ){
-            const checkisset = await User.find({flag:true, info_cccdId: userdt.info_cccdId })
+            const checkisset = await User.find({flag:true, info_cccdId: req.user.info_cccdId })
             if(checkisset){
-                userdt.flag                 = false;
-                userdt.verification_status  = 0;
-                userdt.role                 = 'user'
-                userdt.dt_vid               = ''
+                req.user.flag                 = false;
+                req.user.verification_status  = 0;
 
                 return res.status(402).json({Error:'Thông tin CCCD đã được người khác dùng vui lòng thử lại sau'})
             }
 
-            userdt.flag                 = true
-            userdt.verification_status  = 3
-            userdt.dt_vid               = filepath
-            userdt.role                 = 'KOL'
-            await userdt.save()
+            req.user.flag                 = true
+            req.user.verification_status  = 3
+            await req.user.save()
+            const userpath = path.join(__dirname,'../public',req.user._id.toString())
+            fs.unlink(fullPath_img)
+            fs.unlink(path.join(__dirname,'../public',req.user._id.toString()))
             return res.status(200).json({})
         }
-        if( result.is_deepfake!='N/A' && Boolean(result.is_deepfake)){
+        if( result.is_deepfake != 'N/A' && Boolean(result.is_deepfake)){
             return res.status(405).json({Error:'Deepfake detected'})
         }
         return res.status(400).json({Error:'Liveness check failed'});
-
     } catch (error) {
         return res.status(500).json({ status: false, error });
     }
 };
+
+
+
+
+
 
 module.exports = {
     login,

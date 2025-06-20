@@ -26,10 +26,11 @@ const ChiendichSchema = new mongoose.Schema({
     tacGia: {
         type: mongoose.Schema.Types.ObjectId,
         ref: "User",
-        required: true,
+    },    
+    nhanVien: { 
+        type: mongoose.Schema.Types.ObjectId, 
+        ref: "nhanVien" 
     },
-    
-    nhanVien: { type: mongoose.Schema.Types.ObjectId, ref: "nhanVien" },
 
     name:    { type: String, required: true, unique: true },
     desc:    { type: String, required: true },

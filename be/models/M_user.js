@@ -29,13 +29,13 @@ const UserSchema = new mongoose.Schema(
         flag:                   { type: Boolean, default: false, required: true },
         verification_status:    { type: Number, default: 0, require: true },
         dt_front_cccd:          { type: String },
-        dt_back_cccd:           { type: String },
         dt_vid:                 { type: String },
 
         availableBalance:       { type: Number, default: 0 },
         appBalance:             { type: Number, default: 0 },
 
         info_cccdId:            { type: String },
+        info_DateOfExpire:      { type: String },
         info_name:              { type: String },
     },
     { 
