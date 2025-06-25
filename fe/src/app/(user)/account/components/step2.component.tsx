@@ -24,7 +24,7 @@ export default function KYC_Step2(prop:KYC_Step_Props) {
             const jwt = localStorage.getItem('JWT') 
             formData.append('b_img',file)
             
-            const fe = await fetch(`http://localhost:9000/user/userkyc2`,{
+            const fe = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/user/userkyc2`,{
                 method:'POST',
                 headers:{
                     'authorization': `Bearer ${jwt}`,

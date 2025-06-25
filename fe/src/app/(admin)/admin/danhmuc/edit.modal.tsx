@@ -1,4 +1,4 @@
-/* eslint-disable @next/next/no-img-element */
+
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import Button from 'react-bootstrap/Button';
 import Modal from 'react-bootstrap/Modal';

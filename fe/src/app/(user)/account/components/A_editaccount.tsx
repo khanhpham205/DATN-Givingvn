@@ -1,4 +1,3 @@
-/* eslint-disable @next/next/no-img-element */
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import Button from 'react-bootstrap/Button';
 import Modal from 'react-bootstrap/Modal';
@@ -74,7 +73,7 @@ function EditBook(props: isShow) {
                             <label htmlFor="form_edit_userAvatar"
                                 title='Ảnh cũ sẽ bị xóa'
                             >Ảnh bìa</label>
-                            <Image width={1500} height={1500} src={img} alt='' id='form_edit_book_imgpre' />
+                            <Image width={1500} height={1500} src={img || 'blankimg.png'} alt='' id='form_edit_book_imgpre' />
                         </div>
                         <div className="form_edit_user">
 

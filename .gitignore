@@ -1,2 +1,7 @@
 ﻿be/node_modules
+fe/node_modules
+be/public/KYC
+be/public/chiendich
+be/upload/KYC
+
 *.env

@@ -144,14 +144,15 @@ const KYC_check = async (req, res) => {
         return res.status(500).json({ status: false, error });
     }
 };
+
 const KYC_step1 = async (req, res) => {
         const user = req.user;
         console.log(req.file);
         
-        const filepath = req.file.path.replace('public', '');
+        const filepath = req.file.path.replace('upload', '');
         const fullPath = path.join(__dirname,'../',req.file.path)
+    try {    
         const formdata = new form();
-
         formdata.append(
             'image', 
             fs.createReadStream(fullPath),
@@ -183,14 +184,8 @@ const KYC_step1 = async (req, res) => {
             info_name                :userdt.name,
             info_DateOfExpire        :userdt.doe,
             
-            // info_sex                 :userdt.sex,
-            // info_nationality         :userdt.nationality,
-            // info_home                :userdt.home,
-            // info_address             :userdt.address,
-            
         }
         await User.findByIdAndUpdate(user._id, newinfo)
-    try {
 
         return res.status(200).json({});
     } catch (error) {return res.status(500).json({error})}
@@ -240,7 +235,7 @@ const KYC_step3 = async (req, res) => {
     const userdt = req.user
     try {
 
-        const fullPath_img = path.join(__dirname,'../public',req.user.dt_front_cccd)
+        const fullPath_img = path.join(__dirname,'../upload',req.user.dt_front_cccd)
 
         const formdata = new form();
         formdata.append('cmnd', fs.createReadStream(fullPath_img));
@@ -269,9 +264,11 @@ const KYC_step3 = async (req, res) => {
             req.user.flag                 = true
             req.user.verification_status  = 3
             await req.user.save()
-            const userpath = path.join(__dirname,'../public',req.user._id.toString())
+
             fs.unlink(fullPath_img)
-            fs.unlink(path.join(__dirname,'../public',req.user._id.toString()))
+            fs.unlink(path.join(__dirname,'../upload',req.user._id.toString()))
+
+
             return res.status(200).json({})
         }
         if( result.is_deepfake != 'N/A' && Boolean(result.is_deepfake)){

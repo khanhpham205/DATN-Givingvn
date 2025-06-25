@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 
 import { useAuth } from "@/Authcontext";
 import { useEffect } from "react";
@@ -6,13 +5,16 @@ import { Table } from "react-bootstrap";
 
 
 
-interface Account_donationList_Props{
-    userid:string;
-    hidden:boolean;
-}
+// interface Account_donationList_Props{
+//     userid:string;
+//     hidden:boolean;
+// }
+
 export default function Account_donationList() {
     const { user } = useAuth();
     useEffect(()=>{
+        console.log(user?._id);
+        
         //call api cac thong tin tu thien cua nguoi dung
     },[])
    

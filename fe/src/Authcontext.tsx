@@ -71,12 +71,15 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         setuser(null)
         await checkuser()
     };
-    const Mount=async()=>{
-        await checkuser()
-    }
+    // const Mount=async()=>{
+    //     await checkuser()
+    // }
     
     useEffect(()=>{
-        Mount()
+        // Mount()
+        (async()=>{
+            await checkuser()
+        })()
     },[])
 
     return (

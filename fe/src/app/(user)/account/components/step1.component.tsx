@@ -1,13 +1,7 @@
-/* eslint-disable @next/next/no-img-element */
-/* eslint-disable @typescript-eslint/no-unused-vars */
 "use client";
 import { useEffect, useRef, useState } from "react";
-import * as faceapi from "face-api.js";
 import { Button } from "react-bootstrap";
 import { toast } from "react-toastify";
-import { TruckElectric } from "lucide-react";
-
-
 
 export default function KYC_Step1(prop:KYC_Step_Props) {   
 
@@ -28,7 +22,7 @@ export default function KYC_Step1(prop:KYC_Step_Props) {
             const jwt = localStorage.getItem('JWT') 
             formData.append('f_img',file)
             
-            const fe = await fetch(`http://localhost:9000/user/userkyc1`,{
+            const fe = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/user/userkyc1`,{
                 method:'POST',
                 headers:{
                     'authorization': `Bearer ${jwt}`,

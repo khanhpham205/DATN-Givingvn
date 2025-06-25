@@ -1,11 +1,11 @@
 /* eslint-disable @next/next/no-img-element */
-/* eslint-disable @typescript-eslint/no-unused-vars */
+
 'use client'
 import Link from "next/link"
 import { useAuth } from "@/Authcontext";
 import Image from "next/image";
 import './style/header.css'
-import { use, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { Dock, SendIcon, Wallet } from "lucide-react";
 import { Button } from "@mui/material";
 import Dropdown from 'react-bootstrap/Dropdown';
@@ -20,8 +20,8 @@ const rolecanadd = [
 
 export default function Header(){
     const {user,admin,logout} = useAuth()
-    const [showmenu,setshowmenu] = useState<boolean>(false)
-    const accountdropdown = useRef<HTMLDivElement | null>(null)
+    // const [showmenu,setshowmenu] = useState<boolean>(false)
+    // const accountdropdown = useRef<HTMLDivElement | null>(null)
     const role = user?.role || admin?.role
 
     return <nav id='usernav' className="h-20 bg-gray-100 gridsys select-text">

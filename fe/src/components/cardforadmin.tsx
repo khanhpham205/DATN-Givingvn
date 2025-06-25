@@ -1,6 +1,5 @@
 
 /* eslint-disable @next/next/no-img-element */
-/* eslint-disable @typescript-eslint/no-unused-vars */
 import React from 'react';
 
 interface CardPJAdminProps extends React.HTMLAttributes<HTMLDivElement> {

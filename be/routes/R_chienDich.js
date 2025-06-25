@@ -24,8 +24,10 @@ const storage = multer.diskStorage({
         });
     },
     filename: function (req, file, cb) {
+        console.log('file', file);
+        
         const ext = path.extname(file.originalname);
-        const filename = `${file.originalname}-${Date.now()}${ext}`;
+        const filename = `${file.fieldname}-${Date.now()}${ext}`;
         cb(null, filename);
     }
 });

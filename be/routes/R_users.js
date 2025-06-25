@@ -16,7 +16,7 @@ const storage = multer.diskStorage({
             const pa = path.join('public/User',String(req.user._id) )
             cb(null,pa);
         }else{
-            const userDir = path.join('public/KYC', String(req.user._id));
+            const userDir = path.join('upload/KYC', String(req.user._id));
             fs.mkdir(userDir, { recursive: true }, () => {
                 cb(null, userDir);
             });        

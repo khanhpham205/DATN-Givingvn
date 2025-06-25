@@ -1,13 +1,12 @@
-/* eslint-disable @next/next/no-img-element */
-/* eslint-disable @typescript-eslint/no-unused-vars */
 "use client";
+
 import axios from "axios";
 import { use, useEffect, useState } from "react";
 import Image from "next/image";
 import { Button } from "@mui/material";
-import { ChevronDown, ChevronUp } from "lucide-react";
 import Loading from "@/components/loadingPage";
 import VNInput from "@/components/VNCurrencyInput";
+import Blocknotereader from "@/components/blocknotereader";
 
 import { useCreateBlockNote } from "@blocknote/react";
 
@@ -29,38 +28,44 @@ interface Block{
 };
 
 export default function Chiendichdetail({ params }: Prop) {
-    const editor = useCreateBlockNote();
-    const [desc, setdesc] = useState<string>("");
+    // const editor = await useCreateBlockNote();
 
-    const id = use(params).id;
-
+    // const { id } =  params;  
+    const { id } = use(params);
+    
+    
+    
+    // const [desc, setdesc] = useState<string>("");
+    
     const [loaded, setloaded] = useState<boolean>(false);
-
     const [chiendich, setChiendich] = useState<M_chiendich>();
     const [amount, setAmount] = useState<number>(0);
+    const [owner, setowner] = useState<{_id:string;name:string;avatar:string;}>({_id:"", name:"", avatar:""});
 
-    const Mount = async () => {
-        const data = await axios.get(
-            `${process.env.NEXT_PUBLIC_API_URL}/chiendich/${id}`
-        );
-
-        setChiendich(data.data);
-        const desctmp = JSON.parse(data.data.desc).map((e:Block)=>{            
-            if(e.props?.url && (e.props.url[0] == '/' || e.props.url[0] == '\\' )){
-                e.props.url = process.env.NEXT_PUBLIC_API_URL + e.props.url;
-            }
-            return e
-        })
+    // const Mount = async () => {
+    //     const data = await axios.get(
+    //         `${process.env.NEXT_PUBLIC_API_URL}/chiendich/${id}`
+    //     );
+    //     console.log(data.data);
 
 
-        const htmlContent = await editor.blocksToHTMLLossy(desctmp);
-
-        setdesc(htmlContent);
-        setloaded(true);
-    };
+    //     setChiendich(data.data);
+    //     setloaded(true);
+    //     setowner(data.data.tacGia || data.data.nhanVien);
+    // };
 
     useEffect(() => {
-        Mount();
+        // Mount();
+        (async()=>{
+            const data = await axios.get(
+                `${process.env.NEXT_PUBLIC_API_URL}/chiendich/${id}`
+            );
+            // console.log(data.data);
+
+            setChiendich(data.data);
+            setloaded(true);
+            setowner(data.data.tacGia || data.data.nhanVien);
+        })()
     }, []);
 
     const donate = async () => {
@@ -80,10 +85,11 @@ export default function Chiendichdetail({ params }: Prop) {
 
         window.location.href = fe.data;
     };
+    // return <div className="">{chiendich?._id}</div>
 
     return (
         <>
-            {loaded && chiendich ? (
+            {loaded && chiendich ? 
                 <div className="gridsys mt-3">
                     <img
                         className=" col-span-6 border-1 border-gray-200 bg-gray-200 rounded w-full object-cover aspect-square"
@@ -101,30 +107,15 @@ export default function Chiendichdetail({ params }: Prop) {
                             <div className="w-full flex flex-col p-6 gap-2 items-center rounded bg-gray-200 ">
                                 {/* thong tin nha tu thien */}
                                 <div className="flex w-full flex-row items-center gap-3">
-                                    {
-                                        (!!chiendich.tacGia ) ? 
-                                        <>
-                                            <Image
-                                                className="rounded-full w-15 border "
-                                                width={300}
-                                                height={300}
-                                                src={`${chiendich.tacGia.avatar}`}
-                                                alt="anh"
-                                            />
-                                            <h5>{chiendich.tacGia.name}</h5>
-                                        </> :
-                                        <>
-                                            <Image
-                                                className="rounded-full w-15 border "
-                                                width={300}
-                                                height={300}
-                                                src={`${chiendich.nhanVien?.avatar}`}
-                                                alt="anh"
-                                            />
-                                            <h5>{chiendich.nhanVien?.name}</h5>
-                                        </>
-                                    }
                                     
+                                    <Image
+                                        className="rounded-full w-15 border "
+                                        width={300}
+                                        height={300}
+                                        src={owner.avatar ? owner.avatar : "/user.png"}
+                                        alt="anh"
+                                    />
+                                    <h5>{owner.name}</h5>
                                 </div>
 
                                 <div className=" w-full flex justify-between">
@@ -196,16 +187,18 @@ export default function Chiendichdetail({ params }: Prop) {
                             </div>
                         </div>
                     </div>
+
+                    <Blocknotereader content={chiendich.desc} />
+
+                    
                     {/* <div dangerouslySetInnerHTML={{ __html: a || "" }} /> */}
 
-                    <div
+                    {/* <div
                         dangerouslySetInnerHTML={{ __html: desc }}
                         className="col-span-11 blocknote"
-                    />
-                </div>
-            ) : (
-                <Loading />
-            )}
+                    /> */}
+                </div> : <Loading />
+            }
         </>
     );
 }

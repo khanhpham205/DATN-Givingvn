@@ -4,6 +4,23 @@ const Chiendich = require('../models/M_chienDich')
 
 require('dotenv').config()
 
+const getdesc = (desc) => {
+    if(!desc || desc.length == 0) return [];
+    const a = JSON.parse(desc).map(e=>{
+        if(String(e.props.url).startsWith('filelocal')){           
+            e.props.url = e.props.url.replace('filelocal',`${process.env.BASE_URL}`)
+            console.log(e);
+            
+            // return e
+        }
+        return e;
+    }
+    )    
+    return JSON.stringify(a);
+}
+
+
+
 const getFilePath = (file) => {
     if (!file?.path) return null;
     
@@ -55,21 +72,31 @@ const addChienDich = async( req, res )=>{
     if(!name || !desc || !target || !danhmuc || !location || !endDate){
         return res.status(401).json({Error:'Vui lòng nhập đủ thông tin'})
     }
-    const fileIds = JSON.parse(fileID | {})
+    const fileIds = JSON.parse(fileID) || [];
     console.log(req.user?._id || req.admin?._id);
-    
 
-    const desctmp = JSON.parse(desc).map(e=>{
-        if(e.type=='audio'|| e.type=='video' ||e.type == "file" || e.type == "image" && String(e.props.url).includes('blob')){
-            const indexfile = fileIds.indexOf(e.props.url)
-            e.props.url = uploadedFiles.file[indexfile]
-            // console.log(e.props.url);
-        }
-        return e;
-    })
+    let desctmp;
+    if(desc.length != 0){
+        desctmp = JSON.parse(desc).map(e=>{
+            if(e.type=='audio'|| e.type=='video' ||e.type == "file" || e.type == "image" && String(e.props.url).includes('blob')){
+                const indexfile = fileIds.indexOf(e.props.url)
+                e.props.url = 'filelocal' + uploadedFiles.file[indexfile]
+                console.log(e.props.url);
+            }
+            return e;
+        })
+    }else{
+        desctmp = [
+            {
+                type: 'text',
+                props: {
+                    text: 'Chiến dịch này chưa có mô tả'
+                }
+            }
+        ]
+    } 
 
         const check = await Chiendich.findOne({name})
-        console.log(check);
         if(check){
             return res.status(402).json({Error:'Tên chiến dịch đã tồn tại'})
         }
@@ -101,7 +128,7 @@ const addChienDich = async( req, res )=>{
             newChiendich.startDate = new Date()
         }
         await newChiendich.save();
-    try {        
+    try {
 
         return res.status(200).json({})
     } catch (error) {return res.status(500).json({ status: false, error })}
@@ -204,14 +231,25 @@ const getChiendichById = async( req, res )=>{
     if(!chiendichID){
         return res.status(400).json({Error:'Vui lòng nhập đủ thông tin'})
     }
-    
     try {
+    
         const chiendich = await Chiendich.findById(chiendichID)
         .populate('danhmuc')
         .populate('tacGia', 'name avatar')
         .populate('nhanVien', 'name avatar')
         chiendich.thumbnail = process.env.BASE_URL + chiendich.thumbnail
     
+        chiendich.desc = getdesc(chiendich.desc)
+        
+
+        if(!chiendich){
+            return res.status(400).json({Error:'Chiến dịch không tồn tại'})
+        }
+        
+        if(chiendich.status == 'pending' && !req.admin){
+            return res.status(401).json({Error:'Chiến dịch chưa được duyệt'})
+        }
+   
         return res.status(200).json(chiendich);
     } catch (error) {return res.status(500).json({ status: false, error })}
 }
@@ -225,3 +263,8 @@ module.exports ={
     getChiendichById
 
 }
+
+
+
+
+

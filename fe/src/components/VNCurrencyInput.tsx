@@ -1,5 +1,3 @@
-/* eslint-disable prefer-const */
-/* eslint-disable @typescript-eslint/no-unused-vars */
 import { ChevronDown, ChevronUp } from "lucide-react";
 import React from "react";
 

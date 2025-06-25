@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
 "use client"
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
     return (

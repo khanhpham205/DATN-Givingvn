@@ -1,6 +1,5 @@
-/* eslint-disable react/jsx-no-duplicate-props */
 /* eslint-disable @next/next/no-img-element */
-/* eslint-disable @typescript-eslint/no-unused-vars */
+
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
@@ -80,11 +79,12 @@ const Banner: React.FC = () => {
             timerRef.current += 1;
             if (timerRef.current >= 20) {
                 changeBanner();
-                timerRef.current = 0; // Reset bộ đếm
+                timerRef.current = 0;
             }
         }, 200);
+        
 
-        return () => clearInterval(interval); // Dọn dẹp interval khi component bị unmount
+        return () => clearInterval(interval);
     }, []);
 
     return (

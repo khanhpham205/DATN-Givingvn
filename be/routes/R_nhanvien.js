@@ -9,5 +9,5 @@ router.post('/login'     , C_Nhanvien.admin_login)
 router.post('/add'       ,  C_Nhanvien.addNhanVien)
 // router.put( '/edit/:id'  , auth, C_Nhanvien.editNhanVien)
 // router.delete('/del/:id' , auth, C_Nhanvien.delNhanVien)
- 
+
 module.exports = router;

@@ -1,10 +1,7 @@
-/* eslint-disable @next/next/no-img-element */
-/* eslint-disable @typescript-eslint/no-unused-vars */
 import Image from 'next/image'
 import Link from 'next/link';
 
 import Button from "react-bootstrap/esm/Button";
-import ButtonMUI from '@mui/material/Button';
 
 import { useAuth } from "@/Authcontext";
 import {  useState } from "react";

@@ -1,8 +1,5 @@
-/* eslint-disable @next/next/no-img-element */
-/* eslint-disable @typescript-eslint/no-unused-vars */
 'use client'
 import Link from "next/link"
-import { useAuth } from "@/Authcontext";
 import Image from "next/image";
 import { Instagram, Facebook  } from 'lucide-react';
 
