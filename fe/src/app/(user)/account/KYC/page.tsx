@@ -4,9 +4,8 @@ import { useState, useEffect } from "react";
 import KYC_Step1 from "../components/step1.component";
 import KYC_Step2 from "../components/step2.component";
 import KYC_Step3 from "../components/Step3";
+// import KYC_Step3 from "../components/abc";
 import KYC_Process from "../components/process.component";
-import { Button } from "react-bootstrap";
-import axios from "axios";
 import { useRouter } from "next/navigation";
 import { toast } from "react-toastify";
 type Step = "front" | "back" | "video";
@@ -32,8 +31,6 @@ export default function KYCPage() {
     const re = await fe.json();
 
     if (!fe.ok || !jwt) {
-      console.log(213);
-
       router.push("/account");
       return;
     }

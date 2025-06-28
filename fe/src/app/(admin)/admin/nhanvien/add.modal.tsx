@@ -50,6 +50,11 @@ export default function Addnhanvien({
       name,
       email,
       password,
+      provinceId,
+      province,
+      district,
+      ward,
+      detail,
     };
     const jwt = localStorage.getItem("JWT");
 
@@ -60,14 +65,14 @@ export default function Addnhanvien({
     });
     if (fe.status == 200) {
       mutate(`${apiurl}/danhmuc/`);
-      toast.success("Thêm danh mục thàng công");
+      toast.success("Thêm nhân viên thàng công");
       handleClose();
     } else if (fe.status == 400) {
       toast.warning("Vui lòng nhập đủ thông tin");
     } else if (fe.status == 401) {
-      toast.warning("Bạn không có quyền thay đổi nội dung này");
+      toast.warning("Email đã tồn tại");
     } else {
-      toast.warning("Thêm danh mục thất bại");
+      toast.warning("Thêm nhân viên thất bại");
     }
   };
 
@@ -151,95 +156,91 @@ export default function Addnhanvien({
             </div>
 
             {/* thanh pho  */}
-                    <div className="col-span-3">
-                      <label htmlFor="add_province">Tỉnh/Thành phố: </label>
-                      <Select
-                        required
-                        id="add_province"
-                        options={provinceOptions}
-                        value={SProvinceObj}
-                        onChange={(option) => {
-                          if (option) {
-                            setSProvinceId((option as ProvinceOption).value);
-                            setprovinceId((option as ProvinceOption).value);
-                            setprovince((option as ProvinceOption).label);
-                          } else {
-                            setSProvinceId(null);
-                            setprovinceId("");
-                            setprovince("");
-                          }
-                          setSDistrict(null);
-                          setSWard(null);
-                          setdistrict("");
-                          setward("");
-                        }}
-                        placeholder="Chọn tỉnh/thành phố"
-                        isClearable
-                        menuShouldScrollIntoView={false}
-                        maxMenuHeight={210}
-                      />
-                    </div>
-            
-                    {/* quan huyen */}
-                    <div className="col-span-3">
-                      <label htmlFor="add_district">Quận/Huyện: </label>
-                      <Select
-                        required
-                        id="add_district"
-                        options={districtOptions}
-                        value={SDistrictObj}
-                        onChange={(option) => {
-                          setSDistrict(option ? (option as DistrictOption).value : null);
-                          setdistrict(option ? (option as DistrictOption).value : "");
-                          setSWard(null);
-                          setward("");
-                        }}
-                        placeholder="Chọn quận/huyện"
-                        isClearable
-                        isDisabled={!SProvinceId}
-                        menuShouldScrollIntoView={false}
-                        maxMenuHeight={210}
-                      />
-                    </div>
-            
-                    {/* phuong xa */}
-                    <div className="col-span-3">
-                      <label htmlFor="add_ward">Phường/Xã: </label>
-                      <Select
-                        id="add_ward"
-                        options={wardOptions}
-                        value={SWardObj}
-                        onChange={(option) => {
-                          setSWard(option ? (option as WardOption).value : null);
-                          setward(option ? (option as WardOption).value : "");
-                        }}
-                        placeholder="Chọn phường/xã"
-                        isClearable
-                        isDisabled={!SDistrict}
-                        menuShouldScrollIntoView={false}
-                        maxMenuHeight={210}
-                        required
-                      />
-                    </div>
-            
-                    {/* địa chỉ chi tiết */}
-                    <div className="col-span-3">
-                      <label htmlFor="add_detail">Địa chỉ chi tiết: </label>
-                      <input
-                        type="text"
-                        id="add_detail"
-                        name="name"
-                        placeholder="Địa chỉ chi tiết"
-                        onChange={(e) => setdetail(e.target.value)}
-                        required
-                      />
-                    </div>
+            <div className="col-span-3">
+              <label htmlFor="add_province">Tỉnh/Thành phố: </label>
+              <Select
+                required
+                id="add_province"
+                options={provinceOptions}
+                value={SProvinceObj}
+                onChange={(option) => {
+                  if (option) {
+                    setSProvinceId((option as ProvinceOption).value);
+                    setprovinceId((option as ProvinceOption).value);
+                    setprovince((option as ProvinceOption).label);
+                  } else {
+                    setSProvinceId(null);
+                    setprovinceId("");
+                    setprovince("");
+                  }
+                  setSDistrict(null);
+                  setSWard(null);
+                  setdistrict("");
+                  setward("");
+                }}
+                placeholder="Chọn tỉnh/thành phố"
+                isClearable
+                menuShouldScrollIntoView={false}
+                maxMenuHeight={210}
+              />
+            </div>
 
+            {/* quan huyen */}
+            <div className="col-span-3">
+              <label htmlFor="add_district">Quận/Huyện: </label>
+              <Select
+                required
+                id="add_district"
+                options={districtOptions}
+                value={SDistrictObj}
+                onChange={(option) => {
+                  setSDistrict(
+                    option ? (option as DistrictOption).value : null
+                  );
+                  setdistrict(option ? (option as DistrictOption).value : "");
+                  setSWard(null);
+                  setward("");
+                }}
+                placeholder="Chọn quận/huyện"
+                isClearable
+                isDisabled={!SProvinceId}
+                menuShouldScrollIntoView={false}
+                maxMenuHeight={210}
+              />
+            </div>
 
+            {/* phuong xa */}
+            <div className="col-span-3">
+              <label htmlFor="add_ward">Phường/Xã: </label>
+              <Select
+                id="add_ward"
+                options={wardOptions}
+                value={SWardObj}
+                onChange={(option) => {
+                  setSWard(option ? (option as WardOption).value : null);
+                  setward(option ? (option as WardOption).value : "");
+                }}
+                placeholder="Chọn phường/xã"
+                isClearable
+                isDisabled={!SDistrict}
+                menuShouldScrollIntoView={false}
+                maxMenuHeight={210}
+                required
+              />
+            </div>
 
-
-
-
+            {/* địa chỉ chi tiết */}
+            <div className="col-span-3">
+              <label htmlFor="add_detail">Địa chỉ chi tiết: </label>
+              <input
+                type="text"
+                id="add_detail"
+                name="name"
+                placeholder="Địa chỉ chi tiết"
+                onChange={(e) => setdetail(e.target.value)}
+                required
+              />
+            </div>
           </form>
         </Modal.Body>
         <Modal.Footer>

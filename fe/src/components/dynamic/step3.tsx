@@ -14,7 +14,6 @@ import {
   matchDimensions,
   draw,
 } from "face-api.js";
-// let faceapi: any = null; // dùng any để tránh lỗi type
 
 import { toast } from "react-toastify";
 
@@ -160,17 +159,6 @@ export default function KYC_Step3(prop: KYC_Step_Props) {
         "/face_models/face_landmark_68_tiny"
       ),
     ]);
-    // if (!faceapi) {
-    //   faceapi = await import("face-api.js");
-    // }
-    // await Promise.all([
-    //   faceapi.nets.tinyFaceDetector.loadFromUri(
-    //     "/face_models/tiny_face_detector"
-    //   ),
-    //   faceapi.nets.faceLandmark68TinyNet.loadFromUri(
-    //     "/face_models/face_landmark_68_tiny"
-    //   ),
-    // ]);
   };
 
   useEffect(() => {
