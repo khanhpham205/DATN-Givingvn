@@ -111,8 +111,11 @@ const delNhanVien = async(req,res)=>{
 }
 
 const getNhanVien = async(req,res)=>{
+    // if(req.admin.role !='admin'){
+    //     return res.status(400).json({})
+    // }
     try{
-        const newDM = await Danhmuc.find({})
+        const newDM = await Nhanvien.find({})
 
         return res.status(200).json(newDM)
     }catch(error){return res.status(500).json({status:false, error})}
@@ -120,10 +123,10 @@ const getNhanVien = async(req,res)=>{
 
 
 module.exports = {
+    addNhanVien,
+    getNhanVien,
     admin_login,
 
-    getNhanVien,
-    addNhanVien,
     editNhanVien,
     delNhanVien,
 }

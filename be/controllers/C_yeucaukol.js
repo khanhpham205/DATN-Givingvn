@@ -1,3 +1,19 @@
+const YeuCauKOL = require('../models/M_yeuCauKOL');
+
+const getYeuCauKOL = async (req, res) => {
+    const userdt = req.user
+    if(!userdt.flag){
+        return res.status(400).json({Error:'Bạn chưa xác minh KYC vui lòng xác minh KYC trước khi yêu cầu KOL'})
+    }
+    try {
+        const data = await YeuCauKOL.findOne({ user: userdt._id });
+
+        return res.status(200).json(data);
+    } catch (error) {
+        return res.status(500).json({ status: false, error });
+    }
+};
+
 const yeuCauKOL = async (req, res) => {
     const userdt = req.user
     if(!userdt.flag){
@@ -15,12 +31,12 @@ const yeuCauKOL = async (req, res) => {
     }
 };
 const duyetKOL = async (req, res) => {
+    if(!req.admin || req.admin.role != 'admin'){
+        return res.status(403).json({Error:'Bạn không có quyền duyệt KOL'})
+    }
     const id = req.params.id
     if(!id){
         return res.status(400).json({Error:'Thiếu id'})
-    }
-    if(!req.admin || req.admin.role != 'admin'){
-        return res.status(403).json({Error:'Bạn không có quyền duyệt KOL'})
     }
     try {
         const yeucaukoldata = await YeuCauKOL.findById(id).populate('user');
@@ -34,11 +50,16 @@ const duyetKOL = async (req, res) => {
         yeucaukoldata.nhanVien = req.admin._id;
         await yeucaukoldata.user.updateOne({ $set: { flag: true } });
         
-        
-        
         await yeucaukoldata.save();
         return res.status(200).json({status:true});
     } catch (error) {
         return res.status(500).json({ status: false, error });
     }
+};
+
+
+module.exports = {
+    getYeuCauKOL,
+    yeuCauKOL,
+    duyetKOL
 };

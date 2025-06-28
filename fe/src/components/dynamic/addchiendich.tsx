@@ -237,7 +237,7 @@ export default function AddCampaignPage() {
       const fe1 = await axios.get("/json/ABC.json");
       setLocationTree(fe1.data);
     })();
-    Mount();
+    // Mount();
   }, []);
 
   useEffect(() => {
