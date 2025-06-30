@@ -59,13 +59,13 @@ const Register=()=>{
     const handlesignin = async()=>{
         const name = document.getElementById('sgnin_name') as HTMLInputElement
         const email = document.getElementById('sgnin_mail') as HTMLInputElement
-        const phonenumber = document.getElementById('sgnin_phonenumber') as HTMLInputElement
+        const phone = document.getElementById('sgnin_phone') as HTMLInputElement
         const password = document.getElementById('sgnin_pass') as HTMLInputElement
 
         const data = {
             name: name.value,
             email: email.value,
-            phonenumber: phonenumber.value,
+            phone: phone.value,
             password: password.value
         }
         const fe = await fetch(`http://localhost:9000/user/register`,{
@@ -107,7 +107,7 @@ const Register=()=>{
                         pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$" 
                         title="Vui lòng nhập đúng Email" required/>
                     <input 
-                        id='sgnin_phonenumber'
+                        id='sgnin_phone'
                         type="tel" placeholder="Phone Number" 
                         pattern="\d{10,12}" 
                         title="Số điện thoại chấp nhận từ 10 đến 12 số" required/>

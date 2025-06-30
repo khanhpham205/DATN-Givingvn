@@ -1,82 +1,91 @@
 import Button from 'react-bootstrap/Button';
 import Modal from 'react-bootstrap/Modal';
-import {  useState } from 'react';
+import { useState } from 'react';
+import { toast } from 'react-toastify';
 
 interface isShow {
-    ShowChangepassModel: boolean;
-    setShowChangepassModel: (value: boolean) => void;
+  ShowChangepassModel: boolean;
+  setShowChangepassModel: (value: boolean) => void;
+  user: M_user;
 }
-function EditBook(props: isShow) {
-    const { ShowChangepassModel, setShowChangepassModel } = props;
-    const [ old, setold]     = useState<string>('');
-    const [ newp, setnewp]   = useState<string>('');
-    const [ newcf, setnewcf] = useState<string>('');
 
-    const handleClose = () => {
+function ChangePassword({ ShowChangepassModel, setShowChangepassModel }: isShow) {
+  const [oldPass, setOldPass] = useState("");
+  const [newPass, setNewPass] = useState("");
+  const [confirmPass, setConfirmPass] = useState("");
+
+  const handleClose = () => setShowChangepassModel(false);
+
+  const handleSubmit = async () => {
+    if (!oldPass || !newPass || newPass !== confirmPass) {
+      toast.warning("Vui lòng nhập đầy đủ và đúng mật khẩu");
+      return;
+    }
+
+    const jwt = localStorage.getItem("JWT");
+    try {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/user/changepass`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${jwt}`,
+        },
+        body: JSON.stringify({
+          oldPassword: oldPass,
+          newPassword: newPass,
+          confirmPassword: confirmPass,
+        }),
+      });
+
+      const resData = await res.json();
+      if (res.ok) {
+        toast.success("Đổi mật khẩu thành công");
+        setOldPass(""); setNewPass(""); setConfirmPass("");
         setShowChangepassModel(false);
+      } else {
+        toast.error(resData.error || "Đổi mật khẩu thất bại");
+      }
+    } catch (err) {
+      toast.error("Lỗi máy chủ");
     }
+  };
 
-    const handleSubmit= async()=>{
-        //doi mat khau
-    }
-    
-    return (
-        <div
-            className="modal show"
-            style={{ display: 'block', position: 'initial' }}
-        >
-            <Modal
-                show={ShowChangepassModel}
-                onHide={handleClose}
-                backdrop="static"
-                keyboard={true}
-            >
-                <Modal.Header closeButton>
-                    <Modal.Title style={{color:'var(--secondary)'}}>Đổi mật khẩu</Modal.Title>
-                </Modal.Header>
-                <Modal.Body>
-                    <form 
-                        id='form_changepass'
-                        onSubmit={(e)=>{
-                            e.preventDefault()
-                            handleSubmit()
-                        }} 
-                    >
-
-                        <div >
-                            <label htmlFor="old_pass">Mật khẩu cũ</label>
-                            <input type="text" id='old_pass' name="name" 
-                                placeholder='Mật khẩu cũ'   
-                                value={String(old)}
-                                onChange={(e) => setold(e.target.value)}
-                            />
-                            
-                            <label htmlFor="new_pass">Mật khẩu mới</label>
-                            <input type="text" id='new_pass' name="name" 
-                                placeholder='Mật khẩu mới'   
-                                value={String(newp)}
-                                onChange={(e) => setnewp(e.target.value)}
-                            />
-
-                            <label htmlFor="new_pass_cf">Xác nhận mật khẩu</label>
-                            <input type="text" id='new_pass_cf' name="name" 
-                                placeholder='Xác nhận mật khẩu mới'   
-                                value={String(newcf)}
-                                onChange={(e) => setnewcf(e.target.value)}
-                            />
-                        </div>
-                        
-                    </form>
-                </Modal.Body>
-                <Modal.Footer>
-                    <Button variant="secondary" onClick={handleClose}>
-                        Close
-                    </Button>
-                    <Button variant="primary" ><input type="submit" style={{background:'none'}}  value="Edit" form='form_edit_book' /></Button>
-                </Modal.Footer>
-            </Modal>
-        </div>
-    );
+  return (
+    <Modal show={ShowChangepassModel} onHide={handleClose}>
+      <Modal.Header closeButton>
+        <Modal.Title>Đổi mật khẩu</Modal.Title>
+      </Modal.Header>
+      <Modal.Body>
+        <form id="form_changepass" onSubmit={(e) => { e.preventDefault(); handleSubmit(); }}>
+          <input
+            type="password"
+            placeholder="Mật khẩu cũ"
+            className="form-control mb-2"
+            value={oldPass}
+            onChange={(e) => setOldPass(e.target.value)}
+          />
+          <input
+            type="password"
+            placeholder="Mật khẩu mới"
+            className="form-control mb-2"
+            value={newPass}
+            onChange={(e) => setNewPass(e.target.value)}
+          />
+          <input
+            type="password"
+            placeholder="Xác nhận mật khẩu mới"
+            className="form-control mb-2"
+            value={confirmPass}
+            onChange={(e) => setConfirmPass(e.target.value)}
+          />
+        </form>
+      </Modal.Body>
+      <Modal.Footer>
+        <Button variant="secondary" onClick={handleClose}>Đóng</Button>
+        <Button variant="primary" type="submit" form="form_changepass">Đổi</Button>
+      </Modal.Footer>
+    </Modal>
+  );
 }
 
-export default EditBook;
+export default ChangePassword;

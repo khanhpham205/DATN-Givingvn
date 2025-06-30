@@ -36,7 +36,7 @@ const login = async (req, res) => {
     try {
         
         const user = await User.findOne({
-            $or: [{ email: email.trim() }, { phonenumber: email.trim() }],
+            $or: [{ email: email.trim() }, { phone: email.trim() }],
         });
         if (!user) {
             return res.status(404).json({ error: "User not found" });
@@ -61,24 +61,24 @@ const register = async (req, res) => {
     const name        = req.body.name?.trim()
     const email       = req.body.email?.trim()
     const password    = req.body.password?.trim()
-    const phonenumber = req.body.phonenumber?.trim()
+    const phone       = req.body.phone?.trim()
 
 
-    if (!name || !email || !password || !phonenumber) {
+    if (!name || !email || !password || !phone) {
         return res.status(400).json({ error: "Vui lòng không để trống thông tin" });
     }
     try {
         const existingUser = await User.findOne({
-            $or: [{ email }, { phonenumber }],
+            $or: [{ email }, { phone }],
         });
 
         if (existingUser) {
-            return res.status(401).json({ error: "Email hoặc phoneNumber đã tồn tại" });
+            return res.status(401).json({ error: "Email hoặc phone đã tồn tại" });
         }
         const newUser = new User({
             name,
             email,
-            phonenumber,
+            phone,
             password,
             provider:'local'
         });
@@ -99,14 +99,57 @@ const check = async (req, res) => {
         console.log(12);
         if(req.user){
             const user = await User.findById(req.user.userId)
-            .select('_id name email avatar role flag appBalance availableBalance')
+            .select('_id name email avatar role flag appBalance availableBalance verification_status phone dob address')
 
             return res.status(200).json(req.user)
         }
         return res.status(400).json()
     } catch (error) {return res.status(500).json({ status: false, error })}
 }
+const updateInfo = async (req, res) => {
+    try {
+        const { name, phone, dob, address } = req.body;
+        const updateData = { name, phone, dob, address };
 
+        if (req.file) {
+            // Lưu đường dẫn tương đối đến avatar
+            updateData.avatar = `/images/${req.file.filename}`;
+        }
+
+        await User.findByIdAndUpdate(req.user._id, updateData);
+        return res.status(200).json({ message: "Cập nhật thông tin thành công" });
+    } catch (err) {
+        console.error("Lỗi khi cập nhật:", err);
+        return res.status(500).json({ error: "Lỗi máy chủ" });
+    }
+}
+const changePassword = async (req, res) => {
+  try {
+    const user = req.user;
+    const { oldPassword, newPassword, confirmPassword } = req.body;
+
+    if (!oldPassword || !newPassword || newPassword !== confirmPassword) {
+      return res.status(400).json({ error: "Dữ liệu không hợp lệ" });
+    }
+
+    const existingUser = await User.findById(user._id);
+    if (!existingUser || !existingUser.password) {
+      return res.status(404).json({ error: "Không tìm thấy tài khoản hoặc không có mật khẩu" });
+    }
+
+    const isMatch = await bcrypt.compare(oldPassword, existingUser.password);
+    if (!isMatch) {
+      return res.status(401).json({ error: "Mật khẩu cũ không chính xác" });
+    }
+    existingUser.password = newPassword;
+    await existingUser.save();
+
+    return res.status(200).json({ message: "Đổi mật khẩu thành công" });
+  } catch (err) {
+    console.error("Lỗi đổi mật khẩu:", err);
+    return res.status(500).json({ error: "Lỗi máy chủ" });
+  }
+};
 const GGOauthsuccess = async(req, res)=>{
     const user = req.user;
     // Tạo JWT
@@ -295,5 +338,6 @@ module.exports = {
     GGOauthsuccess,
     FBOauthsuccess,
     check,
-
+    updateInfo,
+    changePassword,
 }
