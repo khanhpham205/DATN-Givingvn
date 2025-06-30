@@ -40,9 +40,8 @@ const upload1 = multer({
     storage: storage1
 });
 
-
 const C_User = require('../controllers/C_user');
-
+const C_yeucaukol = require('../controllers/C_yeucaukol');
 
 // GG OAuth
 router.get('/login/google'   ,
@@ -78,6 +77,11 @@ router.get('/kyccheck' , auth, C_User.KYC_check);
 router.post('/userkyc1'  , auth, upload.single('f_img'), C_User.KYC_step1);
 router.post('/userkyc2'  , auth, upload1.single('b_img'), C_User.KYC_step2);
 router.post('/userkyc3'  , auth, upload1.single('video'), C_User.KYC_step3);
+
+
+router.post('/kolrequest' , auth, C_yeucaukol.yeuCauKOL);
+router.get('/kolrequest' , auth, C_yeucaukol.getYeuCauKOL);
+
 
 
 

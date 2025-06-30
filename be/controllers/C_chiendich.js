@@ -72,7 +72,7 @@ const addChienDich = async( req, res )=>{
     if(!name || !desc || !target || !danhmuc || !location || !endDate){
         return res.status(401).json({Error:'Vui lòng nhập đủ thông tin'})
     }
-    const fileIds = JSON.parse(fileID) || [];
+    const fileIds = fileID!=undefined? JSON.parse(fileID) : [];
     console.log(req.user?._id || req.admin?._id);
 
     let desctmp;

@@ -52,7 +52,7 @@ npm run build
 npm start
 ```
 
-<p>Front - end</p>
+<p>Back - end</p>
 
 ```bash
 cd /be
