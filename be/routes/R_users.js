@@ -34,15 +34,15 @@ const storage = multer.diskStorage({
 const upload = multer({ 
     storage: storage
 });
-
 const storage1 = multer.memoryStorage()
 const upload1 = multer({ 
     storage: storage1
 });
 
-const C_User = require('../controllers/C_user');
-const C_yeucaukol = require('../controllers/C_yeucaukol');
 
+const C_User = require('../controllers/C_user');
+
+const upload3 = require('../middlewares/upload');
 // GG OAuth
 router.get('/login/google'   ,
     passport.authenticate('google', {scope: ['profile', 'email']})
@@ -77,11 +77,8 @@ router.get('/kyccheck' , auth, C_User.KYC_check);
 router.post('/userkyc1'  , auth, upload.single('f_img'), C_User.KYC_step1);
 router.post('/userkyc2'  , auth, upload1.single('b_img'), C_User.KYC_step2);
 router.post('/userkyc3'  , auth, upload1.single('video'), C_User.KYC_step3);
-
-
-router.post('/kolrequest' , auth, C_yeucaukol.yeuCauKOL);
-router.get('/kolrequest' , auth, C_yeucaukol.getYeuCauKOL);
-
+router.put('/update', auth, upload3.single('avatar'), C_User.updateInfo);
+router.put('/changepass', auth, C_User.changePassword);
 
 
 

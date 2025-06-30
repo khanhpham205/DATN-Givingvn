@@ -382,6 +382,7 @@
 #form_edit_user{
     position: relative;
     display: flex;
+    flex-direction: column;
     .imgpreview{
         position: relative;
         width: 30% ;

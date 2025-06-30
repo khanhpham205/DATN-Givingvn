@@ -2,12 +2,15 @@ interface M_user{
     _id:string;
     name: string;
     email: string
-    phonenumber: string;
+    phone: string;
+    dob: string;
+    address: string;
     avatar: string;
     role:string;
     flag:boolean;
     availableBalance:number;
     appBalance:number;
+    provider: 'local' | 'Oauth';
 }
 
 interface M_nhanvien{

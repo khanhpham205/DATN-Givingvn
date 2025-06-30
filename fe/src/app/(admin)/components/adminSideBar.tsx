@@ -33,7 +33,11 @@ const nhanvien: MenuItem[] = [
   {
     title: "Quản lý nội dung",
     icon: <TableOfContents />,
-    children: [{ name: "Danh mục", link: "/admin/danhmuc" }],
+    children: [
+      { name: "Danh mục", link: "/admin/danhmuc" },
+      { name: "Tin tức", link: "/admin/tintuc" },
+    ],
+
   },
   {
     title: "Chiến dịch",
@@ -74,7 +78,10 @@ const Admin: MenuItem[] = [
   {
     title: "Quản lý nội dung",
     icon: <TableOfContents />,
-    children: [{ name: "Danh mục", link: "/admin/danhmuc" }],
+    children: [
+      { name: "Danh mục", link: "/admin/danhmuc" },
+      { name: "Tin tức", link: "/admin/tintuc" },
+    ],
   },
   {
     title: "Chiến dịch",
@@ -121,9 +128,8 @@ const Render = ({ items, hovered }: PROP) => {
       {item.children ? (
         <>
           <button
-            className={`flex justify-between items-center  w-full ${
-              !hovered ? "justify-center mx-0" : "mx-2"
-            }`}
+            className={`flex justify-between items-center  w-full ${!hovered ? "justify-center mx-0" : "mx-2"
+              }`}
             onClick={() => hovered && toggle(index)}
             tabIndex={0}
             style={{
@@ -131,9 +137,8 @@ const Render = ({ items, hovered }: PROP) => {
             }}
           >
             <div
-              className={`flex items-center gap-2 ${
-                !hovered ? "justify-center w-full" : ""
-              }`}
+              className={`flex items-center gap-2 ${!hovered ? "justify-center w-full" : ""
+                }`}
             >
               {item.icon}
               <p className="p-0 m-0 whitespace-nowrap" hidden={!hovered}>
@@ -142,9 +147,8 @@ const Render = ({ items, hovered }: PROP) => {
             </div>
             {hovered && (
               <ChevronDown
-                className={`transition-transform duration-200 ${
-                  openIndex === index && "rotate-180"
-                }`}
+                className={`transition-transform duration-200 ${openIndex === index && "rotate-180"
+                  }`}
               />
             )}
           </button>
@@ -168,9 +172,8 @@ const Render = ({ items, hovered }: PROP) => {
         // ko co item con
         <Link
           href={String(item.link)}
-          className={`flex items-center py-2 gap-2 text-white hover:text-white-200 ${
-            !hovered ? "justify-center mx-0" : "mx-2"
-          }`}
+          className={`flex items-center py-2 gap-2 text-white hover:text-white-200 ${!hovered ? "justify-center mx-0" : "mx-2"
+            }`}
         >
           {item.icon}
           <p className="p-0 m-0 whitespace-nowrap" hidden={!hovered}>
@@ -198,9 +201,8 @@ export default function AdminSideBar() {
         <div className="flex items-center justify-center mb-2">
           <Link href="/">
             <Image
-              className={`transition-all duration-200 ${
-                hovered ? "w-50" : "w-12"
-              }`}
+              className={`transition-all duration-200 ${hovered ? "w-50" : "w-12"
+                }`}
               src="/GivingVn.png"
               width={hovered ? 400 : 48}
               height={hovered ? 400 : 48}

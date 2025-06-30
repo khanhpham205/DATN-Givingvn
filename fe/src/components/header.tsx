@@ -60,7 +60,11 @@ export default function Header(){
                 <Image 
                     className=' rounded-full h-10 w-10    '
                     width={300} height={300} alt="avatar" 
-                    src={(user?.avatar || admin?.avatar ||'/user.png')}
+                    src={
+                    (user?.avatar?.startsWith('http') || admin?.avatar?.startsWith('http'))
+                    ? (user?.avatar || admin?.avatar)!
+                    : `http://localhost:9000${user?.avatar || admin?.avatar || '/images/user.png'}`
+                    }
                 />
                 {!!admin ? 
                 <div className="text-black">

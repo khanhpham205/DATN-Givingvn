@@ -34,12 +34,14 @@ var r_chiendich = require("./routes/R_chienDich");
 var r_danhmuc = require("./routes/R_danhMuc");
 var r_nhanvien = require("./routes/R_nhanvien");
 var r_donation = require("./routes/R_donation");
+var r_tintuc = require("./routes/R_tinTuc");
 
 app.use("/user", r_User);
 app.use("/chiendich", r_chiendich);
 app.use("/danhmuc", r_danhmuc);
 app.use("/donation", r_donation);
 app.use("/nhanvien", r_nhanvien);
+app.use("/tintuc", r_tintuc);
 
 
 app.use(function (req, res, next) {
