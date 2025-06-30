@@ -31,6 +31,8 @@ export default function KYCPage() {
     const re = await fe.json();
 
     if (!fe.ok || !jwt) {
+      console.log(123);
+
       router.push("/account");
       return;
     }

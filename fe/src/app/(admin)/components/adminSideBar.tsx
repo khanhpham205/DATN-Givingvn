@@ -12,6 +12,7 @@ import {
   UserCog,
   FolderKanban,
   Wallet,
+  Newspaper,
 } from "lucide-react";
 import { hover } from "framer-motion";
 // import "./admin.css";
@@ -78,6 +79,11 @@ const Admin: MenuItem[] = [
   {
     title: "Chiến dịch",
     icon: <FolderKanban />,
+    link: "/admin/chiendich",
+  },
+  {
+    title: "Tin tức",
+    icon: <Newspaper />,
     link: "/admin/chiendich",
   },
   {

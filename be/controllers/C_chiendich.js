@@ -246,9 +246,9 @@ const getChiendichById = async( req, res )=>{
             return res.status(400).json({Error:'Chiến dịch không tồn tại'})
         }
         
-        if(chiendich.status == 'pending' && !req.admin){
-            return res.status(401).json({Error:'Chiến dịch chưa được duyệt'})
-        }
+        // if(chiendich.status == 'pending' && !req.admin){
+        //     return res.status(401).json({Error:'Chiến dịch chưa được duyệt'})
+        // }
    
         return res.status(200).json(chiendich);
     } catch (error) {return res.status(500).json({ status: false, error })}
