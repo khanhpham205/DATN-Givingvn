@@ -24,7 +24,7 @@ const status = [
     value: "success",
   },
   {
-    label: "Thất bại    ",
+    label: "Thất bại",
     value: "fail",
   },
 ];
@@ -36,7 +36,9 @@ export default function Chiendich() {
   const [sta, setsta] = useState<string | null>(null);
 
   const [chiendichshow, setChiendichshow] = useState<M_chiendich[]>([]);
-  const [page, setPages] = useState<number>(0);
+  const [page, setPage] = useState<number>(1);
+  const [totalpage, settotalPages] = useState<number>(1);
+  const itemperpage = 4;
 
   useEffect(() => {
     (async () => {
@@ -57,29 +59,41 @@ export default function Chiendich() {
     })();
   }, []);
 
+  const handleClickPage = (page: number) => {
+    setPage(page);
+  };
+
   useEffect(() => {
-    if (danhmuc && chiendichs.length > 0) {
-      const filtered = chiendichs.filter(
-        (item) => item.danhmuc._id === danhmuc.value
-      );
-      setChiendichshow(filtered);
-    } else {
-      setChiendichshow(chiendichs);
+    if (chiendichs.length <= 0) return;
+
+    if (page > totalpage) {
+      setPage(1);
     }
-    if (sta) {
-      const filtered = chiendichshow.filter((item) => item.status === sta);
-      setChiendichshow(filtered);
-    }
-  }, [danhmuc, chiendichs, sta]);
+
+    const filterdanhmuc = danhmuc
+      ? chiendichs.filter((e) => e.danhmuc._id === danhmuc.value)
+      : chiendichs;
+
+    const filterstatus = sta
+      ? filterdanhmuc.filter((e) => e.status === sta)
+      : filterdanhmuc;
+
+    const final = filterstatus.slice(
+      page * itemperpage - itemperpage,
+      page * itemperpage
+    );
+    settotalPages(Math.ceil(filterstatus.length / itemperpage));
+
+    setChiendichshow(final);
+  }, [danhmuc, chiendichs, sta, page]);
 
   return (
     <div className="gridsys">
       <h4 className="fullcol">Page chien dich</h4>
       <div className="fullcol gridsys">
-        <Select<M_danhmucOptions>
+        <Select<{ label: string; value: string }>
           className="col-span-3"
           options={danhmucs}
-          value={danhmuc}
           onChange={(option) => setdanhmuc(option)}
           isClearable
         />
@@ -90,12 +104,46 @@ export default function Chiendich() {
           onChange={(option) => setsta(option ? option.value : null)}
           isClearable
         />
-        {sta}
+        {page} / {totalpage}
       </div>
 
       {chiendichshow.map((item, index) => (
         <Card item={item} key={index} />
       ))}
+
+      {/* pagination */}
+      <div className="fullcol flex justify-end">
+        <div className="flex">
+          <button
+            onClick={() => setPage((prev) => Math.max(prev - 1, 1))}
+            disabled={page === 1}
+          >
+            Previous
+          </button>
+          {Array.from({ length: totalpage }, (_, i) => (
+            <button
+              key={i + 1}
+              onClick={() => handleClickPage(i + 1)}
+              className={`border aspect-square rounded w-[40px] p-0 
+                ${page === i + 1 && "bg-blue-400 border-blue-400"}
+              `}
+              style={{
+                fontWeight: page === i + 1 ? "bold" : "normal",
+                margin: "0 5px",
+              }}
+            >
+              {i + 1}
+            </button>
+          ))}
+
+          <button
+            onClick={() => setPage((prev) => Math.min(prev + 1, totalpage))}
+            disabled={page === totalpage}
+          >
+            Next
+          </button>
+        </div>
+      </div>
     </div>
   );
 }
