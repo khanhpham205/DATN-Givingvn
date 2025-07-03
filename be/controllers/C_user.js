@@ -327,7 +327,15 @@ const getFavorites = async (req, res) => {
   try {
     const userId = req.user._id;
     const favorites = await Favorite.find({ userId }).populate("campaignId");
-    res.status(200).json(favorites.map(f => f.campaignId));
+    const data = favorites.map(e=>{
+        e.campaignId.thumbnail = process.env.BASE_URL + e.campaignId.thumbnail
+        return e.campaignId
+    })
+    
+
+    
+    
+    res.status(200).json(data);
   } catch (err) {
     res.status(500).json({ error: "Lỗi server khi lấy danh sách yêu thích" });
   }

@@ -8,6 +8,9 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 
 export default function Card( {item} : {item:M_chiendich}) {
+    
+    // console.log(item);
+    
     const current = item.current.toLocaleString('vi', {style : 'currency', currency : 'VND'});
     const target = item.target.toLocaleString('vi', {style : 'currency', currency : 'VND'});
     const bar = Math.round((item.current / item.target)*100);

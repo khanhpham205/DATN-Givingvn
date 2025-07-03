@@ -134,11 +134,6 @@ export default function Header(){
                         Tạo chiến dịch
                     </Dropdown.Item>
                 }
-                
-                               
-                <Dropdown.Item 
-                    href="#/action-3"
-                >Something else</Dropdown.Item>
                 <Dropdown.Item 
                     href="/chiendich/yeuthich"
                 >Chiến dịch yêu thích</Dropdown.Item>
