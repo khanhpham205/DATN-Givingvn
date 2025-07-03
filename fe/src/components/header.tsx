@@ -31,8 +31,8 @@ export default function Header(){
         <Link href='/admin'>admin</Link>
         
         {
-        (rolecanadd.includes(String(role)) && (!!user || !!admin)) && 
-        (<Link 
+        (rolecanadd.includes(String(role)) && (!!user || !!admin)) && ( 
+        <Link 
             href={'/chiendich/add'}
             className='
                 w-full flex items-center justify-center lg:col-start-8 lg:col-end-10
@@ -43,7 +43,9 @@ export default function Header(){
                     size="small"
                     endIcon={<SendIcon />}>Tạo chiến dịch
                 </Button>
-        </Link>)
+        </Link>
+        
+        )
         }
 
         {(!!user || !!admin)?
@@ -95,6 +97,9 @@ export default function Header(){
                 <Dropdown.Item 
                     href="#/action-3"
                 >Something else</Dropdown.Item>
+                <Dropdown.Item 
+                    href="/chiendich/yeuthich"
+                >Chiến dịch yêu thích</Dropdown.Item>
 
                 <Dropdown.Item 
                     onClick={logout} 
