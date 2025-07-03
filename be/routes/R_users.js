@@ -41,7 +41,7 @@ const upload1 = multer({
 
 
 const C_User = require('../controllers/C_user');
-
+const { toggleFavorite, getFavorites } = require('../controllers/C_user');
 const upload3 = require('../middlewares/upload');
 // GG OAuth
 router.get('/login/google'   ,
@@ -79,7 +79,8 @@ router.post('/userkyc2'  , auth, upload1.single('b_img'), C_User.KYC_step2);
 router.post('/userkyc3'  , auth, upload1.single('video'), C_User.KYC_step3);
 router.put('/update', auth, upload3.single('avatar'), C_User.updateInfo);
 router.put('/changepass', auth, C_User.changePassword);
-
+router.get('/favorite', auth, getFavorites);
+router.post('/favorite', auth, toggleFavorite);
 
 
 

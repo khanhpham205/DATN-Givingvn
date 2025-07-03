@@ -3,6 +3,7 @@ const bcrypt = require('bcrypt')
 const fs = require('fs')
 const path = require('path')
 const form = require('form-data')
+const Favorite = require("../models/M_favorite");
 const axios = require('axios')
 require('dotenv').config()
 
@@ -112,7 +113,6 @@ const updateInfo = async (req, res) => {
         const updateData = { name, phone, dob, address };
 
         if (req.file) {
-            // Lưu đường dẫn tương đối đến avatar
             updateData.avatar = `/images/${req.file.filename}`;
         }
 
@@ -323,6 +323,37 @@ const KYC_step3 = async (req, res) => {
         return res.status(500).json({ status: false, error });
     }
 };
+const getFavorites = async (req, res) => {
+  try {
+    const userId = req.user._id;
+    const favorites = await Favorite.find({ userId }).populate("campaignId");
+    res.status(200).json(favorites.map(f => f.campaignId));
+  } catch (err) {
+    res.status(500).json({ error: "Lỗi server khi lấy danh sách yêu thích" });
+  }
+};
+
+const toggleFavorite = async (req, res) => {
+  const userId = req.user._id;
+  const { campaignId } = req.body;
+
+  if (!campaignId) return res.status(400).json({ error: "Thiếu campaignId" });
+
+  try {
+    const existing = await Favorite.findOne({ userId, campaignId });
+
+    if (existing) {
+      await Favorite.deleteOne({ _id: existing._id });
+      return res.status(200).json({ message: "Đã gỡ khỏi yêu thích" });
+    }
+
+    const fav = new Favorite({ userId, campaignId });
+    await fav.save();
+    res.status(201).json({ message: "Đã thêm vào yêu thích" });
+  } catch (err) {
+    res.status(500).json({ error: "Lỗi khi xử lý yêu thích" });
+  }
+};
 
 
 
@@ -341,4 +372,6 @@ module.exports = {
     check,
     updateInfo,
     changePassword,
+    getFavorites,
+    toggleFavorite,
 }

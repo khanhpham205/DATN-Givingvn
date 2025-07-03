@@ -7,6 +7,8 @@ import { Button } from "@mui/material";
 import Loading from "@/components/loadingPage";
 import VNInput from "@/components/VNCurrencyInput";
 import Blocknotereader from "@/components/blocknotereader";
+import { Bookmark } from "lucide-react";
+import { toast } from "react-toastify";
 
 import { useCreateBlockNote } from "@blocknote/react";
 
@@ -41,6 +43,7 @@ export default function Chiendichdetail({ params }: Prop) {
     const [chiendich, setChiendich] = useState<M_chiendich>();
     const [amount, setAmount] = useState<number>(0);
     const [owner, setowner] = useState<{_id:string;name:string;avatar:string;}>({_id:"", name:"", avatar:""});
+    const [isFavorite, setIsFavorite] = useState(false);
 
     // const Mount = async () => {
     //     const data = await axios.get(
@@ -65,6 +68,18 @@ export default function Chiendichdetail({ params }: Prop) {
             setChiendich(data.data);
             setloaded(true);
             setowner(data.data.tacGia || data.data.nhanVien);
+            const token = localStorage.getItem("JWT");
+            if (token) {
+            try {
+                const res = await axios.get(`${process.env.NEXT_PUBLIC_API_URL}/user/favorite`, {
+                headers: { Authorization: `Bearer ${token}` },
+                });
+                const exists = res.data.some((f: any) => f._id === data.data._id);
+                setIsFavorite(exists);
+            } catch (err) {
+                console.error("Lỗi khi kiểm tra yêu thích:", err);
+            }
+            }          
         })()
     }, []);
 
@@ -86,6 +101,25 @@ export default function Chiendichdetail({ params }: Prop) {
         window.location.href = fe.data;
     };
     // return <div className="">{chiendich?._id}</div>
+    const toggleFavorite = async () => {
+        const token = localStorage.getItem("JWT");
+        if (!token) return toast.error("Vui lòng đăng nhập để sử dụng tính năng này");
+
+        try {
+            await axios.post(
+            `${process.env.NEXT_PUBLIC_API_URL}/user/favorite`,
+            { campaignId: id },
+            {
+                headers: { Authorization: `Bearer ${token}` },
+            }
+            );
+            setIsFavorite((prev) => !prev);
+            toast.success(isFavorite ? "Đã gỡ khỏi yêu thích" : "Đã thêm vào yêu thích");
+        } catch (err) {
+            console.error("Lỗi toggle yêu thích:", err);
+            toast.error("Thao tác không thành công");
+        }
+    };
 
     return (
         <>
@@ -98,9 +132,20 @@ export default function Chiendichdetail({ params }: Prop) {
                     />
                     <div className="h-full col-span-6 flex flex-col items-start justify-between">
                         {/* thong tin chung */}
-                        <div className="flex flex-col gap-2 w-full items-start  ">
-                            <h3>{chiendich.name}</h3>
-                        </div>
+                        <div className="flex items-center justify-between w-full">
+                            <h3 className="text-xl font-bold">{chiendich.name}</h3>
+                            <div
+                                onClick={toggleFavorite}
+                                className="cursor-pointer bg-white p-1 rounded-full shadow ml-2"
+                                title={isFavorite ? "Bỏ khỏi yêu thích" : "Thêm vào yêu thích"}
+                            >
+                                <Bookmark
+                                size={24}
+                                color={isFavorite ? "#2563eb" : "gray"}
+                                fill={isFavorite ? "#2563eb" : "none"}
+                                />
+                            </div>
+                            </div>
 
                         {/* thong tin chi tiet du an */}
                         <div className="w-full flex flex-col gap-2">
