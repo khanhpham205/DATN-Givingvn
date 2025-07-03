@@ -234,7 +234,6 @@ const KYC_step1 = async (req, res) => {
     } catch (error) {return res.status(500).json({error})}
 };
 const KYC_step2 = async (req, res) => {
-    try {
         const user = req.user;
         
         const formdata = new form();
@@ -271,6 +270,8 @@ const KYC_step2 = async (req, res) => {
 
         userolddt.verification_status=2
         await userolddt.save()
+    try {
+
         return res.status(200).json({});
     } catch (error) {return res.status(500).json({error})}
 };

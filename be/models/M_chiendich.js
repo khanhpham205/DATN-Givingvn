@@ -1,3 +1,4 @@
+const {removeVietnameseTones} = require('../utils/string')
 const mongoose = require("mongoose");
 const bcrypt = require("bcrypt");
 
@@ -33,6 +34,8 @@ const ChiendichSchema = new mongoose.Schema({
     },
 
     name:    { type: String, required: true, unique: true },
+    name_unsigned: {type: String},
+
     desc:    { type: String, required: true },
 
     target:  { type: Number, required: true },
@@ -75,9 +78,16 @@ const ChiendichSchema = new mongoose.Schema({
 
 
 ChiendichSchema.pre("save", function (next) {
+    if (this.isModified("name") ) {
+        this.name_unsigned = removeVietnameseTones(this.name)
+    }
+
+
     if (!this.isModified("location") && !this.isModified("location.provinceId")) {
          next();
     }
+    
+
     const provinceId = this.location.provinceId;
     if (!provinceId) return next(new Error("provinceId is required"));
 
@@ -92,5 +102,5 @@ ChiendichSchema.pre("save", function (next) {
 });
 
 
-const Chiendich = mongoose.model("chienDich", ChiendichSchema);
+const Chiendich = mongoose.models.chienDich || mongoose.model("chienDich", ChiendichSchema);
 module.exports = Chiendich;

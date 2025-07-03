@@ -17,6 +17,7 @@ interface M_chiendich {
         avatar: string;
     }| null
     name: string;
+    name_unsigned: string;
     desc: string;
     status: string;
     current: number;

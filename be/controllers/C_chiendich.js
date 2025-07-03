@@ -1,6 +1,6 @@
-
+const {removeVietnameseTones} = require('../utils/string')
 const mongoose = require('mongoose')
-const Chiendich = require('../models/M_chienDich')
+const Chiendich = require('../models/M_chiendich')
 
 require('dotenv').config()
 
@@ -8,10 +8,7 @@ const getdesc = (desc) => {
     if(!desc || desc.length == 0) return [];
     const a = JSON.parse(desc).map(e=>{
         if(String(e.props.url).startsWith('filelocal')){           
-            e.props.url = e.props.url.replace('filelocal',`${process.env.BASE_URL}`)
-            console.log(e);
-            
-            // return e
+            e.props.url = e.props.url.replace('filelocal',`${process.env.BASE_URL}`)           
         }
         return e;
     }
@@ -184,6 +181,31 @@ const getChiendich = async( req, res )=>{
         return res.status(200).json(chiendich);
     } catch (error) {return res.status(500).json({ status: false, error })}
 }
+const getChiendichSearch = async( req, res )=>{
+    const q = req.query.searchname
+    // console.log(q);
+    const keyword = removeVietnameseTones(q.trim().toLowerCase());
+    const parts = keyword.split(/\s+/);
+    const orderedRegex = parts.join('.*?');    
+
+    // status:{ $in: ['inprocess', 'success'] }
+    const chiendich = await Chiendich.find({
+        name_unsigned: { $regex: orderedRegex, $options: 'i' },
+    })
+    .select(' name name_unsigned target status startDate _id endDate current thumbnail status location nhanVien tacGia  danhmuc')
+    .populate('danhmuc')
+    .populate('tacGia', 'name avatar')
+    .populate('nhanVien', 'name avatar')
+    chiendich.map(e=>{
+        e.thumbnail = process.env.BASE_URL + e.thumbnail
+        return e
+    })
+    
+
+    try {
+        return res.status(200).json(chiendich);
+    } catch (error) {return res.status(500).json({ status: false, error })}
+}
 
 const getIsPendingChiendich = async( req, res )=>{
     if(!req.admin){
@@ -260,7 +282,8 @@ module.exports ={
     acceptChienDich,
     getChiendich,
     getIsPendingChiendich,
-    getChiendichById
+    getChiendichById,
+    getChiendichSearch
 
 }
 

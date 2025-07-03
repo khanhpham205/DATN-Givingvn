@@ -38,6 +38,7 @@ const upload = multer({
 
 
 router.get('/', C_chiendich.getChiendich);
+router.get('/search', C_chiendich.getChiendichSearch);
 router.get('/:id', C_chiendich.getChiendichById);
 
 router.post('/add',auth,
