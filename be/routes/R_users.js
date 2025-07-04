@@ -43,6 +43,9 @@ const upload1 = multer({
 const C_User = require('../controllers/C_user');
 const { toggleFavorite, getFavorites } = require('../controllers/C_user');
 const upload3 = require('../middlewares/upload');
+
+
+
 // GG OAuth
 router.get('/login/google'   ,
     passport.authenticate('google', {scope: ['profile', 'email']})
@@ -58,13 +61,13 @@ router.get('/login/google/cb' ,
 );
 
 // Facebook OAuth
-router.get('/login/facebook', 
-    passport.authenticate('facebook', { scope: ['email'] })
-);
-router.get('/login/facebook/cb',
-    passport.authenticate('facebook', { failureRedirect: '/' }),
-    C_User.FBOauthsuccess
-);
+// router.get('/login/facebook', 
+//     passport.authenticate('facebook', { scope: ['email'] })
+// );
+// router.get('/login/facebook/cb',
+//     passport.authenticate('facebook', { failureRedirect: '/' }),
+//     C_User.FBOauthsuccess
+// );
 
 router.post('/register'  , C_User.register);
 router.post('/login'     , C_User.login);

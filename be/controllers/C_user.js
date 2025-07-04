@@ -190,7 +190,6 @@ const KYC_check = async (req, res) => {
 
 const KYC_step1 = async (req, res) => {
         const user = req.user;
-        console.log(req.file);
         
         const filepath = req.file.path.replace('upload', '');
         const fullPath = path.join(__dirname,'../',req.file.path)
@@ -258,8 +257,8 @@ const KYC_step2 = async (req, res) => {
         }
         const checkfront = userdt.mrz_details
         const userolddt = await User.findById(user._id)
-        console.log(userolddt);
-        console.log(checkfront);
+        // console.log(userolddt);
+        // console.log(checkfront);
         
         if(
             checkfront.id  != userolddt.info_cccdId ||
@@ -278,30 +277,37 @@ const KYC_step2 = async (req, res) => {
 const KYC_step3 = async (req, res) => {
     const userdt = req.user
     try {
+        const fullPath_img = path.join(__dirname,'../upload',String(req.user.dt_front_cccd))
+        if(!fullPath_img){
+            return res.status(404).json({Error:'không tìm thấy ảnh mặt trước cccd'})
+        }
+        const filefront = fs.createReadStream(fullPath_img)
 
-        const fullPath_img = path.join(__dirname,'../upload',req.user.dt_front_cccd)
-
+        
         const formdata = new form();
-        formdata.append('cmnd', fs.createReadStream(fullPath_img));
+        formdata.append('cmnd', filefront);
         formdata.append('video', req.file.buffer, {
             filename: req.file.originalname,
             contentType: req.file.mimetype,
         });
-
+    
         const a = await axios.post(process.env.KYC_apiliveness,formdata,{
             headers: {
                 ...formdata.getHeaders(),
                 'api_key': process.env.KYC_apikey
             }
         })
-        const result = a.data.liveness
 
+
+        const result = a.data.liveness
+        console.log(req.user);
+        
         if(Boolean(result.is_live) && result.code == 200 ){
             const checkisset = await User.find({flag:true, info_cccdId: req.user.info_cccdId })
-            if(checkisset){
-                req.user.flag                 = false;
-                req.user.verification_status  = 0;
-
+            if(checkisset.length>0 && checkisset._id != req.user._id){
+                console.log(checkisset);
+                // req.user.flag                 = false;
+                // req.user.verification_status  = 0;
                 return res.status(402).json({Error:'Thông tin CCCD đã được người khác dùng vui lòng thử lại sau'})
             }
 
@@ -319,6 +325,7 @@ const KYC_step3 = async (req, res) => {
             return res.status(405).json({Error:'Deepfake detected'})
         }
         return res.status(400).json({Error:'Liveness check failed'});
+        
     } catch (error) {
         return res.status(500).json({ status: false, error });
     }
