@@ -10,6 +10,8 @@ import AccountTags from "./components/A_tags";
 import Account_Edit from './components/A_editaccount';
 import Account_donationList from './components/A_dntList';
 import Account_changepass from './components/A_changepass';
+import { Check } from 'lucide-react';
+import { toast } from 'react-toastify';
 
 interface accountProp{
     user : M_user;
@@ -23,6 +25,14 @@ const Account = (prop:accountProp)=>{
     const [ShowModel,setShowModel] = useState<boolean>(false)
     const [ShowchangepassModel,setShowchangepassModel] = useState<boolean>(false)
 
+    const submitToBeKOL = async()=>{
+        toast.warning('Tính năng chưa hoàn chỉnh')
+    }
+    
+    
+    
+    
+
     return (<>
         <div className="gridsys userInfo">
             <Image width={1500} height={1500} src={
@@ -33,7 +43,17 @@ const Account = (prop:accountProp)=>{
 
             <div className='col-span-9 flex gap-3 items-center' >
                 <h2>{user.name}</h2>
-                {(!user.flag) && <Link href='/account/KYC'>Xác thực KYC</Link>}
+                {
+                (!user.flag) ? 
+                <Link href='/account/KYC'>Xác thực KYC</Link>: 
+                <div className='rounded-full p-1 border' title='Đã xác thực KYC'>
+                    <Check color="green"/>
+                </div>
+                
+                }
+                {(!!user.flag && user.role!='kol') && <Button className='!w-[200]' onClick={submitToBeKOL}>Đăng ký làm KOL</Button>}
+
+
             </div>
             <h3 className='col-span-9' >Email: {user.email}</h3>
             {/* <h3 className='col-span-9' > Role: {user.role}</h3> */}
@@ -75,7 +95,8 @@ const Account = (prop:accountProp)=>{
         </div>
 
 
-        {(user.role==='user')?<div className='gridsys'><Account_donationList/></div>
+        {(user.role=='user')?
+        <div className='gridsys'><Account_donationList/></div>
         :
             <AccountTags />
         }

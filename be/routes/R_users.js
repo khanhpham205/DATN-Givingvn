@@ -41,7 +41,8 @@ const upload1 = multer({
 
 
 const C_User = require('../controllers/C_user');
-const { toggleFavorite, getFavorites } = require('../controllers/C_user');
+const C_yeucauKOL = require('../controllers/C_yeucaukol');
+// const { toggleFavorite, getFavorites } = require('../controllers/C_user');
 const upload3 = require('../middlewares/upload');
 
 
@@ -73,24 +74,22 @@ router.post('/register'  , C_User.register);
 router.post('/login'     , C_User.login);
 router.get('/check'     , auth, C_User.check);
 
-
-
 router.get('/kyccheck' , auth, C_User.KYC_check);
 
 router.post('/userkyc1'  , auth, upload.single('f_img'), C_User.KYC_step1);
 router.post('/userkyc2'  , auth, upload1.single('b_img'), C_User.KYC_step2);
 router.post('/userkyc3'  , auth, upload1.single('video'), C_User.KYC_step3);
+
 router.put('/update', auth, upload3.single('avatar'), C_User.updateInfo);
 router.put('/changepass', auth, C_User.changePassword);
-router.get('/favorite', auth, getFavorites);
-router.post('/favorite', auth, toggleFavorite);
+router.get('/favorite', auth, C_User.getFavorites);
+router.post('/favorite', auth, C_User.toggleFavorite);
 
+router.post('/requestKOL', auth, C_yeucauKOL.yeuCauKOL);
+router.get('/requestKOL', auth, C_yeucauKOL.getYeuCauKOL);
 
-
-
-
-
-
+router.post('/duyetKOL/:id', auth, C_yeucauKOL.duyetKOL);
+router.post('/tuchoiKOL/:id', auth, C_yeucauKOL.tuchoiKOL);
 
 
 module.exports = router;
