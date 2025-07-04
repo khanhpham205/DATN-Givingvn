@@ -2,7 +2,6 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import Button from "react-bootstrap/Button";
 import Modal from "react-bootstrap/Modal";
-import Form from "react-bootstrap/Form";
 import { useEffect, useState } from "react";
 import { toast } from "react-toastify";
 import Image from "next/image";
@@ -41,20 +40,20 @@ export default function ViewChiendich({
                 mutate(`${process.env.NEXT_PUBLIC_API_URL}/user/requestKOL`)
                 break;
             case 403:
-                toast.success('Bạn không có quyền duyệt KOL');
+                toast.warning('Bạn không có quyền duyệt KOL');
                 handleClose();
                 break;
             case 400:
-                toast.success('Vui lòng cung cấp đủ thông tin');
+                toast.warning('Vui lòng cung cấp đủ thông tin');
                 handleClose();
                 break;
                 
             case 404:
-                toast.success('Yêu cầu KOL không tồn tại');
+                toast.warning('Yêu cầu KOL không tồn tại');
                 handleClose();
                 break;
             case 401:
-                toast.success('Yêu cầu KOL đã được xử lý');
+                toast.warning('Yêu cầu KOL đã được xử lý');
                 handleClose();
                 break;
             default:
@@ -76,20 +75,20 @@ export default function ViewChiendich({
 
                 break;
             case 403:
-                toast.success('Bạn không có quyền duyệt KOL');
+                toast.warning('Bạn không có quyền duyệt KOL');
                 handleClose();
                 break;
             case 400:
-                toast.success('Vui lòng cung cấp đủ thông tin');
+                toast.warning('Vui lòng cung cấp đủ thông tin');
                 handleClose();
                 break;
                 
             case 404:
-                toast.success('Yêu cầu KOL không tồn tại');
+                toast.warning('Yêu cầu KOL không tồn tại');
                 handleClose();
                 break;
             case 401:
-                toast.success('Yêu cầu KOL đã được xử lý');
+                toast.warning('Yêu cầu KOL đã được xử lý');
                 handleClose();
                 break;
             default:

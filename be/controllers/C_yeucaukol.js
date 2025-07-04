@@ -33,6 +33,15 @@ const yeuCauKOL = async (req, res) => {
             });
     }
     try {
+
+        const check = await YeuCauKOL.find({user:req.user._id})
+        if(!!check){
+            check.forEach(e=>{
+                if(e.status == "pending"){
+                    return res.status(402).json({Error:'Đã có yêu cầu đang chờ xử lý'})
+                }
+            })
+        }
         const newdata = new YeuCauKOL({
             user: userdt._id,
             status: "pending",

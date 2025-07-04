@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 import Image from 'next/image'
 import Link from 'next/link';
 
@@ -26,7 +27,29 @@ const Account = (prop:accountProp)=>{
     const [ShowchangepassModel,setShowchangepassModel] = useState<boolean>(false)
 
     const submitToBeKOL = async()=>{
+        const a = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/user/requestKOL`,{
+            method:"POST",
+            headers:{
+                authorization:`Bearer ${localStorage.getItem('JWT')}`
+            }
+        })
+        
+        switch (a.status) {
+            case 200:
+                toast.success('Yêu cầu trở thành KOl đã được gửi')
+                break;
+            case 400:
+                toast.warning('Bạn chưa xác minh KYC vui lòng xác minh KYC trước khi yêu cầu KOL')
+                break;
+            case 402:
+                toast.warning('Đã có yêu cầu đang chờ xử lý')
+                break;
+            default:
+                break;
+        }
+        
         toast.warning('Tính năng chưa hoàn chỉnh')
+        
     }
     
     
