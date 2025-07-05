@@ -9,6 +9,14 @@ const getTinTuc = async (req, res) => {
         return res.status(500).json({ status: false, error });
     }
 };
+const getTinTucbyid = async (req, res) => {
+    try {
+        const news = await TinTuc.find({_id:req.params.id});
+        return res.status(200).json(news);
+    } catch (error) {
+        return res.status(500).json({ status: false, error });
+    }
+};
 
 const addTinTuc = async (req, res) => {
     const { title, content } = req.body;
@@ -81,4 +89,5 @@ module.exports = {
     addTinTuc,
     editTinTuc,
     delTinTuc,
+    getTinTucbyid,
 };

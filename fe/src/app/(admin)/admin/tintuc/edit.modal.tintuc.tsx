@@ -12,7 +12,6 @@ import { toast } from "react-toastify";
 import axios from "axios";
 import { mutate } from "swr";
 
-import { M_tintuc } from "@/models/tintuc";
 
 interface Props {
   ShowUpdateModel: boolean;
