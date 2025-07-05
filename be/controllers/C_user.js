@@ -33,24 +33,19 @@ const login = async (req, res) => {
     if (!email || !password) {
         return res.status(400).json({ error: "Missing email or password" });
     }
-
     try {
-        
         const user = await User.findOne({
             $or: [{ email: email.trim() }, { phone: email.trim() }],
         });
         if (!user) {
             return res.status(404).json({ error: "User not found" });
         }
-        
-        // console.log(123);
         const isPasswordValid = await bcrypt.compare(password.trim(), user.password);
         if (!isPasswordValid) {
             return res.status(401).json({ error: "Invalid password" });
         }
-
+        
         const token = genToken(user);
-
         return res.status(200).json(token);
     } catch (error) {
         return res.status(500).json({ error });
