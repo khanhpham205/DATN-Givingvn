@@ -41,6 +41,7 @@ const upload1 = multer({
 
 
 const C_User = require('../controllers/C_user');
+const C_OTP = require('../controllers/C_Otp');
 const C_yeucauKOL = require('../controllers/C_yeucaukol');
 const upload3 = require('../middlewares/upload');
 
@@ -87,6 +88,13 @@ router.post("/volunteer/register", auth, C_User.registerVolunteer);
 router.get("/volunteer/:id", C_User.getVolunteersByCampaign);
 
 
+router.post("/send-otp", C_OTP.sendotp)
+router.post("/verify-otp",C_OTP.verifyotp)
+router.post("/reset-password", C_OTP.resetpassword)
+
+
+
+
 
 
 
@@ -96,6 +104,28 @@ router.get('/requestKOL', auth, C_yeucauKOL.getYeuCauKOL);
 
 router.post('/duyetKOL/:id', auth, C_yeucauKOL.duyetKOL);
 router.post('/tuchoiKOL/:id', auth, C_yeucauKOL.tuchoiKOL);
+
+
+router.post("/reset-password", async (req, res) => {
+  const { email, newPassword } = req.body;
+
+  if (!email || !newPassword)
+    return res.status(400).json({ error: "Thiếu thông tin" });
+
+  try {
+    const hashed = await bcrypt.hash(newPassword, 10);
+    const user = await M_User.findOneAndUpdate(
+      { email },
+      { password: hashed }
+    );
+    if (!user) return res.status(404).json({ error: "Không tìm thấy người dùng" });
+
+    res.json({ message: "Đặt lại mật khẩu thành công" });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Lỗi server" });
+  }
+});
 
 
 module.exports = router;
