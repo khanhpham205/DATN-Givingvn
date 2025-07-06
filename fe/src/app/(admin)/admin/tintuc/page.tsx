@@ -16,7 +16,7 @@ import axios from "axios";
 
 import TinTucEditModal from "./edit.modal.tintuc";
 import TinTucAddModal from "./add.modal.tintuc";
-import { M_tintuc } from "@/models/tintuc"; 
+
 
 const apiurl = process.env.NEXT_PUBLIC_API_URL;
 

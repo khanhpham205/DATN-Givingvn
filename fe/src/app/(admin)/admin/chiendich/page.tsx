@@ -12,7 +12,6 @@ import { EditIcon, SquarePlus, View, Delete } from "lucide-react";
 import ViewModal from "./view.modal";
 import { toast } from "react-toastify";
 import { PaginationItem } from "@mui/material";
-import Card from "@/components/cardforadmin";
 
 const apiurl = process.env.NEXT_PUBLIC_API_URL;
 

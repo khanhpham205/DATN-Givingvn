@@ -1,4 +1,4 @@
-export interface M_tintuc {
+ interface M_tintuc {
     _id: string | undefined;
     title: string | undefined;
     content: string | undefined;

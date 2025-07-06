@@ -20,11 +20,7 @@ const apiurl = process.env.NEXT_PUBLIC_API_URL;
 
 const DanhmucPage = () => {
     const fetcher: Fetcher<M_danhmuc[]> = (url: string) => fetch(url).then((e) => e.json());
-    const {
-        data = [],
-        error,
-        isLoading,
-    } = useSWR(`${apiurl}/danhmuc/`, fetcher, {
+    const {data = [] } = useSWR(`${apiurl}/danhmuc/`, fetcher, {
         revalidateIfStale: true,
         revalidateOnFocus: false,
         revalidateOnReconnect: false,

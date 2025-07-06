@@ -182,27 +182,23 @@ const getChiendich = async( req, res )=>{
     } catch (error) {return res.status(500).json({ status: false, error })}
 }
 const getChiendichSearch = async( req, res )=>{
-    const q = req.query.searchname
-    // console.log(q);
-    const keyword = removeVietnameseTones(q.trim().toLowerCase());
-    const parts = keyword.split(/\s+/);
-    const orderedRegex = parts.join('.*?');    
-
-    // status:{ $in: ['inprocess', 'success'] }
-    const chiendich = await Chiendich.find({
-        name_unsigned: { $regex: orderedRegex, $options: 'i' },
-    })
-    .select(' name name_unsigned target status startDate _id endDate current thumbnail status location nhanVien tacGia  danhmuc')
-    .populate('danhmuc')
-    .populate('tacGia', 'name avatar')
-    .populate('nhanVien', 'name avatar')
-    chiendich.map(e=>{
-        e.thumbnail = process.env.BASE_URL + e.thumbnail
-        return e
-    })
-    
-
     try {
+        const q = req.query.searchname
+        const keyword = removeVietnameseTones(q.trim().toLowerCase());
+        const parts = keyword.split(/\s+/);
+        const orderedRegex = parts.join('.*?');    
+        const chiendich = await Chiendich.find({
+            name_unsigned: { $regex: orderedRegex, $options: 'i' },
+        })
+        .select(' name name_unsigned target status startDate _id endDate current thumbnail status location nhanVien tacGia  danhmuc')
+        .populate('danhmuc')
+        .populate('tacGia', 'name avatar')
+        .populate('nhanVien', 'name avatar')
+        .limit(5);
+        chiendich.map(e => {
+            e.thumbnail = process.env.BASE_URL + e.thumbnail
+            return e
+        })
         return res.status(200).json(chiendich);
     } catch (error) {return res.status(500).json({ status: false, error })}
 }

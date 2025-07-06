@@ -30,17 +30,15 @@ export default function KYC_Step3(prop: KYC_Step_Props) {
     const router = useRouter();
     const videoRef = useRef<HTMLVideoElement>(null);
     const canvasRef = useRef<HTMLCanvasElement>(null);
-
+    
+    const mediaRecord = useRef<MediaRecorder>(null);
     const [cameraStream, setCameraStream] = useState<MediaStream | null>(null);
+
     const [camIsOpen, setCamIsOpen] = useState<boolean>(false);
     const [IsRecording, setIsRecording] = useState<boolean>(false);
-    const [mediaRecorder, setMediaRecorder] = useState<MediaRecorder | null>(
-        null
-    );
+    
     const [support, setsupport] = useState<boolean>(true);
     const [warning, setWarning] = useState<string>("");
-    const [lastFaceDetected, setLastFaceDetected] = useState<number>(0);
-    const [recordStartTime, setRecordStartTime] = useState<number>(0);
     const recordErr = useRef<string>("");
     const userstop = useRef<boolean>(false);
 
@@ -65,105 +63,102 @@ export default function KYC_Step3(prop: KYC_Step_Props) {
     };
 
     const startRecording = () => {
-        if (!camIsOpen || !videoRef.current) {
-            return;
-        }
+        if(!camIsOpen) startCamera()
+        if (!videoRef.current) return;
         const stream = videoRef.current.srcObject as MediaStream;
         if (!stream) return;
+        const chunks: Blob[] = [];        
 
         userstop.current = false;
         recordErr.current = "";
-        // Giới hạn thời gian quay video khoảng 5 giây
-        setTimeout(() => {
-            if (mediaRecorder && mediaRecorder.state === "recording") {
-                userstop.current = false;
-                stopRecording();
-            }
-        }, 5000);
-        setWarning("");
+
+        setTimeout(stopRecording, 5000);
+        // setWarning("");
         setIsRecording(true);
 
         const recorder = new MediaRecorder(stream, {
             mimeType: "video/webm",
             videoBitsPerSecond: 2500000,
         });
-        const chunks: Blob[] = [];
-
-        recorder.ondataavailable = (e) => {
+        recorder.ondataavailable = e => {
             if (e.data.size > 0) {
                 chunks.push(e.data);
             }
         };
 
-        recorder.onstop = async () => {
-            if (!!recordErr.current) return;
-            // if (userstop.current) return;
-
-            const jwt = localStorage.getItem("JWT");
-            const blob = new Blob(chunks, { type: "video/webm" });
-            const form = new FormData();
-
-            form.append("video", blob, "recorded_video.webm");
-
-            const fe = await fetch(
-                `${process.env.NEXT_PUBLIC_API_URL}/user/userkyc3`,
-                {
-                    method: "POST",
-                    headers: {
-                        authorization: `Bearer ${jwt}`,
-                    },
-                    body: form,
-                }
-            );
-
-            if ((await fe.status) == 200) {
-                stopRecording();
-                prop.check();
-                router.push("/account");
+        recorder.onstop=async()=>{
+            if (!!recordErr.current || userstop.current) {
+                chunks.length=0;
+                mediaRecord.current = null
                 return;
-            } else if ((await fe.status) == 405) {
-                recordErr.current = "Phát hiện deepface";
-                return;
-            } else if ((await fe.status) == 402) {
-                recordErr.current = "Phát hiện deepface";
-                return;
-            } else if (!recordErr.current && !userstop.current) {
-                setWarning("xác thực thất bại");
-                startRecording();
             }
-        };
 
+            if(!!chunks){
+                const blob = new Blob(chunks, { type: "video/webm" });
+                const form = new FormData();
+                form.append("video", blob, "recorded_video.webm");
+
+                const fe = await fetch(
+                    `${process.env.NEXT_PUBLIC_API_URL}/user/userkyc3`,
+                    {
+                        method: "POST",
+                        headers: {
+                            authorization: `Bearer ${localStorage.getItem("JWT")}`,
+                        },
+                        body: form,
+                    }
+                );
+
+                switch (fe.status) {
+                    case 200:
+                        stopRecording();
+                        prop.check();
+                        router.push("/account");
+                        break;
+                    case 405:
+                        recordErr.current = "Phát hiện deepface";
+                        toast.warning('Phát hiện deepface')
+                        break;
+                    case 402:
+                        recordErr.current = "Thông tin CCCD đã được sử dụng";
+                        toast.warning('Thông tin CCCD đã được sử dụng')
+                        break;
+                    default:
+                        console.log(123);
+                        mediaRecord.current=null;
+                        setWarning("xác thực thất bại");
+                        startRecording();
+                        break;
+                }
+            }
+            chunks.length = 0;
+        }
+        mediaRecord.current = recorder;
         recorder.start();
-        setMediaRecorder(recorder);
-        setRecordStartTime(Date.now());
     };
 
-    const stopRecording = () => {
+    const stopRecording = async() => {
         if (!camIsOpen) {
             console.warn("Vui lòng mở camera trước tiên!!");
             return;
         }
-        if (mediaRecorder && mediaRecorder.state !== "inactive") {
-            setIsRecording(false);
-            mediaRecorder.stop();
-            setMediaRecorder(null);
-        }
-    };
-
-    const loadModels = async () => {
-        await Promise.all([
-            faceapi.nets.tinyFaceDetector.loadFromUri(
-                "/face_models/tiny_face_detector"
-            ),
-            faceapi.nets.faceLandmark68TinyNet.loadFromUri(
-                "/face_models/face_landmark_68_tiny"
-            ),
-        ]);
+        mediaRecord.current?.stop()
+        setIsRecording(false);      
     };
 
     useEffect(() => {
-        loadModels();
-    }, []);
+        (async () => {
+            await Promise.all([
+                faceapi.nets.tinyFaceDetector.loadFromUri(
+                    "/face_models/tiny_face_detector"
+                ),
+                faceapi.nets.faceLandmark68TinyNet.loadFromUri(
+                    "/face_models/face_landmark_68_tiny"
+                ),
+            ]);
+        })()
+        startCamera()
+    },[]);
 
     useEffect(() => {
         if (!camIsOpen || !videoRef.current || !canvasRef.current) return;
@@ -196,7 +191,6 @@ export default function KYC_Step3(prop: KYC_Step_Props) {
                     setWarning("");
                 }else if (detections.length === 1) {
                     faceapi.draw.drawFaceLandmarks(canvas, resizedDetections);
-                    setLastFaceDetected(Date.now());
                     setWarning("");
                 } else if (detections.length > 1) {
                     setWarning(
@@ -282,46 +276,32 @@ export default function KYC_Step3(prop: KYC_Step_Props) {
                 </ToggleButton>
             </div>
 
-            <div className="KYC_vid_info">
-                <p style={{ margin: "5px 0 15px 0 ", height: 15 }}>{warning}</p>
-                <h4
-                    style={{
-                        width: "100%",
-                        background: "red",
-                        color: "white",
-                        borderRadius: 10,
-                    }}
-                >
-                    {recordErr.current}
-                </h4>
-            </div>
-            <div className="">
-                <Button
-                    onClick={() => {
-                        prop.move(1);
-                    }}
-                    variant="secondary"
-                >
+            {warning && 
+                <p className="
+                    px-2 py-1 rounded w-[500] mt-1 text-center font-bold
+                    bg-yellow-500
+                    ">{warning}</p>
+            }
+            {recordErr.current && 
+                <p className="
+                    px-2 py-1 rounded w-[500] mt-1 text-center font-bold text-white
+                    bg-rose-600
+                    ">{recordErr.current}</p>
+            }
+
+            <div className="w-[500] flex justify-between mt-1">
+                <Button className="m-0" onClick={() => {prop.move(1)}} variant="secondary">
                     Trở về
                 </Button>
-
-                {!camIsOpen && (
-                    <Button onClick={startCamera}>Start Camera</Button>
-                )}
-
                 <Button
-                    onClick={
-                        !IsRecording
-                            ? startRecording
-                            : () => {
-                                  userstop.current = true;
-                                  recordErr.current = "Dừng quay video";
-                                  stopRecording();
-                              }
+                    className="m-0"
+                    onClick={!IsRecording ? startRecording : () => {
+                            userstop.current = true;
+                            recordErr.current = "Dừng quay video";
+                            stopRecording();
+                        }
                     }
-                >
-                    {!IsRecording ? "▶️ Record" : "⏹️ Stop"}
-                </Button>
+                > {!IsRecording ? "▶️ Bắt đầu" : "⏹️ Dừng lại"} </Button>
             </div>
         </div>
     );

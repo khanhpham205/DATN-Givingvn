@@ -36,7 +36,7 @@ const NhanvienPage = () => {
   const [pageSize, setPageSize] = useState(10);
 
   const columns: GridColDef[] = [
-    { field: "name", headerName: "Tên danh mục", flex: 3 },
+    { field: "name", headerName: "Tên nhân viên", flex: 3 },
     { field: "email", headerName: "Email", flex: 3 },
     {
       field: "region",
