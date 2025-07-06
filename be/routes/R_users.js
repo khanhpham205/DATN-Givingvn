@@ -42,8 +42,6 @@ const upload1 = multer({
 
 const C_User = require('../controllers/C_user');
 const C_yeucauKOL = require('../controllers/C_yeucaukol');
-const { toggleFavorite, getFavorites } = require('../controllers/C_user');
-const { registerVolunteer ,getVolunteersByCampaign} = require("../controllers/C_user");
 const upload3 = require('../middlewares/upload');
 
 
@@ -83,10 +81,10 @@ router.post('/userkyc3'  , auth, upload1.single('video'), C_User.KYC_step3);
 
 router.put('/update', auth, upload3.single('avatar'), C_User.updateInfo);
 router.put('/changepass', auth, C_User.changePassword);
-router.get('/favorite', auth, getFavorites);
-router.post('/favorite', auth, toggleFavorite);
-router.post("/volunteer/register", auth, registerVolunteer);
-router.get("/volunteer/:id", getVolunteersByCampaign);
+router.get('/favorite', auth, C_User.getFavorites);
+router.post('/favorite', auth, C_User.toggleFavorite);
+router.post("/volunteer/register", auth, C_User.registerVolunteer);
+router.get("/volunteer/:id", C_User.getVolunteersByCampaign);
 
 
 
