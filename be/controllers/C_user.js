@@ -4,12 +4,14 @@ const fs = require('fs')
 const path = require('path')
 const form = require('form-data')
 const Favorite = require("../models/M_favorite");
+const Volunteer = require("../models/M_volunteer");
 const axios = require('axios')
 require('dotenv').config()
 
 
 const User = require("../models/M_user");
 const YeuCauKOL = require("../models/M_yeuCauKOL");
+const { log } = require('console');
 
 const genToken = (user) => {
     return jwt.sign(
@@ -363,6 +365,40 @@ const toggleFavorite = async (req, res) => {
   }
 };
 
+const registerVolunteer = async (req, res) => {
+  try {
+    const { campaignId } = req.body;
+    const userId = req.user._id;
+
+    // Kiểm tra trùng
+    const exists = await Volunteer.findOne({ userId, campaignId });
+    if (exists) {
+      return res.status(400).json({ message: "Bạn đã đăng ký chiến dịch này rồi" });
+    }
+
+    const newVolunteer = new Volunteer({ userId, campaignId });
+    await newVolunteer.save();
+
+    res.status(200).json({ message: "Đăng ký thành công", data: newVolunteer });
+  } catch (err) {
+    console.error("Đăng ký thất bại:", err);
+    res.status(500).json({ message: "Lỗi server", error: err.message });
+  }
+}
+const getVolunteersByCampaign = async (req, res) => {
+    const { id } = req.params; // campaignId
+
+    try {
+        const volunteers = await Volunteer.find({ campaignId: id })
+            .populate("userId", "name avatar");
+
+        return res.status(200).json(volunteers);
+    } catch (err) {
+        console.error("Lỗi lấy danh sách tình nguyện viên:", err);
+        return res.status(500).json({ status: false, message: "Server error" });
+    }
+};
+
 
 
 
@@ -382,4 +418,6 @@ module.exports = {
     changePassword,
     getFavorites,
     toggleFavorite,
+    registerVolunteer,
+    getVolunteersByCampaign
 }

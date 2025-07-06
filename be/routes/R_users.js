@@ -42,6 +42,7 @@ const upload1 = multer({
 
 const C_User = require('../controllers/C_user');
 const { toggleFavorite, getFavorites } = require('../controllers/C_user');
+const { registerVolunteer ,getVolunteersByCampaign} = require("../controllers/C_user");
 const upload3 = require('../middlewares/upload');
 // GG OAuth
 router.get('/login/google'   ,
@@ -81,6 +82,8 @@ router.put('/update', auth, upload3.single('avatar'), C_User.updateInfo);
 router.put('/changepass', auth, C_User.changePassword);
 router.get('/favorite', auth, getFavorites);
 router.post('/favorite', auth, toggleFavorite);
+router.post("/volunteer/register", auth, registerVolunteer);
+router.get("/volunteer/:id", getVolunteersByCampaign);
 
 
 
