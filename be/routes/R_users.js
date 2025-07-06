@@ -88,7 +88,7 @@ router.post("/volunteer/register", auth, C_User.registerVolunteer);
 router.get("/volunteer/:id", C_User.getVolunteersByCampaign);
 
 
-router.post("/send-otp", C_OTP.sendotp)
+router.post("/sendotp", C_OTP.sendotp)
 router.post("/verify-otp",C_OTP.verifyotp)
 router.post("/reset-password", C_OTP.resetpassword)
 
