@@ -1,40 +1,57 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 
 import { useAuth } from "@/Authcontext";
-import { useEffect } from "react";
+import { View } from "lucide-react";
+import Link from "next/link";
+import { useEffect, useState } from "react";
 import { Table } from 'react-bootstrap';
+const formatVND = (value: number) => value.toLocaleString("vi-VN") + " VND";
 
 
 export default function Account_ownpjList() {
     const { user } = useAuth();
+    const [chiendichs, setchiendichs]= useState<M_chiendich[]>([])
     useEffect(()=>{
-        //call api cac thong tin tu thien cua nguoi dung
+        (async()=>{
+            const a = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/chiendich/owner`,{
+                method:"GET",
+                headers:{
+                    "Accept": "application/json",
+                    Authorization:`Bearer ${localStorage.getItem('JWT')}`
+                }
+            })
+            if(a.status==200){
+                setchiendichs(await a.json())
+            }
+        })()
     },[])
    
-    return(<div className="fullcol"  style={{userSelect:'none'}}>
+    return(<div className="fullcol select-text">
         <h1>Chiến dịch của bạn </h1>
-        <Table striped bordered hover size="sm" >
+        <Table bordered hover size="sm" >
             <thead>
                 <tr>
-                    <th>STT</th>
                     <th>Tên chiến dịch</th>
-                    <th>Số tiền</th>
-                    <th>Ngày</th>
-                </tr>
+                    <th>Số tiền kêu gọi</th>
+                    <th>Số tiền hiện tại</th>
+                    <th>Kết thúc ngày</th>
+                    <th>Tiền thế chân đang giữ</th>
+                    <th>Xem</th>
+                </tr> 
             </thead>
             <tbody>
-                <tr>
-                    <td>1</td>
-                    <td>Mark</td>
-                    <td>Otto</td>
-                    <td>@mdo</td>
-                </tr>
-                <tr>
-                    <td>2</td>
-                    <td>Jacob</td>
-                    <td>Thornton</td>
-                    <td>@fat</td>
-                </tr>
+                {
+                    chiendichs.map((e,i)=> <>
+                        <tr>
+                            <td>{e.name}</td>
+                            <td>{formatVND(e.target)}</td>
+                            <td>{formatVND(e.current)}</td>
+                            <td>{new Date(e.endDate).toLocaleDateString()}</td>
+                            <td>{formatVND(e.deposit)}</td>
+                            <td><Link href={`/chiendich/${e._id}`}><View color='black'/></Link></td>
+                        </tr>
+                    </>)
+                }
             </tbody>
         </Table>
     </div>)

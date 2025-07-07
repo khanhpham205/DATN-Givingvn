@@ -298,6 +298,7 @@ const KYC_step3 = async (req, res) => {
 
         const result = a.data.liveness
         console.log(req.user);
+        console.log(result);
 
         if (Boolean(result.is_live) && result.code == 200) {
             const checkisset = await User.find({ flag: true, info_cccdId: req.user.info_cccdId })

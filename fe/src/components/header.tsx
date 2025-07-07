@@ -215,7 +215,7 @@ export default function Header(){
                 col-start-6 
                 lg:col-start-11 lg:col-end-13
             '
-        >Register</Link>
+        > <h5 className='m-0 text-center italic '>Tham gia với chúng tôi</h5></Link>
         }     
 
     </nav>

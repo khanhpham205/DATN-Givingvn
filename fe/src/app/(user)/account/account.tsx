@@ -21,7 +21,7 @@ interface accountProp{
 
 const Account = (prop:accountProp)=>{
     const { logout, checkuser } = useAuth();
-    const { user } = prop;    
+    const { user } = prop;
     
     const [ShowModel,setShowModel] = useState<boolean>(false)
     const [ShowchangepassModel,setShowchangepassModel] = useState<boolean>(false)
@@ -32,8 +32,7 @@ const Account = (prop:accountProp)=>{
             headers:{
                 authorization:`Bearer ${localStorage.getItem('JWT')}`
             }
-        })
-        
+        })        
         switch (a.status) {
             case 200:
                 toast.success('Yêu cầu trở thành KOl đã được gửi')
@@ -47,14 +46,7 @@ const Account = (prop:accountProp)=>{
             default:
                 break;
         }
-        
-        toast.warning('Tính năng chưa hoàn chỉnh')
-        
     }
-    
-    
-    
-    
 
     return (<>
         <div className="gridsys userInfo">

@@ -14,9 +14,9 @@ const AccountContent = () => {
     const render = ()=>{
         switch (tab) {
             case 1:
-                return <Account_ownpjList    />;
-            case 2:
                 return <Account_donationList />;
+            case 2:
+                return <Account_ownpjList    />;
             default:
                 return <Account_ownpjList    />;
         }
@@ -50,7 +50,7 @@ const AccountContent = () => {
                 </Button>
             </div> */}
 
-            <div className="fullcol" >
+            <div className="fullcol border-b" >
                 <GooeyNav
                     items={items}
                     particleCount={8}

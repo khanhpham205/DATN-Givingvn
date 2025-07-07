@@ -30,8 +30,10 @@ const ChiendichPage = () => {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(5);
 
-  const handleViewClick = (a: M_chiendich) => {
-    setChiendich(a);
+  const handleViewClick = async(a: M_chiendich) => {
+    const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/chiendich/${a._id}`);
+    const data = await response.json();
+    setChiendich(data);
     setshowviewmodal(true);
   };
 

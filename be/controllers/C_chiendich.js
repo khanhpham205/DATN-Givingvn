@@ -171,8 +171,23 @@ const getChiendich = async( req, res )=>{
     
     const chiendich = await Chiendich.find()
     .populate('danhmuc')
-    .populate('tacGia', 'name avatar')
+    .populate('tacGia', 'name avatar info_name role')
     .populate('nhanVien', 'name avatar')
+    chiendich.map(e=>{
+        e.thumbnail = process.env.BASE_URL + e.thumbnail
+        return e
+    })
+    try {
+        return res.status(200).json(chiendich);
+    } catch (error) {return res.status(500).json({ status: false, error })}
+}
+const getChiendichbyOwner = async( req, res )=>{
+    // const chiendich = await Chiendich.find({}).populate('author', 'name avatar').sort({createdAt: -1});
+    const userid = req.user._id || req.admin._id
+    const chiendich = await Chiendich.find({tacGia:userid})
+    .populate('danhmuc')
+    .populate('tacGia', '_id name avatar')
+    .populate('nhanVien', '_id name avatar')
     chiendich.map(e=>{
         e.thumbnail = process.env.BASE_URL + e.thumbnail
         return e
@@ -279,7 +294,8 @@ module.exports ={
     getChiendich,
     getIsPendingChiendich,
     getChiendichById,
-    getChiendichSearch
+    getChiendichSearch,
+    getChiendichbyOwner
 
 }
 
