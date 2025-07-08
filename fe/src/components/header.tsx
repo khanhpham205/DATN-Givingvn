@@ -59,6 +59,8 @@ export default function Header(){
 
         <Link href='/chiendich' className='col-span-2 flex justify-center'>Chiến dịch</Link>
     
+        <Link href='/tintuc' className='col-span-2 flex justify-center'>Tin tức</Link>
+    
         <div
             className={`
                 relative lg:col-end-11 lg:col-span-3 flex gap-2 items-center justify-center

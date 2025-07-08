@@ -12,7 +12,7 @@ export default function NewsPage() {
     fetch(`${process.env.NEXT_PUBLIC_API_URL}/tintuc/`)
       .then((res) => res.json())
       .then(data => {
-      setTinTuc(data);
+      setTinTuc(data.data);
     });
   }, []);
   
