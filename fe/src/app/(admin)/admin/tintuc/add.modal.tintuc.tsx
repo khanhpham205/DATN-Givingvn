@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
+import { BlockNoteView } from "@blocknote/mantine";
+import { useCreateBlockNote } from "@blocknote/react";
 import {
   Drawer,
   TextField,
@@ -11,6 +13,13 @@ import {
 import { toast } from "react-toastify";
 import axios from "axios";
 import { mutate } from "swr";
+import "@blocknote/mantine/style.css";
+import "@blocknote/core/fonts/inter.css";
+
+interface descfile {
+  id: string;
+  file: File;
+}
 
 interface Props {
   ShowUpdateModel: boolean;
@@ -21,42 +30,73 @@ const apiurl = process.env.NEXT_PUBLIC_API_URL;
 
 const TinTucAddModal: React.FC<Props> = ({ ShowUpdateModel, setShowUpdateModel }) => {
   const [title, setTitle] = useState("");
-  const [content, setContent] = useState("");
-  const [image, setImage] = useState<File | null>(null);
+  const [thumbnail, setThumbnail] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [descFiles, setDescFiles] = useState<descfile[]>([]);
+
+  const editor = useCreateBlockNote({
+    uploadFile: async (file) => {
+      const url = URL.createObjectURL(file);
+      setDescFiles((prev) => [...prev, { id: url, file }]);
+      return url;
+    },
+  });
 
   const handleSubmit = async () => {
-    if (!title || !content) {
-      toast.warning("Vui lòng nhập đầy đủ thông tin");
+    if (!title) {
+      toast.warning("Vui lòng nhập tiêu đề");
       return;
     }
+    if (!thumbnail) {
+    toast.warning("Vui lòng chọn ảnh bìa");
+    return;
+  }
 
-    const formData = new FormData();
-    formData.append("title", title);
-    formData.append("content", content);
-    if (image) formData.append("image", image);
+    const formdata = new FormData();
+    const fileIDs: string[] = [];
+
+    const content = editor.document;
+    formdata.append("title", title);
+    formdata.append("desc", JSON.stringify(content));
+
+    content
+      .filter((e) => ["image", "file", "audio", "video"].includes(e.type))
+      .map((e) => {
+        const url = (e as any).props?.url;
+        const index = descFiles.findIndex((f) => f.id === url);
+        if (index >= 0) {
+          formdata.append("file", descFiles[index].file);
+          fileIDs.push(url);
+        }
+      });
+
+    formdata.append("fileID", JSON.stringify(fileIDs));
+    if (thumbnail) formdata.append("thumbnail", thumbnail);
 
     const jwt = localStorage.getItem("JWT");
+
     try {
-      const res = await axios.post(`${apiurl}/tintuc/add`, formData, {
+      const res = await axios.post(`${apiurl}/tintuc/add`, formdata, {
         headers: {
           "Content-Type": "multipart/form-data",
           Authorization: `Bearer ${jwt}`,
         },
       });
+
       if (res.status === 200) {
         toast.success("Thêm tin tức thành công");
         mutate(`${apiurl}/tintuc/`);
         setShowUpdateModel(false);
         setTitle("");
-        setContent("");
-        setImage(null);
-        setPreviewUrl(null); // reset preview
+        setDescFiles([]);
+        setThumbnail(null);
+        setPreviewUrl(null);
       }
     } catch (err) {
       toast.error("Lỗi khi thêm tin tức");
     }
   };
+
 
   return (
     <Drawer
@@ -65,9 +105,7 @@ const TinTucAddModal: React.FC<Props> = ({ ShowUpdateModel, setShowUpdateModel }
       onClose={() => setShowUpdateModel(false)}
     >
       <Box sx={{ width: 600, p: 3 }}>
-        <Typography variant="h6" mb={2}>
-          Thêm Tin Tức
-        </Typography>
+        <Typography variant="h6" mb={2}>Thêm Tin Tức</Typography>
 
         <TextField
           fullWidth
@@ -77,54 +115,36 @@ const TinTucAddModal: React.FC<Props> = ({ ShowUpdateModel, setShowUpdateModel }
           margin="normal"
         />
 
-        <TextField
-          fullWidth
-          label="Nội dung"
-          value={content}
-          onChange={(e) => setContent(e.target.value)}
-          multiline
-          rows={4}
-          margin="normal"
-        />
-
-        <Button
-          variant="outlined"
-          component="label"
-          sx={{ mt: 2 }}
-        >
-          Tải ảnh lên
+        <Button variant="outlined" component="label" sx={{ mt: 2 }}>
+          Tải ảnh bìa
           <input
             type="file"
             hidden
             accept="image/*"
             onChange={(e) => {
-              if (e.target.files && e.target.files[0]) {
-                setImage(e.target.files[0]);
-                setPreviewUrl(URL.createObjectURL(e.target.files[0])); 
+              const file = e.target.files?.[0];
+              if (file) {
+                setThumbnail(file);
+                setPreviewUrl(URL.createObjectURL(file));
               }
             }}
           />
         </Button>
 
-        {/* Hiển thị ảnh preview nếu có */}
         {previewUrl && (
           <Box mt={2}>
-            <Typography fontSize={14} mb={1}>Xem trước ảnh:</Typography>
-            <img
-              src={previewUrl}
-              alt="preview"
-              style={{ maxWidth: "100%", borderRadius: "8px" }}
-            />
+            <Typography fontSize={14}>Xem trước ảnh bìa:</Typography>
+            <img src={previewUrl} alt="preview" style={{ maxWidth: "100%", borderRadius: 8 }} />
           </Box>
         )}
 
-        <Button
-          variant="contained"
-          fullWidth
-          sx={{ mt: 4 }}
-          onClick={handleSubmit}
-        >
-          Thêm
+        <Box mt={3}>
+          <Typography fontSize={14}>Nội dung:</Typography>
+          <BlockNoteView editor={editor} />
+        </Box>
+
+        <Button variant="contained" fullWidth sx={{ mt: 4 }} onClick={handleSubmit}>
+          Thêm mới
         </Button>
       </Box>
     </Drawer>

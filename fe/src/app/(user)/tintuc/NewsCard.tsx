@@ -9,7 +9,6 @@ export default function NewsCard({ tin }: Props) {
       <img src={`http://localhost:9000/images/${tin.image}`} alt={tin.title} className="w-full rounded-xl mb-4" />
       <h2 className="text-lg font-bold text-gray-800 mb-2">{tin.title}</h2>
       <p className="text-gray-600 text-sm">{tin.content}</p>
-    
     </Link>
   );
 }

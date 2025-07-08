@@ -1,14 +1,46 @@
-const express = require('express');
-const router = express.Router();
-const { auth } = require('../middlewares/auth');
-const upload3 = require('../middlewares/upload');
+var express = require('express');
+var router = express.Router();
+var multer = require("multer");
+const path = require("path");
+const fs = require("fs");
+const mongoose = require("mongoose");
+const C_tintuc = require("../controllers/C_tinTuc");
 
-const C_tinTuc = require('../controllers/C_tinTuc');
+const storage = multer.diskStorage({
+  destination: (req, file, cb) => {
+    if (!req.body._id) {
+      req.body._id = new mongoose.Types.ObjectId();
+    }
+    const dir = `public/tintuc/${req.body._id}`;
+    fs.mkdirSync(dir, { recursive: true });
+    cb(null, dir);
+  },
+  filename: (req, file, cb) => {
+    const ext = path.extname(file.originalname);
+    cb(null, `${file.fieldname}-${Date.now()}${ext}`);
+  },
+});
 
-router.get('/', C_tinTuc.getTinTuc);
-router.get('/byid/:id', C_tinTuc.getTinTucbyid);
-router.post('/add', auth, upload3.single("image"), C_tinTuc.addTinTuc);
-router.put('/edit/:id', auth, upload3.single('image'), C_tinTuc.editTinTuc);
-router.delete('/del/:id', auth, C_tinTuc.delTinTuc);
+
+const upload = multer({ storage });
+router.get('/', C_tintuc.getTinTuc);
+router.get('/byid/:id', C_tintuc.getTinTucById);
+router.post(
+  "/add",
+  upload.fields([
+    { name: "thumbnail", maxCount: 1 },
+    { name: "file" },
+  ]),
+  C_tintuc.addTinTuc
+);
+router.put(
+  "/edit/:id",
+  upload.fields([
+    { name: "thumbnail", maxCount: 1 },
+    { name: "file" },
+  ]),
+  C_tintuc.editTinTuc
+);
+router.delete('/del/:id', C_tintuc.deleteTinTuc);
 
 module.exports = router;
