@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import NewsCard from "./NewsCard";
-// import Sidebar from "./Sidebar";
+import Sidebar from "./Sidebar";
 
 
 export default function NewsPage() {
@@ -31,7 +31,7 @@ export default function NewsPage() {
           ))}
           
         </div>
-        {/* <Sidebar /> */}
+        <Sidebar />
       </div>
     </div>
   );
