@@ -2,19 +2,16 @@
 /* eslint-disable react/jsx-key */
 "use client";
 import useSWR, { Fetcher } from "swr";
-import { use, useState } from "react";
+import { useEffect, useState } from "react";
 import { DataGrid, GridColDef, GridActionsCellItem } from "@mui/x-data-grid";
-import { 
-    Pagination,
-    Button,
-    Select,
-    MenuItem,
-} from "@mui/material";
-
+import Pagination from "@mui/material/Pagination";
+import ButtonMUI from "@mui/material/Button";
+import Select from "@mui/material/Select";
+import MenuItem from "@mui/material/MenuItem";
 import { EditIcon, SquarePlus, View, Delete } from "lucide-react";
 import ViewModal from "./view.modal";
+import { toast } from "react-toastify";
 import { PaginationItem } from "@mui/material";
-import Link from "next/link";
 
 const apiurl = process.env.NEXT_PUBLIC_API_URL;
 
@@ -98,16 +95,18 @@ const ChiendichPage = () => {
 
   const totalPage = Math.ceil(data.length / pageSize);
   const paginatedData = data.slice((page - 1) * pageSize, page * pageSize);
+
   return (
     <>
       <h2 className="text-center">Chiến dịch</h2>
 
-      <Button
+      <ButtonMUI
         variant="outlined"
         className="gap-2 mb-3"
+        onClick={() => setshowviewmodal(true)}
       >
-        <Link href='/chiendich/add' className="w-full h-full m-0 p-0 flex gap-2"> <SquarePlus /> Add</Link>
-      </Button>
+        <SquarePlus /> Add
+      </ButtonMUI>
 
       <div className="bg-gray-800 rounded p-3 flex-1">
         <div className=" relative flex justify-end items-center mb-4">

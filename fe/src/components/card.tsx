@@ -32,7 +32,7 @@ export default function Card( {item} : {item:M_chiendich}) {
 
             {/* process bar & info */}
             <div className=" mt-1 flex flex-col pb-3 ">
-                <h5 className="mt-2 line-clamp-1">{item.name}</h5> 
+                <h5 className="mt-2">{item.name}</h5> 
 
                 {/* process */}
                 <div className="relative h-4 bg-gray-200 rounded-full flex overflow-hidden">

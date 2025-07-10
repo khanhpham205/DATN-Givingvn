@@ -132,76 +132,37 @@ const addChienDich = async( req, res )=>{
 }
 
 const acceptChienDich = async( req, res )=>{
-    // 400 ko co role 
-    // 404 ko tim thay chien dich 
-    // 401 Chiến dịch đã được duyệt hoặc không cần duyệt
-    // 402 Bạn không thể duyệt chiến dịch ngoài vùng quản lý
-    // 403 Bạn không có quyền duyệt chiến dịch này
     let accept = false;
     const chiendichID = req.params.id;
     const nhanvien    = req.admin;
-    
-    if(!nhanvien) return res.status(400).json({Error:'Bạn không có quyền sử dụng chức năng này '})    
-    if(!chiendichID)return res.status(404).json({Error:'Chiến dịch không tồn tại'})
+
+    if(!chiendichID){
+        return res.status(400).json({Error:'Chiến dịch không tồn tại'})
+    }
 
     try {
         const chiendich = await Chiendich.findById(chiendichID);
-        if(!chiendich)return res.status(404).json({Error:'Chiến dịch không tồn tại'})
-                    
-        console.log(chiendich);
-        if(chiendich.status != 'pending') return res.status(401).json({Error:'Chiến dịch đã được duyệt hoặc không cần duyệt'})
+        if(!chiendich){return res.status(400).json({Error:'Chiến dịch không tồn tại'})}
         
-        
+        if(chiendich.status !== 'pending'){
+            return res.status(400).json({Error:'Chiến dịch đã được duyệt hoặc không cần duyệt'})
+        }
+
         if(req.admin.role == 'admin'){
             accept = true;
         }else if (chiendich.location.region == admin.location.region){
             accept = true;
-        }else{
-            return res.status(402).json({Error:'Bạn không thể duyệt chiến dịch ngoài vùng quản lý'})
         }
         
         if(accept){
-            chiendich.status    = 'isDisbursement';
-            chiendich.nhanVien  = req.admin._id ;
+            chiendich.status    = 'inProcess';
+            chiendich.acceptBy  = req.admin._id ;
+            chiendich.startDate = new Date();
             await chiendich.save();   
             return res.status(200).json({})
         }
-        return res.status(403).json({Error:'Bạn không có quyền duyệt chiến dịch này'});
-    } catch (error) {return res.status(500).json({ status: false, error })}
-}
-const ignoreChienDich = async( req, res )=>{
-    // 400 ko co role 
-    // 404 ko tim thay chien dich 
-    // 401 Chiến dịch đã được duyệt hoặc không cần duyệt
-    // 402 Bạn không thể duyệt chiến dịch ngoài vùng quản lý
-    // 403 Bạn không có quyền duyệt chiến dịch này
-    let ignore = false;
-    const chiendichID = req.params.id;
-    const nhanvien    = req.admin;
-    if(!nhanvien) return res.status(400).json({Error:'Bạn không có quyền sử dụng chức năng này '})    
-    if(!chiendichID)return res.status(404).json({Error:'Chiến dịch không tồn tại'})
 
-    try {
-        const chiendich = await Chiendich.findById(chiendichID);
-        if(!chiendich)return res.status(404).json({Error:'Chiến dịch không tồn tại'})
-                    
-        console.log(chiendich);
-        if(chiendich.status != 'pending') return res.status(401).json({Error:'Chiến dịch đã được duyệt hoặc không cần duyệt'})
-        
-        if(req.admin.role == 'admin'){
-            ignore = true;
-        }else if (chiendich.location.region == admin.location.region){
-            ignore = true;
-        }else{
-            return res.status(402).json({Error:'Bạn không thể duyệt chiến dịch ngoài vùng quản lý'})
-        }
-        if(ignore){
-            chiendich.status    = 'fail';
-            chiendich.nhanVien  = req.admin._id ;
-            await chiendich.save();
-            return res.status(200).json({})
-        }
-        return res.status(403).json({Error:'Bạn không có quyền duyệt chiến dịch này'});
+        return res.status(401).json({Error:'Bạn không có quyền duyệt chiến dịch này'});
     } catch (error) {return res.status(500).json({ status: false, error })}
 }
 
@@ -329,15 +290,12 @@ const getChiendichById = async( req, res )=>{
 
 module.exports ={
     addChienDich,
+    acceptChienDich,
     getChiendich,
     getIsPendingChiendich,
     getChiendichById,
     getChiendichSearch,
-    getChiendichbyOwner,
-    
-    
-    acceptChienDich,
-    ignoreChienDich,
+    getChiendichbyOwner
 
 }
 

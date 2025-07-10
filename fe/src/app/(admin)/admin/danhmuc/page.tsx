@@ -40,9 +40,7 @@ const DanhmucPage = () => {
 
     const handleDeleteClick = async(a: M_danhmuc) => {
         const jwt = localStorage.getItem('JWT')
-
-        const fe = await fetch(`${apiurl}/danhmuc/del/${a._id}`,{
-            method:"DELETE",
+        const fe = await axios.delete(`${apiurl}/danhmuc/del/${a._id}`,{
             headers:{
                 'authorization': `Bearer ${ jwt }`,
             }
@@ -51,12 +49,9 @@ const DanhmucPage = () => {
             case 200:
                 mutate(`${apiurl}/danhmuc/`)
                 toast.success("Xóa danh mục thành công");
-                break;   
-            case 400:
-                toast.warning("Không thể xóa danh mục đang bọc chiến dịch");
-                break;   
+                break;        
             default:
-                toast.warning("Không thể xóa danh mục");
+                toast.warning("Lỗi khi xóa danh mục");
                 break;
         }
         

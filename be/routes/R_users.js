@@ -1,7 +1,7 @@
 var express = require('express');
 var router = express.Router();
 
-const { auth } = require('../middlewares/auth')
+const { auth, ckKOL, ckAdminlvl1 } = require('../middlewares/auth')
 
 const fs = require('fs');
 const path = require('path');

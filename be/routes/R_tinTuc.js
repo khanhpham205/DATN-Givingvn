@@ -21,9 +21,9 @@ const storage = multer.diskStorage({
     cb(null, `${file.fieldname}-${Date.now()}${ext}`);
   },
 });
+
+
 const upload = multer({ storage });
-
-
 router.get('/', C_tintuc.getTinTuc);
 router.get('/byid/:id', C_tintuc.getTinTucById);
 router.post(
@@ -34,7 +34,6 @@ router.post(
   ]),
   C_tintuc.addTinTuc
 );
-
 router.put(
   "/edit/:id",auth,
   upload.fields([
@@ -43,6 +42,6 @@ router.put(
   ]),
   C_tintuc.editTinTuc
 );
-
 router.delete('/del/:id', C_tintuc.deleteTinTuc);
+
 module.exports = router;
