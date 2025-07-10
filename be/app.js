@@ -6,9 +6,10 @@ var logger = require("morgan");
 var app = express();
 var mongoose = require("./models/DB");
 const passport = require('./configs/passport');
+
 const session = require('express-session');
 const cors = require('cors');
-
+const config = require('./configs/config');
 require('dotenv').config()
 // ________________________________
 app.use(cors())
@@ -35,13 +36,18 @@ var r_danhmuc = require("./routes/R_danhMuc");
 var r_nhanvien = require("./routes/R_nhanvien");
 var r_donation = require("./routes/R_donation");
 var r_tintuc = require("./routes/R_tinTuc");
+var r_payment = require("./routes/R_payment");
+var r_vnpay = require('./routes/R_vnpay');
 
+
+app.use('/api', r_vnpay);
 app.use("/user", r_User);
 app.use("/chiendich", r_chiendich);
 app.use("/danhmuc", r_danhmuc);
 app.use("/donation", r_donation);
 app.use("/nhanvien", r_nhanvien);
 app.use("/tintuc", r_tintuc);
+app.use(r_payment);
 
 
 app.use(function (req, res, next) {

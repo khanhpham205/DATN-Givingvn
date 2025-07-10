@@ -4,12 +4,12 @@ const Schema = mongoose.Schema;
 const donationsSchema = new Schema({
     user: {
         type: mongoose.Schema.Types.ObjectId,
-        ref: "users",
+        ref: "user",
         required: true,
     },
-    campaign: {
+    chiendich: {
         type: mongoose.Schema.Types.ObjectId,
-        ref: "charitycampaigns",
+        ref: "chienDich",
         required: true,
     },
 
@@ -19,17 +19,20 @@ const donationsSchema = new Schema({
 
     status: {
         type: String,
-        default: "pending",
-        enum: ["pending", "success", "fail"],
+        enum: [ "success", "fail"],
     },
 
     paymentGateway: {
         type: String,
         enum: ["vnpay", "momo"],
     },
-    transactionId:   { type: String },
+    transactionId:   { type: String,unique: true},
     transactionDate: { type: Date   },
-});
+    
+},{ 
+        timestamps: true,
+        collection: 'quyenGop'
+}); 
 
-const Donation = mongoose.model("donations", donationsSchema);
+const Donation = mongoose.model("quyenGop", donationsSchema);
 module.exports = Donation;
