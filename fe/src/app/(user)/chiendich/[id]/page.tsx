@@ -1,7 +1,8 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 /* eslint-disable @next/next/no-img-element */
+/* eslint-disable @typescript-eslint/no-explicit-any */
 /* eslint-disable @typescript-eslint/no-unused-vars */
 "use client";
+
 import axios from "axios";
 import { use, useEffect, useState } from "react";
 import Image from "next/image";
@@ -20,6 +21,7 @@ import {
 import { useAuth } from "@/Authcontext";
 
 import GooeyNav from "@/components/ui/GooeyNav";
+import { useRouter } from "next/navigation";
 
 const formatVND = (value: number) => value.toLocaleString("vi-VN") + " VND";
 
@@ -28,44 +30,46 @@ interface Prop {
 }
 
 export default function Chiendichdetail({ params }: Prop) {
+    const items = [
+        {
+            label: "Mô tả chiến dịch",
+            func: () => {
+                settab(1);
+            },
+        },
+        {
+            label: "Danh sách từ thiện",
+            func: () => {
+                settab(2);
+            },
+        },
+        {
+            label: "Báo cáo chiến dịch",
+            func: () => {
+                settab(3);
+            },
+        },
+    ];
+    const router = useRouter();
+    const [openModal, setOpenModal] = useState(false);
     const { id } = use(params);
     const { user } = useAuth();
     const [tab, settab] = useState<number>(1);
-    const [loaded, setloaded] = useState<boolean>(false);
-    const [chiendich, setChiendich] = useState<M_chiendich>();
-    const [amount, setAmount] = useState<number>(0);
-    const [isFavorite, setIsFavorite] = useState(false);
+
+    // const [desc, setdesc] = useState<string>("");
     const [openDialog, setOpenDialog] = useState(false);
     const [dialogContent, setDialogContent] = useState<React.ReactNode>(null);
     const [volunteers, setVolunteers] = useState<M_Volunteer[]>([]);
+    const [loaded, setloaded] = useState<boolean>(false);
+    const [chiendich, setChiendich] = useState<M_chiendich>();
+    const [amount, setAmount] = useState<number>(0);
     const [owner, setowner] = useState<{
         _id: string;
         name: string;
         avatar: string;
     }>({ _id: "", name: "", avatar: "" });
 
-
-    const items = [
-        { label: "Mô tả chiến dịch" , func: ()=>{settab(1);} },
-        { label: "Danh sách từ thiện"  , func: ()=>{settab(2);} },
-        { label: "Báo cáo chiến dịch"  , func: ()=>{settab(3);} },
-    ];
-    const Render= ()=>{
-        switch (tab) {
-            case 1:
-                return <Blocknotereader content={chiendich?.desc} /> ;
-            case 2:
-
-                
-                break;
-            case 3:
-                
-                break;
-        
-            default:
-                break;
-        }
-    }
+    const [isFavorite, setIsFavorite] = useState(false);
 
     useEffect(() => {
         (async () => {
@@ -92,37 +96,156 @@ export default function Chiendichdetail({ params }: Prop) {
                     console.error("Lỗi khi kiểm tra yêu thích:", err);
                 }
             }
+
+            const res = await axios.get(
+                `${process.env.NEXT_PUBLIC_API_URL}/user/volunteer/${id}`
+            );
+            setVolunteers(res.data.slice(0, 4));
         })();
-        (async () => {
-            try {
-                const res = await axios.get(
-                    `${process.env.NEXT_PUBLIC_API_URL}/user/volunteer/${id}`
-                );
-                console.log("Volunteers:", res.data);
-                setVolunteers(res.data.slice(0, 4));
-            } catch (err) {
-                console.error("Lỗi khi lấy tình nguyện viên:", err);
-            }
-        })();
-    }, [id]);
+        // (async () => {
+        //     try {
+        //         const res = await axios.get(
+        //             `${process.env.NEXT_PUBLIC_API_URL}/user/volunteer/${id}`
+        //         );
+        //         setVolunteers(res.data.slice(0, 4));
+        //     } catch (err) {
+        //         console.error("Lỗi khi lấy tình nguyện viên:", err);
+        //     }
+        // })();
+    }, []);
 
     const donate = async () => {
         const jwt = localStorage.getItem("JWT");
-        const fe = await axios.post(
-            `${process.env.NEXT_PUBLIC_API_URL}/donation/donate/${id}`,
-            {
-                amount,
-                content: "thanh toan",
-            },
-            {
-                headers: {
-                    authorization: `Bearer ${jwt}`,
-                },
-            }
-        );
+        if (!jwt) {
+            alert("Bạn cần đăng nhập để ủng hộ.");
+            return;
+        }
 
-        window.location.href = fe.data;
+        if (!amount || amount < 10000) {
+            alert("Số tiền không hợp lệ");
+            return;
+        }
+
+        try {
+            const response = await axios.post(
+                `${process.env.NEXT_PUBLIC_API_URL}/api/payment`,
+                {
+                    amount,
+                    campaignId: id, // Gửi campaignId rõ ràng
+                },
+                {
+                    headers: {
+                        Authorization: `Bearer ${jwt}`,
+                    },
+                }
+            );
+
+            const { payUrl } = response.data;
+            if (payUrl) {
+                window.location.href = payUrl;
+            } else {
+                alert("Không thể tạo yêu cầu thanh toán MoMo.");
+            }
+        } catch (err: any) {
+            console.error(
+                "❌ Lỗi khi gọi API MoMo:",
+                err.response?.data || err.message
+            );
+            alert(
+                "Lỗi tạo thanh toán: " +
+                    (err.response?.data?.message || "Không rõ")
+            );
+        }
     };
+
+    const donateVNPAY = async () => {
+        const jwt = localStorage.getItem("JWT");
+        if (!jwt) {
+            alert("Bạn cần đăng nhập để ủng hộ.");
+            return;
+        }
+
+        if (!amount || amount < 10000) {
+            alert("Số tiền không hợp lệ");
+            return;
+        }
+
+        try {
+            const res = await axios.post(
+                `${process.env.NEXT_PUBLIC_API_URL}/api/create-qr`,
+                {
+                    amount,
+                    chiendichId: id,
+                    content: "Ủng hộ qua VNPAY",
+                },
+                {
+                    headers: {
+                        Authorization: `Bearer ${jwt}`,
+                    },
+                }
+            );
+
+            const { paymentUrl } = res.data;
+            if (paymentUrl) {
+                window.location.href = paymentUrl; // chuyển hướng sang VNPAY
+            } else {
+                alert("Không thể tạo yêu cầu thanh toán VNPAY.");
+            }
+        } catch (err: any) {
+            console.error(
+                "❌ Lỗi khi gọi API VNPAY:",
+                err?.response?.data || err?.message
+            );
+            alert(
+                "Lỗi tạo thanh toán: " +
+                    (err?.response?.data?.message || "Không rõ")
+            );
+        }
+    };
+
+    const Render = () => {
+        switch (tab) {
+            case 1:
+                return <Blocknotereader content={chiendich?.desc} />;
+            case 2:
+                break;
+            case 3:
+                break;
+
+            default:
+                break;
+        }
+    };
+
+    useEffect(() => {
+        const query = new URLSearchParams(window.location.search);
+        const success = query.get("success");
+        if (!success) return;
+        switch (success) {
+            case "0":
+                toast.success("Ủng hộ thành công!");
+                setAmount(0);
+                router.refresh();
+                break;
+            case "3":
+                toast.warning("Thông tin tài khoản không tồn tại!");
+                break;
+            case "17":
+                toast.warning("Số tiền không đủ để giao dịch!");
+                break;
+
+            default:
+                toast.warning("không thành công!");
+                break;
+        }
+        if (!!success && success?.length > 0 && id) {
+            const url = new URL(window.location.href);
+            url.searchParams.delete("success");
+            window.history.replaceState({}, document.title, url.toString());
+        }
+    }, [id]);
+
+    // return <div className="">{chiendich?._id}</div>
     const toggleFavorite = async () => {
         const token = localStorage.getItem("JWT");
         if (!token)
@@ -145,6 +268,7 @@ export default function Chiendichdetail({ params }: Prop) {
             toast.error("Thao tác không thành công");
         }
     };
+
     const volunteer = () => {
         const jwt = localStorage.getItem("JWT");
         if (!jwt) return toast.error("Vui lòng đăng nhập");
@@ -235,189 +359,199 @@ export default function Chiendichdetail({ params }: Prop) {
         setOpenDialog(true);
     };
 
-    return (<>
-    {
-    loaded && chiendich ? (
-    <>
-        <div className="gridsys mt-3">
-            <img
-                className=" col-span-6 border-1 border-gray-200 bg-gray-200 rounded w-full object-cover aspect-square"
-                src={chiendich.thumbnail}
-                alt="asd"
-            />
-            <div className="h-full col-span-6 flex flex-col items-start justify-between">
-                {/* thong tin chung */}
-                <div className="flex items-center justify-between w-full">
-                    <h1 className="text-xl font-bold">
-                        {chiendich.name}
-                    </h1>
+    return (
+        <>
+            {openModal && (
+                <div
+                    className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50"
+                    onClick={() => setOpenModal(false)}
+                >
                     <div
-                        onClick={toggleFavorite}
-                        className="cursor-pointer bg-white p-1 rounded-full shadow ml-2"
-                        title={
-                            isFavorite
-                                ? "Bỏ khỏi yêu thích"
-                                : "Thêm vào yêu thích"
-                        }
+                        className="bg-white rounded-lg p-6 w-[90%] max-w-md shadow-lg"
+                        onClick={(e) => e.stopPropagation()}
                     >
-                        <Bookmark
-                            size={24}
-                            color={isFavorite ? "#2563eb" : "gray"}
-                            fill={isFavorite ? "#2563eb" : "none"}
-                        />
+                        <h3 className="text-lg font-semibold mb-4">
+                            Chọn phương thức thanh toán
+                        </h3>
+                        <div className="flex flex-col gap-2">
+                            <Button
+                                variant="outlined"
+                                onClick={async () => {
+                                    setOpenModal(false);
+                                    donateVNPAY();
+                                }}
+                            >
+                                Thanh toán qua VNPAY
+                            </Button>
+                            <Button
+                                variant="outlined"
+                                onClick={() => {
+                                    setOpenModal(false);
+                                    donate();
+                                }}
+                            >
+                                Thanh toán qua MOMO
+                            </Button>
+                            <Button
+                                variant="text"
+                                color="error"
+                                onClick={() => setOpenModal(false)}
+                            >
+                                Hủy
+                            </Button>
+                        </div>
                     </div>
                 </div>
-
-                {/* thong tin chi tiet du an */}
-                <div className="w-full flex flex-col gap-2">
-                    <div className="w-full flex flex-col p-6 gap-2 items-center rounded bg-gray-200 ">
-                        {/* thong tin nha tu thien */}
-                        <div className="flex w-full flex-row items-center gap-3">
-                            <Image
-                                className="rounded-full w-15 border "
-                                width={300}
-                                height={300}
-                                src={
-                                    owner.avatar
-                                        ? owner.avatar
-                                        : "/user.png"
-                                }
-                                alt="anh"
-                            />
-                            <h5>{owner.name}</h5>
-                        </div>
-
-                        <div className=" w-full flex justify-between">
-                            <p>Mục tiêu chiến dịch: </p>
-                            <p className="text-red-400 underline-offset-1">
-                                {formatVND(chiendich.target)}
-                            </p>
-                        </div>
-
-                        {/* process bar */}
-                        <div className="flex relative h-4 rounded-full overflow-hidden w-full  bg-gray-500 ">
-                            {/* user donation bar */}
-                            <div
-                                className="absolute h-full bg-gray-400 rounded-full z-0"
-                                style={{
-                                    width: `${Math.round(
-                                        ((amount + chiendich.current) /
-                                            chiendich.target) *
-                                            100
-                                    )}%`,
-                                }}
-                            ></div>
-                            {/* main bar */}
-                            <div
-                                className="h-full bg-blue-500 rounded-full z-1"
-                                style={{
-                                    width: `${Math.round(
-                                        (chiendich.current /
-                                            chiendich.target) *
-                                            100
-                                    )}%`,
-                                }}
-                            ></div>
-                            <p className="pl-1 text-xs  text-white z-1">
-                                {Math.round(
-                                    (chiendich.current /
-                                        chiendich.target) *
-                                        100
-                                )}
-                                %
-                            </p>
-                        </div>
-
-                        <div className=" w-full flex justify-between">
-                            <p>Đã đạt được: </p>
-                            <p className="text-red-400 underline-offset-1">
-                                {formatVND(chiendich.current)}
-                            </p>
-                        </div>
-                    </div>
-
-                    {/* chuc nang tu thien */}
-                    <div className="w-full flex flex-row items-start gap-2">
-                        <VNInput
-                            onChange={(_: string, num: number) =>
-                                setAmount(num)
-                            }
-                            value={
-                                amount
-                                    ? amount.toLocaleString("vi-VN")
-                                    : ""
-                            }
-                            min={10000}
-                            max={chiendich.target - chiendich.current}
-                        />
-                        <Button variant="contained" onClick={donate}>
-                            Ủng hộ
-                        </Button>
-                        <Button variant="outlined" onClick={volunteer}>
-                            Tình nguyện viên CD
-                        </Button>
-                    </div>
-                </div>
-            </div>
-            <div className="fullcol border-b">
-                <h3 className="text-lg font-semibold text-blue-700 m-0 p-0">
-                    Danh sách tình nguyện viên chiến dịch
-                </h3>
-            </div>
-
-            {volunteers.length === 0 ? (
-                <p className="col-span-12 text-sm text-gray-500">
-                    Chưa có tình nguyện viên nào
-                </p>
-            ) : (
-                volunteers.map((v) => (
-                    <div
-                        key={v._id}
-                        className="col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-4"
-                    >
-                        <div className="border rounded-lg p-3 shadow-sm flex items-center bg-white hover:shadow-md transition gap-3">
-                            <Image
-                                src={
-                                    v.userId?.avatar?.startsWith("http")
-                                        ? v.userId?.avatar
-                                        : `http://localhost:9000${
-                                                v.userId?.avatar ||
-                                                "/images/user.png"
-                                            }`
-                                }
-                                alt="tnv"
-                                width={70}
-                                height={70}
-                                className="aspect-square rounded-full border object-cover"
-                            />
-                            <p className="text-sm font-medium item-start self-start uppercase rounded mt-1">
-                                {v.userId?.name}
-                            </p>
-                        </div>
-                    </div>
-                ))
             )}
 
-            <div className="fullcol border-b" >
-                <GooeyNav
-                    items={items}
-                    particleCount={8}
-                    particleDistances={[50, 10]}
-                    particleR={100}
-                    initialActiveIndex={0}
-                    animationTime={600}
-                    timeVariance={300}
-                />
-            </div>
-            {Render()}
+            {loaded && chiendich ? (
+                <div className="gridsys mt-3">
+                    <img
+                        className=" col-span-6 border-1 border-gray-200 bg-gray-200 rounded w-full object-cover aspect-square"
+                        src={chiendich.thumbnail}
+                        alt="asd"
+                    />
+                    <div className="h-full col-span-6 flex flex-col items-start justify-between">
+                        {/* thong tin chung */}
+                        <div className="flex items-center justify-between w-full">
+                            <h3 className="text-xl font-bold">
+                                {chiendich.name}
+                            </h3>
+                            <div
+                                onClick={toggleFavorite}
+                                className="cursor-pointer bg-white p-1 rounded-full shadow ml-2"
+                                title={
+                                    isFavorite
+                                        ? "Bỏ khỏi yêu thích"
+                                        : "Thêm vào yêu thích"
+                                }
+                            >
+                                <Bookmark
+                                    size={24}
+                                    color={isFavorite ? "#2563eb" : "gray"}
+                                    fill={isFavorite ? "#2563eb" : "none"}
+                                />
+                            </div>
+                        </div>
 
-        </div>
+                        {/* thong tin chi tiet du an */}
+                        <div className="w-full flex flex-col gap-2">
+                            <div className="w-full flex flex-col p-6 gap-2 items-center rounded bg-gray-200 ">
+                                {/* thong tin nha tu thien */}
+                                <div className="flex w-full flex-row items-center gap-3">
+                                    <Image
+                                        className="rounded-full w-15 border "
+                                        width={300}
+                                        height={300}
+                                        src={
+                                            owner.avatar
+                                                ? owner.avatar
+                                                : "/user.png"
+                                        }
+                                        alt="anh"
+                                    />
+                                    <h5>{owner.name}</h5>
+                                </div>
 
-        <Dialog open={openDialog} onClose={() => setOpenDialog(false)}>
-            {dialogContent}
-        </Dialog>
-    </>) : <Loading />
-    }
-    
-    
-</>);}
+                                <div className=" w-full flex justify-between">
+                                    <p>Mục tiêu chiến dịch: </p>
+                                    <p className="text-red-400 underline-offset-1">
+                                        {formatVND(chiendich.target)}
+                                    </p>
+                                </div>
+
+                                {/* process bar */}
+                                <div className="flex relative h-4 rounded-full overflow-hidden w-full  bg-gray-500 ">
+                                    {/* user donation bar */}
+                                    <div
+                                        className="absolute h-full bg-gray-400 rounded-full z-0"
+                                        style={{
+                                            width: `${Math.round(
+                                                ((amount + chiendich.current) /
+                                                    chiendich.target) *
+                                                    100
+                                            )}%`,
+                                        }}
+                                    ></div>
+                                    {/* main bar */}
+                                    <div
+                                        className="h-full bg-blue-500 rounded-full z-1"
+                                        style={{
+                                            width: `${Math.round(
+                                                (chiendich.current /
+                                                    chiendich.target) *
+                                                    100
+                                            )}%`,
+                                        }}
+                                    ></div>
+                                    <p className="pl-1 text-xs  text-white z-1">
+                                        {Math.round(
+                                            (chiendich.current /
+                                                chiendich.target) *
+                                                100
+                                        )}
+                                        %
+                                    </p>
+                                </div>
+
+                                <div className=" w-full flex justify-between">
+                                    <p>Đã đạt được: </p>
+                                    <p className="text-red-400 underline-offset-1">
+                                        {formatVND(chiendich.current)}
+                                    </p>
+                                </div>
+                            </div>
+
+                            {/* chuc nang tu thien */}
+                            <div className="w-full flex flex-row items-start gap-2">
+                                <VNInput
+                                    onChange={(_: string, num: number) =>
+                                        setAmount(num)
+                                    }
+                                    value={
+                                        amount
+                                            ? amount.toLocaleString("vi-VN")
+                                            : ""
+                                    }
+                                    min={10000}
+                                    max={chiendich.target - chiendich.current}
+                                />
+                                <Button
+                                    variant="contained"
+                                    onClick={() => {
+                                        setOpenModal(true);
+                                    }}
+                                >
+                                    Ủng hộ
+                                </Button>
+                                <Button variant="outlined" onClick={volunteer}>
+                                    Tình nguyện viên CD
+                                </Button>
+                            </div>
+                        </div>
+                    </div>
+                    <div className="fullcol border-b">
+                        <GooeyNav
+                            items={items}
+                            particleCount={8}
+                            particleDistances={[50, 10]}
+                            particleR={100}
+                            initialActiveIndex={0}
+                            animationTime={600}
+                            timeVariance={300}
+                        />
+                    </div>
+                    {Render()}
+                    <Dialog
+                        open={openDialog}
+                        onClose={() => setOpenDialog(false)}
+                    >
+                        {dialogContent}
+                    </Dialog>
+                </div>
+            ) : (
+                <Loading />
+            )}
+        </>
+    );
+}

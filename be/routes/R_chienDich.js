@@ -52,8 +52,8 @@ router.post('/add',auth,
     ]),
     C_chiendich.addChienDich
 );
-
-
+router.post("/accept/:id", auth, C_chiendich.acceptChienDich);
+router.post("/ignore/:id", auth, C_chiendich.ignoreChienDich);
 
 
 module.exports = router;
