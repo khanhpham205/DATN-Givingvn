@@ -5,6 +5,7 @@ const path = require("path");
 const fs = require("fs");
 const mongoose = require("mongoose");
 const C_tintuc = require("../controllers/C_tinTuc");
+const { auth, ckKOL, ckAdminlvl1, ckCanAddCD } = require('../middlewares/auth')
 
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
@@ -26,7 +27,7 @@ const upload = multer({ storage });
 router.get('/', C_tintuc.getTinTuc);
 router.get('/byid/:id', C_tintuc.getTinTucById);
 router.post(
-  "/add",
+  "/add",auth,
   upload.fields([
     { name: "thumbnail", maxCount: 1 },
     { name: "file" },
@@ -34,7 +35,7 @@ router.post(
   C_tintuc.addTinTuc
 );
 router.put(
-  "/edit/:id",
+  "/edit/:id",auth,
   upload.fields([
     { name: "thumbnail", maxCount: 1 },
     { name: "file" },
