@@ -1,6 +1,6 @@
 var express = require('express');
 var router = express.Router();
-const { auth, ckAdmin } = require('../middlewares/auth')
+const { auth } = require('../middlewares/auth')
 
 const C_donation = require('../controllers/C_donation');
 const C_thanhtoan = require('../controllers/C_thanhtoan');

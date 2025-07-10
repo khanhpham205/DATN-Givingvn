@@ -27,28 +27,68 @@ export default function ViewChiendich(props: Prop) {
     };
 
     const handleDuyet= async()=>{
-        const fe = await fetch('',{
+        const fe = await fetch(`
+            ${process.env.NEXT_PUBLIC_API_URL}/chiendich/accept/${chiendich!._id}
+            `,{
             method:'POST',
             headers:{
                 "Accept": "application/json",
                 Authorization:`Bearer ${localStorage.getItem('JWT')}`
             },
-            body:JSON.stringify({
-                
-            })
         })
+        switch (fe.status) {
+            case 200:
+                toast.success("Duyệt chiến dịch thành công")
+                handleClose()
+                mutate(`${process.env.NEXT_PUBLIC_API_URL}/chiendich/`)
+                break;
+            case 400:
+                toast.warning("Bạn không có quyền duyệt chiến dịch")
+                break;
+            case 404:
+                toast.warning("Không tìm thấy chiến dịch")
+                break;
+            case 401:
+                toast.warning("Chiến dịch đã được duyệt hoặc không cần duyệt")
+                break;
+            case 402:
+                toast.warning("Bạn không thể duyệt chiến dịch ngoài vùng quản lý")
+                break;
+            default:
+                toast.warning("Thao tác thất bại, thử lại sau!")
+                break;
+        }
     }
-    const handleTochoi= async()=>{
+    const handleTuchoi= async()=>{
         const fe = await fetch('',{
             method:'POST',
             headers:{
                 "Accept": "application/json",
                 Authorization:`Bearer ${localStorage.getItem('JWT')}`
             },
-            body:JSON.stringify({
-                
-            })
         })
+        switch (fe.status) {
+            case 200:
+                toast.success("Từ chôi chiến dịch thành công")
+                handleClose()
+                mutate(`${process.env.NEXT_PUBLIC_API_URL}/chiendich/`)
+                break;
+            case 400:
+                toast.warning("Bạn không có quyền duyệt chiến dịch")
+                break;
+            case 404:
+                toast.warning("Không tìm thấy chiến dịch")
+                break;
+            case 401:
+                toast.warning("Chiến dịch đã được duyệt hoặc không cần duyệt")
+                break;
+            case 402:
+                toast.warning("Bạn không thể duyệt chiến dịch ngoài vùng quản lý")
+                break;
+            default:
+                toast.warning("Thao tác thất bại, thử lại sau!")
+                break;
+        }
     }
 
     useEffect(() => {
@@ -151,7 +191,7 @@ export default function ViewChiendich(props: Prop) {
             <Modal.Footer>
                 {chiendich?.status=='pending' && <>
                     <Button onClick={handleDuyet}>Duyệt chiến dịch</Button>
-                    <Button onClick={handleTochoi} variant="warning">Từ chối chiến dịch</Button>
+                    <Button onClick={handleTuchoi} variant="warning">Từ chối chiến dịch</Button>
                 </>}
                 <Button variant="secondary" onClick={handleClose}>
                     Close

@@ -3,9 +3,6 @@
 
 @custom-variant dark (&:is(.dark *));
 
-
-
-
 :root {
     --foreground: #2a2b2a;
     --background: #ededed;
@@ -79,7 +76,7 @@
     }
 
 }
-/* TABLET / mobile */
+/* TABLET */
 @media only screen and (max-width: 1024px) and (min-width: 768px) {
     :root {
         --paddingColsSystem: 5px;
