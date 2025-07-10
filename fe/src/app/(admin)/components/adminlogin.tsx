@@ -9,6 +9,7 @@ import { toast } from "react-toastify";
 dotenv.config()
 const apiurl = process.env.NEXT_PUBLIC_API_URL;
 import { useAuth } from "@/Authcontext";
+import Link from "next/link";
 
 
 
@@ -80,7 +81,7 @@ export default function AdminLogin() {
                 />
 
                 <div className="flex justify-between">
-                    <Button >Go back to home</Button>
+                    <Link href='/' >Go back to home</Link>
                     <Button variant="contained" type="submit" >Log-in</Button>
                 </div>
             </form>

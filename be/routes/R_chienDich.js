@@ -1,21 +1,29 @@
-var express = require('express');
+var express = require("express");
 var router = express.Router();
-var multer = require('multer')
-const mongoose = require('mongoose');
-const path = require('path') 
-const fs = require('fs');
+var multer = require("multer");
+const mongoose = require("mongoose");
+const path = require("path");
+const fs = require("fs");
+
+const { 
+    auth, 
+    ckKOL, 
+    ckAdminlvl1, 
+    ckCanAddCD 
+} = require("../middlewares/auth");
+const C_chiendich = require("../controllers/C_chiendich");
 
 
-const { auth, ckKOL, ckAdminlvl1, ckCanAddCD } = require('../middlewares/auth')
-const C_chiendich = require('../controllers/C_chiendich');
 
 const storage = multer.diskStorage({
     destination: function (req, file, cb) {
-        if(!req.body._id){
-            const id = new mongoose.Types.ObjectId();  
-            req.body._id = id
+        if (!req.body._id) {
+            const id = new mongoose.Types.ObjectId();
+            req.body._id = id;
         }
-        const pathfile =  `public/chiendich/${(!!req.body._id) ? req.body._id : id }`
+        const pathfile = `public/chiendich/${
+            !!req.body._id ? req.body._id : id
+        }`;
         fs.mkdir(pathfile, { recursive: true }, (err) => {
             if (err) {
                 return cb(err, pathfile);
@@ -24,35 +32,34 @@ const storage = multer.diskStorage({
         });
     },
     filename: function (req, file, cb) {
-        console.log('file', file);
-        
+        console.log("file", file);
+
         const ext = path.extname(file.originalname);
         const filename = `${file.fieldname}-${Date.now()}${ext}`;
         cb(null, filename);
-    }
+    },
+});
+const upload = multer({
+    storage: storage,
 });
 
-const upload = multer({ 
-    storage: storage
-});
+router.get("/", C_chiendich.getChiendich);
+router.get("/owner", auth, C_chiendich.getChiendich);
+router.get("/search", C_chiendich.getChiendichSearch);
+router.get("/:id", C_chiendich.getChiendichById);
 
-
-router.get('/', C_chiendich.getChiendich);
-router.get('/search', C_chiendich.getChiendichSearch);
-router.get('/:id', C_chiendich.getChiendichById);
-
-router.post('/add',auth,
+router.post("/add",auth,
     upload.fields([
-    { name: 'thumbnail', maxCount: 1 },
-    { name: 'fileVolunteer', maxCount: 1 },
-    { name: 'fileRecipient', maxCount: 1 }, 
-    { name: 'filePlan', maxCount: 1 }, 
-    { name: 'file'} 
+        { name: "thumbnail", maxCount: 1 },
+        { name: "fileVolunteer", maxCount: 1 },
+        { name: "fileRecipient", maxCount: 1 },
+        { name: "filePlan", maxCount: 1 },
+        { name: "file" },
     ]),
     C_chiendich.addChienDich
 );
 
-
-
+router.post("/accept/:id", auth, C_chiendich.acceptChienDich);
+router.post("/ignore/:id", auth, C_chiendich.ignoreChienDich);
 
 module.exports = router;

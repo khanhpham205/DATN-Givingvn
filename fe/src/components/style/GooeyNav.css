@@ -41,10 +41,8 @@
         position: relative;
         transform: translate3d(0, 0, 0.01px);
         padding-bottom: 5px;
-        border-bottom: 2px solid var(--secondary);
         ul {
             display: flex;
-            gap: 2em;
             list-style: none;
             /* padding: 0 1em; */
             margin: 0;

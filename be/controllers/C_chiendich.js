@@ -132,37 +132,76 @@ const addChienDich = async( req, res )=>{
 }
 
 const acceptChienDich = async( req, res )=>{
+    // 400 ko co role 
+    // 404 ko tim thay chien dich 
+    // 401 Chiến dịch đã được duyệt hoặc không cần duyệt
+    // 402 Bạn không thể duyệt chiến dịch ngoài vùng quản lý
+    // 403 Bạn không có quyền duyệt chiến dịch này
     let accept = false;
     const chiendichID = req.params.id;
     const nhanvien    = req.admin;
-
-    if(!chiendichID){
-        return res.status(400).json({Error:'Chiến dịch không tồn tại'})
-    }
+    
+    if(!nhanvien) return res.status(400).json({Error:'Bạn không có quyền sử dụng chức năng này '})    
+    if(!chiendichID)return res.status(404).json({Error:'Chiến dịch không tồn tại'})
 
     try {
         const chiendich = await Chiendich.findById(chiendichID);
-        if(!chiendich){return res.status(400).json({Error:'Chiến dịch không tồn tại'})}
+        if(!chiendich)return res.status(404).json({Error:'Chiến dịch không tồn tại'})
+                    
+        console.log(chiendich);
+        if(chiendich.status != 'pending') return res.status(401).json({Error:'Chiến dịch đã được duyệt hoặc không cần duyệt'})
         
-        if(chiendich.status !== 'pending'){
-            return res.status(400).json({Error:'Chiến dịch đã được duyệt hoặc không cần duyệt'})
-        }
-
+        
         if(req.admin.role == 'admin'){
             accept = true;
         }else if (chiendich.location.region == admin.location.region){
             accept = true;
+        }else{
+            return res.status(402).json({Error:'Bạn không thể duyệt chiến dịch ngoài vùng quản lý'})
         }
         
         if(accept){
-            chiendich.status    = 'inProcess';
-            chiendich.acceptBy  = req.admin._id ;
-            chiendich.startDate = new Date();
+            chiendich.status    = 'isDisbursement';
+            chiendich.nhanVien  = req.admin._id ;
             await chiendich.save();   
             return res.status(200).json({})
         }
+        return res.status(403).json({Error:'Bạn không có quyền duyệt chiến dịch này'});
+    } catch (error) {return res.status(500).json({ status: false, error })}
+}
+const ignoreChienDich = async( req, res )=>{
+    // 400 ko co role 
+    // 404 ko tim thay chien dich 
+    // 401 Chiến dịch đã được duyệt hoặc không cần duyệt
+    // 402 Bạn không thể duyệt chiến dịch ngoài vùng quản lý
+    // 403 Bạn không có quyền duyệt chiến dịch này
+    let ignore = false;
+    const chiendichID = req.params.id;
+    const nhanvien    = req.admin;
+    if(!nhanvien) return res.status(400).json({Error:'Bạn không có quyền sử dụng chức năng này '})    
+    if(!chiendichID)return res.status(404).json({Error:'Chiến dịch không tồn tại'})
 
-        return res.status(401).json({Error:'Bạn không có quyền duyệt chiến dịch này'});
+    try {
+        const chiendich = await Chiendich.findById(chiendichID);
+        if(!chiendich)return res.status(404).json({Error:'Chiến dịch không tồn tại'})
+                    
+        console.log(chiendich);
+        if(chiendich.status != 'pending') return res.status(401).json({Error:'Chiến dịch đã được duyệt hoặc không cần duyệt'})
+        
+        if(req.admin.role == 'admin'){
+            ignore = true;
+        }else if (chiendich.location.region == admin.location.region){
+            ignore = true;
+        }else{
+            return res.status(402).json({Error:'Bạn không thể duyệt chiến dịch ngoài vùng quản lý'})
+        }
+        if(ignore){
+            chiendich.status    = 'fail';
+            chiendich.nhanVien  = req.admin._id ;
+            await chiendich.save();
+            return res.status(200).json({})
+        }
+        return res.status(403).json({Error:'Bạn không có quyền duyệt chiến dịch này'});
     } catch (error) {return res.status(500).json({ status: false, error })}
 }
 
@@ -171,7 +210,7 @@ const getChiendich = async( req, res )=>{
     
     const chiendich = await Chiendich.find()
     .populate('danhmuc')
-    .populate('tacGia', 'name avatar')
+    .populate('tacGia', 'name avatar info_name role')
     .populate('nhanVien', 'name avatar')
     chiendich.map(e=>{
         e.thumbnail = process.env.BASE_URL + e.thumbnail
@@ -181,28 +220,39 @@ const getChiendich = async( req, res )=>{
         return res.status(200).json(chiendich);
     } catch (error) {return res.status(500).json({ status: false, error })}
 }
-const getChiendichSearch = async( req, res )=>{
-    const q = req.query.searchname
-    // console.log(q);
-    const keyword = removeVietnameseTones(q.trim().toLowerCase());
-    const parts = keyword.split(/\s+/);
-    const orderedRegex = parts.join('.*?');    
-
-    // status:{ $in: ['inprocess', 'success'] }
-    const chiendich = await Chiendich.find({
-        name_unsigned: { $regex: orderedRegex, $options: 'i' },
-    })
-    .select(' name name_unsigned target status startDate _id endDate current thumbnail status location nhanVien tacGia  danhmuc')
+const getChiendichbyOwner = async( req, res )=>{
+    // const chiendich = await Chiendich.find({}).populate('author', 'name avatar').sort({createdAt: -1});
+    const userid = req.user._id || req.admin._id
+    const chiendich = await Chiendich.find({tacGia:userid})
     .populate('danhmuc')
-    .populate('tacGia', 'name avatar')
-    .populate('nhanVien', 'name avatar')
+    .populate('tacGia', '_id name avatar')
+    .populate('nhanVien', '_id name avatar')
     chiendich.map(e=>{
         e.thumbnail = process.env.BASE_URL + e.thumbnail
         return e
     })
-    
-
     try {
+        return res.status(200).json(chiendich);
+    } catch (error) {return res.status(500).json({ status: false, error })}
+}
+const getChiendichSearch = async( req, res )=>{
+    try {
+        const q = req.query.searchname
+        const keyword = removeVietnameseTones(q.trim().toLowerCase());
+        const parts = keyword.split(/\s+/);
+        const orderedRegex = parts.join('.*?');    
+        const chiendich = await Chiendich.find({
+            name_unsigned: { $regex: orderedRegex, $options: 'i' },
+        })
+        .select(' name name_unsigned target status startDate _id endDate current thumbnail status location nhanVien tacGia  danhmuc')
+        .populate('danhmuc')
+        .populate('tacGia', 'name avatar')
+        .populate('nhanVien', 'name avatar')
+        .limit(5);
+        chiendich.map(e => {
+            e.thumbnail = process.env.BASE_URL + e.thumbnail
+            return e
+        })
         return res.status(200).json(chiendich);
     } catch (error) {return res.status(500).json({ status: false, error })}
 }
@@ -279,11 +329,15 @@ const getChiendichById = async( req, res )=>{
 
 module.exports ={
     addChienDich,
-    acceptChienDich,
     getChiendich,
     getIsPendingChiendich,
     getChiendichById,
-    getChiendichSearch
+    getChiendichSearch,
+    getChiendichbyOwner,
+    
+    
+    acceptChienDich,
+    ignoreChienDich,
 
 }
 

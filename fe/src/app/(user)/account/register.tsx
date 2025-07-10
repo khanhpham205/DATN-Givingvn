@@ -12,6 +12,7 @@ import { log } from "console";
 import { toast } from 'react-toastify';
 import { useRouter } from "next/navigation";
 import { useAuth } from '@/Authcontext';
+import Link from 'next/link';
 
 const Register=()=>{
     const router = useRouter();
@@ -132,6 +133,7 @@ const Register=()=>{
                     <input id='lgin_name' type="text" placeholder="Email hoặc số điện thoại" required/>
                     <input id='lgin_password' type="password" placeholder="Password" pattern="(?=.*\d)(?=.*[a-z])(?=.*[A-Z]).{8,}" required/>
                     <input type="submit" value="Log In" />
+                    <Link href='account/forgotpass' >Quên mật khẩu?</Link>
                     <Oauthbutton />
                 </form>
             </div>

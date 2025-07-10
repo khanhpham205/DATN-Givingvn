@@ -1,79 +1,100 @@
 /* eslint-disable @next/next/no-img-element */
 /* eslint-disable @typescript-eslint/no-unused-vars */
 "use client";
-import { use, useEffect, useRef, useState } from "react";
-import { Button } from "react-bootstrap";
+import {useEffect, useState } from "react";
 import Banner from "@/components/Banner";
 import Card from "@/components/card";
 import axios from "axios";
 import Link from "next/link";
-import Image from "next/image";
 
 export default function Home() {
-    const [ data, setData ] = useState<M_chiendich[]>([]);
+    const [data, setData] = useState<M_chiendich[]>([]);
 
-    const Mount=async() => {
-        const a = await axios.get(`${process.env.NEXT_PUBLIC_API_URL}/chiendich/`);
-        setData(a.data);    
-    }
+    const Mount = async () => {
+        const a = await axios.get(
+            `${process.env.NEXT_PUBLIC_API_URL}/chiendich/`
+        );
+        setData(a.data);
+    };
     useEffect(() => {
-        Mount()
+        Mount();
     }, []);
 
-    
+    return (
+        <>
+            <Banner />
+            <div className="gridsys mt-4  md:p-12">
+                <div className="fullcol border-b flex justify-between items-center">
+                    <h3>Chiến dịch đang hoạt động</h3>
+                    <Link
+                        className="text-black no-underline transition-transform duration-300 hover:scale-120"
+                        href="./chiendich"
+                    >
+                        {" "}
+                        Xem thêm &rarr;
+                    </Link>
+                </div>
 
-
-    return (<>
-        <Banner />
-        <div className="gridsys mt-4  md:p-12">
-            <div className='fullcol border-b flex justify-between items-center'>
-                <h3>Chiến dịch đang hoạt động</h3>
-                <Link className="text-black no-underline transition-transform duration-300 hover:scale-120" href='./chiendich'> Xem thêm &rarr;</Link>
+                {data.map((item, index) => {
+                    if (index >= 4) return;
+                    return <Card key={index} item={item}></Card>;
+                })}
             </div>
-            
+            <section className="gridsys bg-[#E43359] text-white p-5 mt-3 text-center">
+                <h2 className="fullcol text-2xl font-bold mb-6">
+                    Những con số biết nói
+                </h2>
+                <div className="fullcol grid grid-cols-2 md:grid-cols-4 gap-6 text-lg font-medium">
+                    <div>
+                        <p>Dự án</p>
+                        <strong>113</strong>
+                    </div>
+                    <div>
+                        <p>Tổ chức</p>
+                        <strong>152</strong>
+                    </div>
+                    <div>
+                        <p>Lượt ủng hộ</p>
+                        <strong>29,613</strong>
+                    </div>
+                    <div>
+                        <p>Tiền ủng hộ</p>
+                        <strong>2.7 tỷ</strong>
+                    </div>
+                </div>
+            </section>
 
-            {data.map((item, index) => {
-                if(index >= 4) return;
-                return (<Card key={index} item={item}></Card>);
-            })  
-            }
+            <section 
+                className="
+                    gridsys mt-5 md:flex gap-8 !items-start max-w-6xl mx-auto
+                "
+            >
+                <img
+                    src="https://cdn.baobackan.vn/images/80a3c4d980de92543dc8bfc068791e2033dea1b12533763926781815c5a5d283dd807c7291a391f6c89adcf47b898a69/h7a0190.jpg"
+                    alt="Giới thiệu"
+                    width={500}
+                    height={300}
+                    className="col-span-6 rounded"
+                />
 
-
-        </div>
-      <section className="gridsys bg-[#E43359] text-white p-5 mt-3 text-center">
-        <h2 className="fullcol text-2xl font-bold mb-6">Những con số biết nói</h2>
-        <div className="fullcol grid grid-cols-2 md:grid-cols-4 gap-6 text-lg font-medium">
-          <div><p>Dự án</p><strong>113</strong></div>
-          <div><p>Tổ chức</p><strong>152</strong></div>
-          <div><p>Lượt ủng hộ</p><strong>29,613</strong></div>
-          <div><p>Tiền ủng hộ</p><strong>2.7 tỷ</strong></div>
-        </div>
-      </section>
-
-            
-      <section className=" gridsys p-5 px-4 md:flex gap-8 items-center max-w-6xl mx-auto">
-          <img
-          src="https://cdn.baobackan.vn/images/80a3c4d980de92543dc8bfc068791e2033dea1b12533763926781815c5a5d283dd807c7291a391f6c89adcf47b898a69/h7a0190.jpg" 
-            alt="Giới thiệu"
-            width={500}
-            height={300}
-            className="col-span-6 rounded"
-          />
-        
-        
-        <div className="col-span-6 ">
-          <h2 >GivingVN là gì?</h2>
-          <p>
-            GivingVN là nền tảng gây quỹ cộng đồng trực tuyến tiện lợi, tin cậy và minh bạch. Được ghi nhận Top 3 bài toán Chuyển đổi số xuất sắc nhất cho các dự án vì cộng đồng, Cuộc thi Tìm kiếm Giải pháp Chuyển đổi số Quốc gia 2022 và là Chiến dịch Marketing vì sự phát triển bền vững tại Marketing for Development Awards 2022.
-              <br></br>
-GivingVN được tin dùng bởi các tổ chức uy tín như: Hội chữ thập đỏ Việt Nam, Quỹ Bảo Trợ Trẻ Em Việt Nam, Quỹ Hy vọng, Quỹ Vì Tầm Vóc Việt, Quỹ Trò nghèo vùng cao, Quỹ từ thiện Nâng bước tuổi thơ và nhiều tổ chức khác.
-              <br></br>
-           
-          </p>
-        </div>
-      </section>
-
-      
-  
-    </>);
+                <div className="col-span-6">
+                    <h2>GivingVN là gì?</h2>
+                    <p>
+                        GivingVN là nền tảng gây quỹ cộng đồng trực tuyến tiện
+                        lợi, tin cậy và minh bạch. Được ghi nhận Top 3 bài toán
+                        Chuyển đổi số xuất sắc nhất cho các dự án vì cộng đồng,
+                        Cuộc thi Tìm kiếm Giải pháp Chuyển đổi số Quốc gia 2022
+                        và là Chiến dịch Marketing vì sự phát triển bền vững tại
+                        Marketing for Development Awards 2022.
+                        <br></br>
+                        GivingVN được tin dùng bởi các tổ chức uy tín như: Hội
+                        chữ thập đỏ Việt Nam, Quỹ Bảo Trợ Trẻ Em Việt Nam, Quỹ
+                        Hy vọng, Quỹ Vì Tầm Vóc Việt, Quỹ Trò nghèo vùng cao,
+                        Quỹ từ thiện Nâng bước tuổi thơ và nhiều tổ chức khác.
+                        <br></br>
+                    </p>
+                </div>
+            </section>
+        </>
+    );
 }

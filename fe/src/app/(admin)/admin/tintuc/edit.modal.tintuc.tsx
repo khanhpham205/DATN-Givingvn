@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { BlockNoteView } from "@blocknote/mantine";
+import { useCreateBlockNote } from "@blocknote/react";
 import {
   Drawer,
   TextField,
@@ -11,8 +13,13 @@ import {
 import { toast } from "react-toastify";
 import axios from "axios";
 import { mutate } from "swr";
+import "@blocknote/mantine/style.css";
+import "@blocknote/core/fonts/inter.css";
 
-import { M_tintuc } from "@/models/tintuc";
+interface descfile {
+  id: string;
+  file: File;
+}
 
 interface Props {
   ShowUpdateModel: boolean;
@@ -23,66 +30,84 @@ interface Props {
 
 const apiurl = process.env.NEXT_PUBLIC_API_URL;
 
-const EditModalTinTuc: React.FC<Props> = ({
-  ShowUpdateModel,
-  setShowUpdateModel,
-  tintuc,
-  resetTinTuc,
-}) => {
+const TinTucEditModal: React.FC<Props> = ({ ShowUpdateModel, setShowUpdateModel, tintuc, resetTinTuc }) => {
   const [title, setTitle] = useState("");
-  const [content, setContent] = useState("");
-  const [image, setImage] = useState<File | null>(null);
-  const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [thumbnail, setThumbnail] = useState<File | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [descFiles, setDescFiles] = useState<descfile[]>([]);
 
+  const editor = useCreateBlockNote({
+      uploadFile: async (file) => {
+        const url = URL.createObjectURL(file);
+        setDescFiles((prev) => [...prev, { id: url, file }]);
+        return url;
+      },
+      initialContent: [
+        {
+          type: "paragraph",
+          content: " ",
+        },
+      ],
+    });
   useEffect(() => {
     if (tintuc) {
       setTitle(tintuc.title || "");
-      setContent(tintuc.content || "");
-      setImagePreview(tintuc.image ? `${apiurl}/uploads/${tintuc.image}` : null);
+      if (tintuc.image) {
+        setPreviewUrl(`${apiurl}${tintuc.image}`);
+      }
     }
   }, [tintuc]);
 
-  const handleUpdate = async () => {
-    if (!title || !content) {
-      toast.warning("Vui lòng nhập đầy đủ thông tin");
+  const handleSubmit = async () => {
+    if (!title || !tintuc?._id) {
+      toast.warning("Vui lòng nhập tiêu đề");
       return;
     }
 
-    const formData = new FormData();
-    formData.append("title", title);
-    formData.append("content", content);
-    if (image) formData.append("image", image);
+    const formdata = new FormData();
+    const fileIDs: string[] = [];
+    const content = editor.document;
+
+    formdata.append("title", title);
+    formdata.append("desc", JSON.stringify(content));
+
+    content
+      .filter((e) => ["image", "file", "audio", "video"].includes(e.type))
+      .map((e) => {
+        const url = (e as any).props?.url;
+        const index = descFiles.findIndex((f) => f.id === url);
+        if (index >= 0) {
+          formdata.append("file", descFiles[index].file);
+          fileIDs.push(url);
+        }
+      });
+
+    formdata.append("fileID", JSON.stringify(fileIDs));
+    if (thumbnail) formdata.append("thumbnail", thumbnail);
 
     const jwt = localStorage.getItem("JWT");
 
     try {
-      const res = await axios.put(
-        `${apiurl}/tintuc/edit/${tintuc?._id}`,
-        formData,
-        {
-          headers: {
-            "Content-Type": "multipart/form-data",
-            Authorization: `Bearer ${jwt}`,
-          },
-        }
-      );
+      const res = await axios.put(`${apiurl}/tintuc/edit/${tintuc._id}`, formdata, {
+        headers: {
+          "Content-Type": "multipart/form-data",
+          Authorization: `Bearer ${jwt}`,
+        },
+      });
 
       if (res.status === 200) {
-        mutate(`${apiurl}/tintuc/`);
         toast.success("Cập nhật thành công");
+        mutate(`${apiurl}/tintuc/`);
         setShowUpdateModel(false);
         resetTinTuc();
-        setImage(null);
-        setImagePreview(null);
+        setTitle("");
+        setThumbnail(null);
+        setPreviewUrl(null);
+        setDescFiles([]);
       }
     } catch (err) {
-      toast.error("Cập nhật thất bại");
+      toast.error("Lỗi khi cập nhật tin tức");
     }
-  };
-
-  const handleImageChange = (file: File) => {
-    setImage(file);
-    setImagePreview(URL.createObjectURL(file));
   };
 
   return (
@@ -91,10 +116,8 @@ const EditModalTinTuc: React.FC<Props> = ({
       open={ShowUpdateModel}
       onClose={() => setShowUpdateModel(false)}
     >
-      <Box sx={{ width: 500, p: 3 }}>
-        <Typography variant="h6" mb={2}>
-          Chỉnh sửa Tin Tức
-        </Typography>
+      <Box sx={{ width: 600, p: 3 }}>
+        <Typography variant="h6" mb={2}>Chỉnh sửa Tin Tức</Typography>
 
         <TextField
           fullWidth
@@ -104,51 +127,35 @@ const EditModalTinTuc: React.FC<Props> = ({
           margin="normal"
         />
 
-        <TextField
-          fullWidth
-          label="Nội dung"
-          value={content}
-          onChange={(e) => setContent(e.target.value)}
-          multiline
-          rows={4}
-          margin="normal"
-        />
-
-        <Button
-          variant="outlined"
-          component="label"
-          sx={{ mt: 2 }}
-        >
-          Chọn ảnh
+        <Button variant="outlined" component="label" sx={{ mt: 2 }}>
+          Thay ảnh bìa
           <input
             type="file"
             hidden
             accept="image/*"
             onChange={(e) => {
-              if (e.target.files && e.target.files[0]) {
-                handleImageChange(e.target.files[0]);
+              const file = e.target.files?.[0];
+              if (file) {
+                setThumbnail(file);
+                setPreviewUrl(URL.createObjectURL(file));
               }
             }}
           />
         </Button>
 
-        {imagePreview && (
+        {previewUrl && (
           <Box mt={2}>
-            <Typography fontSize={14}>Ảnh hiển thị:</Typography>
-            <img
-              src={imagePreview}
-              alt="Ảnh tin tức"
-              style={{ width: "100%", height: "auto", borderRadius: 6, marginTop: 8 }}
-            />
+            <Typography fontSize={14}>Xem trước ảnh bìa:</Typography>
+            <img src={previewUrl} alt="preview" style={{ maxWidth: "100%", borderRadius: 8 }} />
           </Box>
         )}
 
-        <Button
-          variant="contained"
-          fullWidth
-          sx={{ mt: 4 }}
-          onClick={handleUpdate}
-        >
+        <Box mt={3}>
+          <Typography fontSize={14}>Nội dung:</Typography>
+          <BlockNoteView editor={editor} />
+        </Box>
+
+        <Button variant="contained" fullWidth sx={{ mt: 4 }} onClick={handleSubmit}>
           Cập nhật
         </Button>
       </Box>
@@ -156,4 +163,4 @@ const EditModalTinTuc: React.FC<Props> = ({
   );
 };
 
-export default EditModalTinTuc;
+export default TinTucEditModal;

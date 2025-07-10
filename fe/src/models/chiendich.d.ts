@@ -9,7 +9,9 @@ interface M_chiendich {
     tacGia?:{
         _id: string;
         name: string;
+        info_name?: string;
         avatar: string;
+        role:string;
     }| null
     nhanVien?:{
         _id: string;
@@ -37,6 +39,16 @@ interface M_chiendich {
     createdAt: string;
     updatedAt: string;
     deposit:number;
+    wallet:number;
+}
+interface M_Volunteer {
+    _id: string;
+    campaignId: string;
+    userId: {
+        _id: string;
+        name: string;
+        avatar?: string;
+    }
 }
 
 
