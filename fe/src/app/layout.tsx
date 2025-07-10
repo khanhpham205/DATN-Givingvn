@@ -31,7 +31,7 @@ export default function RootLayout({children,}: Readonly<{children: React.ReactN
                 <ToastContainer
                     autoClose={3000}
                     position="top-right"
-                    pauseOnHover
+                    pauseOnHover={false}
                 />
                 </AuthProvider>
             </body>
