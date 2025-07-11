@@ -31,6 +31,7 @@ export default function Account_ownpjList() {
         <Table bordered hover size="sm" >
             <thead>
                 <tr>
+                    <th>Status</th>
                     <th>Tên chiến dịch</th>
                     <th>Số tiền kêu gọi</th>
                     <th>Số tiền hiện tại</th>
@@ -44,6 +45,7 @@ export default function Account_ownpjList() {
                 {
                     chiendichs.map((e,i)=> <>
                         <tr>
+                            <td>{e.status}</td>
                             <td>{e.name}</td>
                             <td>{formatVND(e.target)}</td>
                             <td>{formatVND(e.current)}</td>

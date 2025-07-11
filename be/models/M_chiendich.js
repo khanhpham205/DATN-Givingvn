@@ -34,7 +34,6 @@ const ChiendichSchema = new mongoose.Schema({
 
     name:    { type: String, required: true, unique: true },
     name_unsigned: {type: String},
-
     desc:    { type: String, required: true },
 
     target:  { type: Number, required: true },

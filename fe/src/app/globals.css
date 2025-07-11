@@ -90,6 +90,7 @@
         /* --widthOfColsSystem: 13.8%; */
         --widthOfColsSystem: minmax(0, 1fr);
         --gapOfColsSystem: 3vw;
+        --gapOfColsSystem: 10px;
 
         --colsOfCard: span 2;
 
@@ -100,13 +101,14 @@
 /* MOBILE */
 @media only screen and (max-width: 768px) {
     :root {
+
         --paddingColsSystem: 5px;
 
         --minWidthColsSystem: 100%;
         --numOfColsSystem: 6;
         /* --widthOfColsSystem: 13.8vw; */
         --widthOfColsSystem: minmax(0, 1fr);
-        --gapOfColsSystem: 3vw;
+        --gapOfColsSystem: 10px;
 
         --colsOfCard: span 3;
 

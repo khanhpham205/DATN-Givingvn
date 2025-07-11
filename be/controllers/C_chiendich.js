@@ -61,7 +61,7 @@ const addChienDich = async( req, res )=>{
         detail,
 
         deposit,
-        current,
+        wallet,
 
         fileID
 
@@ -75,7 +75,6 @@ const addChienDich = async( req, res )=>{
     }
 
     if(!name || !desc || !target || !danhmuc || !location || !endDate) return res.status(401).json({Error:'Vui lòng nhập đủ thông tin'})
-    try {
         const check = await Chiendich.findOne({name})
         if(check) return res.status(402).json({Error:'Tên chiến dịch đã tồn tại'})
         // console.log(req.user?._id || req.admin?._id);
@@ -129,15 +128,17 @@ const addChienDich = async( req, res )=>{
             newChiendich.nhanVien  = req.admin._id
             newChiendich.startDate = new Date()
         }
+        
 
-        if(wallet || deposit){
+        if((wallet || deposit)){
             const userdt = await User.findById(req.user._id);
-            userdt.vailableBalance -= deposit;
-            userdt.appBalance -= wallet;
-            await userdt.save()
-            newChiendich.wallet = wallet;
-            newChiendich.deposit = deposit;
-            if(deposit) {
+            if(wallet > 0 ){
+                userdt.appBalance -= wallet;
+                newChiendich.wallet = wallet;
+            }
+            if(deposit > 0){
+                userdt.vailableBalance -= deposit;
+                newChiendich.deposit = deposit;
                 const newDeposit = new Deposit({
                     user: req.user._id,
                     chiendich: newChiendich._id,
@@ -151,6 +152,7 @@ const addChienDich = async( req, res )=>{
             }
         }
         await newChiendich.save();
+    try {
 
         return res.status(200).json({})
     } catch (error) {return res.status(500).json({ status: false, error })}
@@ -261,6 +263,7 @@ const getChiendichbyOwner = async( req, res )=>{
     .populate('nhanVien', '_id name avatar')   
     .sort({createdAt: -1});
 
+
     chiendich.map(e=>{
         e.thumbnail = process.env.BASE_URL + e.thumbnail
         return e
@@ -288,15 +291,17 @@ const checkIsOwnerOfChiendich = async( req, res )=>{
     
     const volunteers = await Volunteer.find({chiendich: chiendichID})
     const donations = await Quyengop.find({chiendich: chiendichID})
-    // console.log(chiendich.tacGia, chiendich.nhanVien);
+    // console.log(type, chiendich.tacGia, chiendich.nhanVien);
     // console.log(req.user);
-    
     if(!chiendich) return res.status(404).json({Error:'Chiến dịch không tồn tại'})
 
     if(type == 'kol' && chiendich.tacGia && String(chiendich.tacGia._id) !=  String(userid) ){
+        
         return res.status(403).json({Error:'Bạn không có quyền truy cập chiến dịch này'})
-    }else if(chiendich.nhanVien && String(chiendich.nhanVien._id) != String(userid)){
+    }else if(type == 'local' && chiendich.nhanVien && String(chiendich.nhanVien._id) != String(userid)){
         //local usser (chien dich do nhan vien tao)
+        console.log(123);
+        
         return res.status(403).json({Error:'Bạn không có quyền truy cập chiến dịch này'})
     }
     
@@ -317,12 +322,14 @@ const getChiendichSearch = async( req, res )=>{
         .populate('danhmuc')
         .populate('tacGia', 'name avatar')
         .populate('nhanVien', 'name avatar')
-        .limit(5);
-        chiendich.map(e => {
+        const data = chiendich.filter(e => {
+            return ['inProcess','success'].includes(e.status)
+        })
+        
+        return res.status(200).json(data.slice(0, 5).map((e,i) => {
             e.thumbnail = process.env.BASE_URL + e.thumbnail
             return e
-        })
-        return res.status(200).json(chiendich);
+        }));
     } catch (error) {return res.status(500).json({ status: false, error })}
 }
 

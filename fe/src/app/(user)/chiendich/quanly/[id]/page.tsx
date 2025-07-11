@@ -56,7 +56,6 @@ export default function Chiendichdetail({ params }: Prop) {
     const { user } = useAuth();
     const [tab, settab] = useState<number>(1);
 
-    // const [desc, setdesc] = useState<string>("");
     const [openDialog, setOpenDialog] = useState(false);
     const [dialogContent, setDialogContent] = useState<React.ReactNode>(null);
     const [volunteers, setVolunteers] = useState<M_Volunteer[]>([]);
@@ -73,13 +72,19 @@ export default function Chiendichdetail({ params }: Prop) {
             // check ng dùng phải chủ chiến dịch ko
             if (localStorage.getItem("JWT")) {
                 try {
-                    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/chiendich/checkowner/${id}`,{
-                            headers: { Authorization: `Bearer ${localStorage.getItem("JWT")}` },
+                    const res = await fetch(
+                        `${process.env.NEXT_PUBLIC_API_URL}/chiendich/checkowner/${id}`,
+                        {
+                            headers: {
+                                Authorization: `Bearer ${localStorage.getItem(
+                                    "JWT"
+                                )}`,
+                            },
                         }
                     );
                     const data = await res.json();
                     // if (!data) router.push(`/chiendich/${id}`);
-                    setChiendich(data.chiendich)
+                    setChiendich(data.chiendich);
                     setowner(data.chiendich.tacGia || data.chiendich.nhanVien);
                     setloaded(true);
                     setVolunteers(data.volunteers || []);
@@ -95,42 +100,20 @@ export default function Chiendichdetail({ params }: Prop) {
     }, [id, router]);
 
     const payDepositMOMO = async () => {
-        const amount = (chiendich!.target*0.3 - chiendich!.deposit);
-        // hiện amount cho giao diện 
+        const amount = chiendich!.target * 0.3 - chiendich!.deposit;
+        // hiện amount cho giao diện
         // khi tạo payment sẽ tính lại số tiền cần thanh toán
         const jwt = localStorage.getItem("JWT");
-        const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/MOMO/deposit`,{
-                method: "POST",
-                headers: { Authorization: `Bearer ${jwt}`},
-                body: JSON.stringify({
-                    chiendichId: id,
-                }), 
-            }
-        );
-        switch (response.status) {
-            case 200:
-                const data = await response.json();
-                window.location.href = data.url;
-                break;
-            case 400:
-                toast.warning('400 error')
-                break;
-            default:
-                toast.warning('default error')
-                break;
-        }
-    };
-    const payDepositVNPAY = async () => {
-        const amount = (chiendich!.target*0.3 - chiendich!.deposit) || 0;
-
-        const jwt = localStorage.getItem("JWT");
-        const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/VNPAY/deposit/${id}`,{
+        const response = await fetch(
+            `${process.env.NEXT_PUBLIC_API_URL}/MOMO/deposit`,
+            {
                 method: "POST",
                 headers: {
                     Authorization: `Bearer ${jwt}`,
+                    "Content-Type": "application/json",
                 },
                 body: JSON.stringify({
-                    
+                    chiendichId: id,
                 }),
             }
         );
@@ -140,14 +123,38 @@ export default function Chiendichdetail({ params }: Prop) {
                 window.location.href = data.url;
                 break;
             case 400:
-                toast.warning('400 error')
+                toast.warning("400 error");
                 break;
             default:
-                toast.warning('default error')
+                toast.warning("default error");
                 break;
         }
     };
-
+    const payDepositVNPAY = async () => {
+        const jwt = localStorage.getItem("JWT");
+        const response = await fetch(
+            `${process.env.NEXT_PUBLIC_API_URL}/VNPAY/deposit`,
+            {
+                method: "POST",
+                headers: {
+                    Authorization: `Bearer ${jwt}`,
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({
+                    chiendichId: id,
+                }),
+            }
+        );
+        switch (response.status) {
+            case 201:
+                const data = await response.json();
+                window.location.href = data.paymentUrl;
+                break;
+            default:
+                toast.warning("Đã có lỗi xảy ra khi thanh toán");
+                break;
+        }
+    };
 
     const Render = () => {
         switch (tab) {
@@ -162,7 +169,6 @@ export default function Chiendichdetail({ params }: Prop) {
                 break;
         }
     };
-
     useEffect(() => {
         const query = new URLSearchParams(window.location.search);
         const success = query.get("success");
@@ -170,13 +176,16 @@ export default function Chiendichdetail({ params }: Prop) {
         switch (success) {
             case "0":
                 toast.success("Thanh toán tiền thế chân thành công");
-                router.refresh();
+                // router.refresh();
+                const url = new URL(window.location.href);
+                url.searchParams.delete("success");
+                window.history.replaceState({}, document.title, url.toString());
                 break;
             default:
-                toast.warning("Thanh toán tiền thế chân thành công");
+                toast.warning("Thanh toán tiền thế chân không thành công");
                 break;
         }
-        if (!!success && success?.length > 0) {
+        if (!!success) {
             const url = new URL(window.location.href);
             url.searchParams.delete("success");
             window.history.replaceState({}, document.title, url.toString());
@@ -194,10 +203,67 @@ export default function Chiendichdetail({ params }: Prop) {
                     />
                     <div className="h-full col-span-6 flex flex-col items-start justify-between">
                         {/* thong tin chung */}
-                        <div className="flex items-center justify-between w-full">
+                        <div className="flex flex-col items-start justify-between w-full">
                             <h3 className="text-xl font-bold">
                                 {chiendich.name}
                             </h3>
+                            <div
+                                className={`
+                                    text-center rounded text-white p-1  w-full font-bold
+                                    ${
+                                        chiendich.status === "pending"
+                                            ? "bg-gray-500"
+                                            : chiendich.status === "canceled"
+                                            ? "bg-rose-500"
+                                            : chiendich.status ==="depositWaiting"
+                                            ? "bg-yellow-500"
+                                            : chiendich.status === "inProcess"
+                                            ? "bg-blue-500"
+                                            : chiendich.status ==="isDisbursement"
+                                            ? "bg-blue-500"
+                                            : chiendich.status === "success"
+                                            ? "bg-green-500"
+                                            : chiendich.status === "fail"
+                                            ? "bg-rose-500"
+                                            : ""
+                                    }
+                                `}
+                            >
+                                {chiendich.status === "pending"
+                                    ? "Chờ duyệt"
+                                    : chiendich.status === "canceled"
+                                    ? "Đã hủy"
+                                    : chiendich.status === "depositWaiting"
+                                    ? "Đợi đóng tiền thế chân"
+                                    : chiendich.status === "inProcess"
+                                    ? "Đang diễn ra kêu gọi"
+                                    : chiendich.status === "isDisbursement"
+                                    ? "Đang tiến hành giải ngân"
+                                    : chiendich.status === "success"
+                                    ? "Thành công"
+                                    : chiendich.status === "fail"
+                                    ? "Kêu gọi thất bại"
+                                    : ""}
+                            </div>
+                            <div className="w-full">
+                                <div className="flex justify-between w-full">
+                                    <h5>Số tiền thế chân đang giữ: </h5>
+                                    <h5 className="!text-red-500">{formatVND(chiendich.deposit)}</h5>
+                                </div>
+                                <div className="flex justify-between w-full">
+                                    <h5>Số tiền đã có: </h5>
+                                    <h5 className="!text-red-500">{formatVND(chiendich.wallet)}</h5>
+                                </div>
+                                <div className="flex justify-between w-full">
+                                    <h5>Số tiền kêu gọi: </h5>
+                                    <h5 className="!text-red-500">{formatVND(chiendich.target)}</h5>
+                                </div>
+                                
+                                <div className="flex justify-between w-full">
+                                    <h5>Số tiền đã kêu gọi: </h5>
+                                    <h5 className="!text-red-500">{formatVND(chiendich.current)}</h5>
+                                </div>
+                            </div>
                         </div>
 
                         {/* thong tin chi tiet du an */}
@@ -209,16 +275,14 @@ export default function Chiendichdetail({ params }: Prop) {
                                         className="rounded-full w-15 border "
                                         width={300}
                                         height={300}
-                                        src={
-                                            owner.avatar
-                                                ? owner.avatar
-                                                : "/user.png"
+                                        src={owner.avatar ? 
+                                            owner.avatar :
+                                            "/user.png"
                                         }
                                         alt="anh"
                                     />
                                     <h5>{owner.name}</h5>
                                 </div>
-
                                 <div className=" w-full flex justify-between">
                                     <p>Mục tiêu chiến dịch: </p>
                                     <p className="text-red-400 underline-offset-1">
@@ -267,6 +331,20 @@ export default function Chiendichdetail({ params }: Prop) {
                                     </p>
                                 </div>
                             </div>
+
+
+                            <div className="">
+                                {/* cac nut chuwc nanwg */}
+                                {chiendich.status === "depositWaiting" && (
+                                    <Button
+                                        variant="outlined"
+                                        className=""
+                                        onClick={() => setOpenModal(true)}
+                                    >
+                                        Thanh toán tiền thế chân
+                                    </Button>
+                                )}
+                            </div>
                         </div>
                     </div>
                     <div className="fullcol border-b">
@@ -288,7 +366,9 @@ export default function Chiendichdetail({ params }: Prop) {
                         {dialogContent}
                     </Dialog>
                 </div>
-            ) : <Loading />}
+            ) : (
+                <Loading />
+            )}
 
             {openModal && (
                 <div
@@ -306,8 +386,8 @@ export default function Chiendichdetail({ params }: Prop) {
                             <Button
                                 variant="outlined"
                                 onClick={async () => {
-                                    setOpenModal(false);
                                     payDepositVNPAY();
+                                    setOpenModal(false);
                                 }}
                             >
                                 Thanh toán qua VNPAY
@@ -315,8 +395,8 @@ export default function Chiendichdetail({ params }: Prop) {
                             <Button
                                 variant="outlined"
                                 onClick={() => {
-                                    setOpenModal(false);
                                     payDepositMOMO();
+                                    setOpenModal(false);
                                 }}
                             >
                                 Thanh toán qua MOMO

@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable @next/next/no-img-element */
 
 "use client";
@@ -28,11 +29,11 @@ interface M_danhmucOptions {
     label: string;
     value: string;
 }
-
 interface descfile {
     id: string;
     file: File;
 }
+
 
 const getfileicon = (e: File) => {
     const word = ["doc", "docx"];
@@ -53,7 +54,6 @@ const getfileicon = (e: File) => {
 export default function AddCampaignPage() {
     const [danhmucs, setdanhmucs] = useState<M_danhmucOptions[]>();
     const [locationTree, setLocationTree] = useState<ProvinceOption[]>();
-    const [depositwarn, setdepositwarn] = useState<string>("asdkhjfgasd");
     const { user, canadd } = useAuth();
 
     const [availableBalancetmp, setavailableBalancetmp] = useState<number>(0);
@@ -66,7 +66,7 @@ export default function AddCampaignPage() {
     const [danhmuc, setdanhmuc] = useState<string>("");
     const [endDate, setendDate] = useState<string>("");
 
-    const [current, setcurrent] = useState<string>("0");
+    const [wallet, setwallet] = useState<string>("0");
     const [deposit, setdeposit] = useState<string>("0");
 
     const [fileVolunteer, setfileVolunteer] = useState<File | null>(null);
@@ -98,8 +98,8 @@ export default function AddCampaignPage() {
     });
 
     const bar = Math.round(
-        current
-            ? (parseInt(current.replace(/\./g, ""), 10) /
+        wallet
+            ? (parseInt(wallet.replace(/\./g, ""), 10) /
                   parseInt(amount.replace(/\./g, ""), 10)) *
                   100
             : 0
@@ -163,8 +163,8 @@ export default function AddCampaignPage() {
         );
 
         formdata.append(
-            "current",
-            String(parseInt(current.replace(/\./g, ""), 10))
+            "wallet",
+            String(parseInt(wallet.replace(/\./g, ""), 10))
         );
         formdata.append(
             "deposit",
@@ -239,7 +239,7 @@ export default function AddCampaignPage() {
         setappBalancetmp(user.appBalance);
         setavailableBalancetmp(user.availableBalance);
         setappBalancetmp(
-            () => user.appBalance - (parseInt(current.replace(/\./g, "")) || 0)
+            () => user.appBalance - (parseInt(wallet.replace(/\./g, "")) || 0)
         );
         setavailableBalancetmp(
             () =>
@@ -259,30 +259,15 @@ export default function AddCampaignPage() {
                     .replace("₫", "")
             );
         }
-        if (
-            parseInt(amount.replace(/\./g, "")) * 0.3 <=
-            (parseInt(current.replace(/\./g, "")) || 0)
-        ) {
-            setdeposit("0");
-            setdepositwarn("Bạn không cần đóng thế chân");
-        } else {
-            setdepositwarn("");
-        }
-    }, [user, current, amount, deposit]);
+
+    }, [user, wallet, amount, deposit]);
 
     const provinceOptions: ProvinceOption[] = locationTree ? locationTree : [];
-    const SProvinceObj =
-        provinceOptions.find((p: ProvinceOption) => p.value === SProvinceId) ||
-        null;
-    const districtOptions: DistrictOption[] = SProvinceObj
-        ? SProvinceObj.districts
-        : [];
-    const SDistrictObj =
-        districtOptions.find((d: DistrictOption) => d.value === SDistrict) ||
-        null;
+    const SProvinceObj = provinceOptions.find((p: ProvinceOption) => p.value === SProvinceId) || null;
+    const districtOptions: DistrictOption[] = SProvinceObj ? SProvinceObj.districts : [];
+    const SDistrictObj = districtOptions.find((d: DistrictOption) => d.value === SDistrict) || null;
     const wardOptions: WardOption[] = SDistrictObj ? SDistrictObj.wards : [];
-    const SWardObj =
-        wardOptions.find((w: WardOption) => w.value === SWard) || null;
+    const SWardObj = wardOptions.find((w: WardOption) => w.value === SWard) || null;
 
     return (
         <div className="gridsys ">
@@ -296,8 +281,15 @@ export default function AddCampaignPage() {
                     handleSubmit();
                 }}
             >
+
                 {/* img preview */}
-                <div className=" self-start preimg relative col-span-3 row-span-3">
+                <div className="
+                    self-start preimg relative 
+                    col-span-2 row-span-3
+                    lg:col-span-3 lg:row-span-3
+                    md:col-span-2 md:row-span-4
+                    
+                ">
                     <label
                         className=" relative w-full h-full flex justify-center items-center"
                         htmlFor="img"
@@ -331,7 +323,7 @@ export default function AddCampaignPage() {
                 </div>
 
                 {/* name */}
-                <div className="col-span-6">
+                <div className=" col-span-5 lg:col-span-6 ">
                     <label htmlFor="inp_name">Tiêu đề chiến dịch: </label>
                     <input
                         className="m-0"
@@ -381,9 +373,9 @@ export default function AddCampaignPage() {
 
                 {/* amount */}
                 <div className="col-span-6">
-                    <label htmlFor="inp_amount">Số tiền của chiến dịch: </label>
+                    <label htmlFor="inp_amount">Số tiền kêu gọi: </label>
                     <VNInput
-                        max={1000000000000}
+                        max={100000000000}
                         min={1000000}
                         step={1000000}
                         value={amount}
@@ -394,7 +386,6 @@ export default function AddCampaignPage() {
                 {/* file kế hoạch và chi tiêu */}
                 <div className="col-span-3 flex flex-col">
                     <label htmlFor="file_plan">Kế hoạch và chi tiêu:</label>
-
                     <label
                         htmlFor="file_plan"
                         className="!flex gap-2 overflow-hidden bg-gray-200 px-3 py-1 rounded cursor-pointer"
@@ -594,54 +585,51 @@ export default function AddCampaignPage() {
                 {/* mô tả giới thiệu chiến dịch */}
                 <div className=" fullcol select-none ">
                     <h5>Mô tả / giới thiệu chiến dịch: </h5>
-                    {/* <BlockNoteView editor={editor} /> */}
                     {editor && <BlockNoteView editor={editor} />}
                 </div>
 
                 {/* user balance */}
+                {!!user && (user.appBalance > 0 || user.availableBalance > 0) && 
+                    <div className="col-span-4  bg-gray-200 flex h-full items-center rounded px-3 py-1">
+                        <Image
+                            className="rounded-full m-2"
+                            src={user.avatar}
+                            alt="useravatar"
+                            height={100}
+                            width={100}
+                        />
+                        <div className="w-full ">
+                            <h5>{user.name}</h5>
 
-                {!!user &&
-                    (user.appBalance > 0 || user.availableBalance > 0) && (
-                        <div className="col-span-4  bg-gray-200 flex h-full items-center rounded px-3 py-1">
-                            <Image
-                                className="rounded-full m-2"
-                                src={user.avatar}
-                                alt="useravatar"
-                                height={100}
-                                width={100}
-                            />
-                            <div className="w-full ">
-                                <h5>{user.name}</h5>
-
-                                <div className="flex flex-col justify-start items-start ml-1 ">
-                                    <p className=" select-text whitespace-nowrap text-green-700 flex justify-center items-center">
-                                        <Wallet />{" "}
-                                        {availableBalancetmp
-                                            .toLocaleString("vi", {
-                                                style: "currency",
-                                                currency: "VND",
-                                            })
-                                            .replace("₫", "VND")}
-                                    </p>
-                                    <p className="text-gray-500 select-text flex justify-center items-center">
-                                        <Dock />{" "}
-                                        {appBalancetmp
-                                            .toLocaleString("vi", {
-                                                style: "currency",
-                                                currency: "VND",
-                                            })
-                                            .replace("₫", "VND")}
-                                    </p>
-                                </div>
+                            <div className="flex flex-col justify-start items-start ml-1 ">
+                                <p className=" select-text whitespace-nowrap text-green-700 flex justify-center items-center">
+                                    <Wallet />{" "}
+                                    {availableBalancetmp
+                                        .toLocaleString("vi", {
+                                            style: "currency",
+                                            currency: "VND",
+                                        })
+                                        .replace("₫", "VND")}
+                                </p>
+                                <p className="text-gray-500 select-text flex justify-center items-center">
+                                    <Dock />{" "}
+                                    {appBalancetmp
+                                        .toLocaleString("vi", {
+                                            style: "currency",
+                                            currency: "VND",
+                                        })
+                                        .replace("₫", "VND")}
+                                </p>
                             </div>
                         </div>
-                    )}
+                    </div>
+                }
 
                 {/* tien the chan */}
                 {!!user?.availableBalance && (
                     <div className="col-span-4 relative">
-                        <label htmlFor="">Tiền thế chân: </label>
 
+                        <label htmlFor="">Tiền thế chân: </label>
                         <VNInput
                             max={parseInt(amount.replace(/\./g, "")) * 0.3}
                             min={0}
@@ -685,31 +673,14 @@ export default function AddCampaignPage() {
                                 .replace("₫", "")}
                             đ
                         </p>
-
-                        <div
-                            className="
-                                w-full h-full absolute top-0 left-0 bg-gray-200/90 
-                                rounded
-                                flex items-center justify-center
-                                font-bold
-                                text-lg
-                            "
-                            hidden={!depositwarn ? true : false}
-                        >
-                            {" "}
-                            {depositwarn}{" "}
-                        </div>
                     </div>
                 )}
+
                 {/* tien hien co cua chien dich */}
                 {!!user?.appBalance && (
                     <div className="col-span-4 self-start">
-                        <label htmlFor="">
-                            {" "}
-                            Số tiền hiện có cho chiến dịch:{" "}
-                        </label>
-
-                        <VNInput
+                        <label> Số tiền hiện có cho chiến dịch: </label>
+                        {/* <VNInput
                             max={
                                 user?.appBalance >
                                 parseInt(amount.replace(/\./g, ""))
@@ -718,8 +689,15 @@ export default function AddCampaignPage() {
                             }
                             min={0}
                             step={1000000}
-                            value={current}
-                            onChange={setcurrent}
+                            value={wallet}
+                            onChange={setwallet}
+                        /> */}
+                        <VNInput
+                            min={0}
+                            max={user.appBalance}
+                            step={1000000}
+                            value={wallet}
+                            onChange={setwallet}
                         />
                         <div className="bg-gray-200 h-3 mt-1 rounded flex overflow-hidden">
                             {/* process */}
@@ -729,12 +707,12 @@ export default function AddCampaignPage() {
                                     width: `${bar}%`,
                                 }}
                             ></div>
-                            <p className="pl-1 items-center text-xs h-full flex justify-center items-center">
+                            <p className="pl-1 items-center text-xs h-full flex justify-center">
                                 {bar}%
                             </p>
                         </div>
                         <div className="flex justify-between">
-                            <p>{current || 0}đ</p>
+                            <p>{wallet || 0}đ</p>
                             <p>{amount}đ</p>
                         </div>
                     </div>
