@@ -188,6 +188,8 @@ router.get("/MOMO/payment/callback", async (req, res) => {
     }
 });
 
+
+
 router.post("/VNPAY/donate", auth, paymentController.Donate);
 // router.get("VNPAY/ipn", paymentController.vnpayIPN);
 router.get("/VNPAY/check-payment-vnpay", paymentController.VNpayReturn);
