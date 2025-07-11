@@ -1,12 +1,11 @@
 const {removeVietnameseTones} = require('../utils/string')
 const mongoose = require("mongoose");
-const bcrypt = require("bcrypt");
 
-const MA_MIEN_BAC = [
-  "01", "02", "04", "06", "08", "10", "11", "12", "14", "15", "17",
-  "19", "20", "22", "24", "25", "26", "27", "30", "31", "33", "34",
-  "35", "36", "37"
-]; // ✅ 25 tỉnh/thành
+// const MA_MIEN_BAC = [
+//   "01", "02", "04", "06", "08", "10", "11", "12", "14", "15", "17",
+//   "19", "20", "22", "24", "25", "26", "27", "30", "31", "33", "34",
+//   "35", "36", "37"
+// ]; // ✅ 25 tỉnh/thành
 
 const MA_MIEN_TRUNG = [
   "38", "40", "42", "44", "45", "46", "48", "49", "51", "52",
@@ -48,12 +47,10 @@ const ChiendichSchema = new mongoose.Schema({
     status: {
         type: String,
         default: "pending",
-        enum: ["pending", "inProcess","isDisbursement", "success", "fail"],
+        enum: ["pending", "canceled", "depositWaiting", "inProcess", "isDisbursement", "success", "fail"],
     },
-
     startDate: { type: Date },
     endDate: { type: Date },
-
 
     file_Recipient:  {type:String, requiref:true },
     file_Volunteer:  {type:String, requiref:true },

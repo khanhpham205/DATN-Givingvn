@@ -91,7 +91,7 @@ const Admin: MenuItem[] = [
   {
     title: "Tin tức",
     icon: <Newspaper />,
-    link: "/admin/chiendich",
+    link: "/admin/tintuc",
   },
   {
     title: "Account",

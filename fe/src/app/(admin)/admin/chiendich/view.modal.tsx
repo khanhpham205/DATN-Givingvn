@@ -27,16 +27,23 @@ export default function ViewChiendich(props: Prop) {
     };
 
     const handleDuyet= async()=>{
-        const fe = await fetch('',{
+        const fe = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/chiendich/accept/${chiendich!._id}`,{
             method:'POST',
             headers:{
                 "Accept": "application/json",
                 Authorization:`Bearer ${localStorage.getItem('JWT')}`
             },
-            body:JSON.stringify({
-                
-            })
         })
+
+        switch (fe.status) {
+            case 200:
+                toast.success('thanh cong')
+                
+                break;
+        
+            default:
+                break;
+        }
     }
     const handleTochoi= async()=>{
         const fe = await fetch('',{

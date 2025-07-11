@@ -76,10 +76,16 @@ export default function Chiendichdetail({ params }: Prop) {
             const data = await axios.get(
                 `${process.env.NEXT_PUBLIC_API_URL}/chiendich/${id}`
             );
+            if(!!data.data.status && ["pending", "depositWaiting", "canceled"].includes(data.data.status) ) {
+                router.push("/chiendich");
+                return;
+            }
+
             setChiendich(data.data);
             setloaded(true);
             setowner(data.data.tacGia || data.data.nhanVien);
             const token = localStorage.getItem("JWT");
+            
             if (token) {
                 try {
                     const res = await axios.get(
@@ -117,18 +123,18 @@ export default function Chiendichdetail({ params }: Prop) {
     const donate = async () => {
         const jwt = localStorage.getItem("JWT");
         if (!jwt) {
-            alert("Bạn cần đăng nhập để ủng hộ.");
+            toast.warning("Bạn cần đăng nhập để ủng hộ.");
             return;
         }
 
         if (!amount || amount < 10000) {
-            alert("Số tiền không hợp lệ");
+            toast.warning("Số tiền không hợp lệ");
             return;
         }
 
         try {
             const response = await axios.post(
-                `${process.env.NEXT_PUBLIC_API_URL}/api/payment`,
+                `${process.env.NEXT_PUBLIC_API_URL}/MOMO/donate`,
                 {
                     amount,
                     campaignId: id, // Gửi campaignId rõ ràng
@@ -172,7 +178,7 @@ export default function Chiendichdetail({ params }: Prop) {
 
         try {
             const res = await axios.post(
-                `${process.env.NEXT_PUBLIC_API_URL}/api/create-qr`,
+                `${process.env.NEXT_PUBLIC_API_URL}/VNPAY/donate`,
                 {
                     amount,
                     chiendichId: id,

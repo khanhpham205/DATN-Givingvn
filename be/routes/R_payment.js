@@ -1,15 +1,14 @@
 const mongoose = require("mongoose");
 
-const express = require('express');
 const crypto = require('crypto');
 const axios = require('axios');
 const https = require('https');
-const Payment = require('../models/M_thanhtoan');
 const Chiendich = require("../models/M_chiendich");
 const Quyengop = require('../models/M_quyenGop');
 const { auth } = require('../middlewares/auth');
 const { consoleLogger } = require("vnpay");
 
+const express = require('express');
 const router = express.Router();
 
 const momoConfig = {
@@ -100,47 +99,7 @@ router.post('/api/payment', auth, async (req, res) => {
   momoReq.end();
 });
 
-// Trạng thái giao dịch
-router.post('/api/payment/status', async (req, res) => {
-  try {
-    const { orderId } = req.body;
-    if (!orderId) return res.status(400).json({ message: 'Missing orderId' });
-
-    const requestId = orderId;
-    const rawSignature =
-      `accessKey=${momoConfig.accessKey}&orderId=${orderId}&partnerCode=${momoConfig.partnerCode}&requestId=${requestId}`;
-
-    const signature = crypto.createHmac('sha256', momoConfig.secretKey).update(rawSignature).digest('hex');
-
-    const requestBody = {
-      partnerCode: momoConfig.partnerCode,
-      requestId,
-      orderId,
-      signature,
-      lang: 'vi',
-    };
-
-    const momoRes = await axios.post(
-      'https://test-payment.momo.vn/v2/gateway/api/query',
-      requestBody,
-      { headers: { 'Content-Type': 'application/json' } }
-    );
-
-    return res.status(200).json({
-      message: 'Trạng thái giao dịch truy vấn thành công',
-      result: momoRes.data
-    });
-  } catch (err) {
-    console.error('❌ Lỗi khi kiểm tra giao dịch:', err.response?.data || err.message);
-    return res.status(500).json({
-      message: 'Lỗi khi truy vấn trạng thái giao dịch',
-      error: err.response?.data || err.message
-    });
-  }
-});
-
 // Redirect kết quả
-
 router.get('/api/payment/callback', async (req, res) => {
   
   try {
@@ -217,7 +176,5 @@ if (campaign.current >= campaign.target) {
     return res.status(500).json({ message: 'Lỗi xử lý callback', error: err.message });
   }
 });
-
-
 
 module.exports = router;

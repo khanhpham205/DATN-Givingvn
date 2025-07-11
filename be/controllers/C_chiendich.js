@@ -1,6 +1,7 @@
 const {removeVietnameseTones} = require('../utils/string')
 const mongoose = require('mongoose')
 const Chiendich = require('../models/M_chiendich')
+const User = require('../models/M_user')
 
 require('dotenv').config()
 
@@ -25,6 +26,11 @@ const getFilePath = (file) => {
 };
 
 const addChienDich = async( req, res )=>{
+    // 401 Thiếu thông tin đầu vào 
+    // 400 Thiếu ảnh bìa
+    // 402 Tên chiến dịch đã tồn tại
+    // 200 Thanh cong
+
     const uploadedFiles = {
         thumbnail: getFilePath(req.files.thumbnail?.[0]),
         fileVolunteer: getFilePath(req.files.fileVolunteer?.[0]),
@@ -32,12 +38,9 @@ const addChienDich = async( req, res )=>{
         filePlan: getFilePath(req.files.filePlan?.[0]),
         file: req.files.file?.map(getFilePath) || []
     };
- 
     if(!uploadedFiles.thumbnail){
         return res.status(400).json({Error:'Vui lòng tải lên ảnh bìa'})
     }
-
-
     const {
         danhmuc,
         name,
@@ -57,7 +60,6 @@ const addChienDich = async( req, res )=>{
         fileID
 
     } = req.body;
-
     const location = {
         provinceId, // mã tỉnh | thành phố dùng để lọc 3 miền
         province,   // tỉnh | thành phố
@@ -66,37 +68,34 @@ const addChienDich = async( req, res )=>{
         detail,     // số nhà, tên đường...   
     }
 
-    if(!name || !desc || !target || !danhmuc || !location || !endDate){
-        return res.status(401).json({Error:'Vui lòng nhập đủ thông tin'})
-    }
-    const fileIds = fileID!=undefined? JSON.parse(fileID) : [];
-    console.log(req.user?._id || req.admin?._id);
-
-    let desctmp;
-    if(desc.length != 0){
-        desctmp = JSON.parse(desc).map(e=>{
-            if(e.type=='audio'|| e.type=='video' ||e.type == "file" || e.type == "image" && String(e.props.url).includes('blob')){
-                const indexfile = fileIds.indexOf(e.props.url)
-                e.props.url = 'filelocal' + uploadedFiles.file[indexfile]
-                console.log(e.props.url);
-            }
-            return e;
-        })
-    }else{
-        desctmp = [
-            {
-                type: 'text',
-                props: {
-                    text: 'Chiến dịch này chưa có mô tả'
-                }
-            }
-        ]
-    } 
-
+    if(!name || !desc || !target || !danhmuc || !location || !endDate) return res.status(401).json({Error:'Vui lòng nhập đủ thông tin'})
+    try {
         const check = await Chiendich.findOne({name})
-        if(check){
-            return res.status(402).json({Error:'Tên chiến dịch đã tồn tại'})
+        if(check) return res.status(402).json({Error:'Tên chiến dịch đã tồn tại'})
+        // console.log(req.user?._id || req.admin?._id);
+
+        const fileIds = fileID!=undefined? JSON.parse(fileID) : [];
+        let desctmp;
+        if(desc.length != 0){
+            desctmp = JSON.parse(desc).map(e=>{
+                if(e.type=='audio'|| e.type=='video' ||e.type == "file" || e.type == "image" && String(e.props.url).includes('blob')){
+                    const indexfile = fileIds.indexOf(e.props.url)
+                    e.props.url = 'filelocal' + uploadedFiles.file[indexfile]
+                    console.log(e.props.url);
+                }
+                return e;
+            })
+        }else{
+            desctmp = [
+                {
+                    type: 'text',
+                    props: {
+                        text: 'Chiến dịch này chưa có mô tả'
+                    }
+                }
+            ]
         }
+
         const newChiendich = new Chiendich({
             _id : req.body._id,
             tacGia : req.user?._id ,
@@ -117,7 +116,7 @@ const addChienDich = async( req, res )=>{
             location,
             endDate
         })
-
+        
         if(req.admin){
             // add thẳng vào ko cần chờ xác nhận ( do admin | admin khu vuc tạo )
             newChiendich.status    = 'inProcess'
@@ -125,7 +124,13 @@ const addChienDich = async( req, res )=>{
             newChiendich.startDate = new Date()
         }
         await newChiendich.save();
-    try {
+
+        if(wallet || deposit){
+            const userdt = await User.findById(req.user._id);
+            userdt.vailableBalance -= deposit;
+            userdt.appBalance -= wallet;
+            await userdt.save()
+        }
 
         return res.status(200).json({})
     } catch (error) {return res.status(500).json({ status: false, error })}
@@ -161,9 +166,13 @@ const acceptChienDich = async( req, res )=>{
         }
         
         if(accept){
-            chiendich.status    = 'isDisbursement';
+            if(chiendich.deposit >= (chiendich.target * 0.3)){
+                chiendich.status    = 'inProcess';
+            }else{
+                chiendich.status    = 'depositWaiting';
+            }
             chiendich.nhanVien  = req.admin._id ;
-            await chiendich.save();   
+            await chiendich.save();
             return res.status(200).json({})
         }
         return res.status(403).json({Error:'Bạn không có quyền duyệt chiến dịch này'});
@@ -196,7 +205,7 @@ const ignoreChienDich = async( req, res )=>{
             return res.status(402).json({Error:'Bạn không thể duyệt chiến dịch ngoài vùng quản lý'})
         }
         if(ignore){
-            chiendich.status    = 'fail';
+            chiendich.status    = 'canceled';
             chiendich.nhanVien  = req.admin._id ;
             await chiendich.save();
             return res.status(200).json({})

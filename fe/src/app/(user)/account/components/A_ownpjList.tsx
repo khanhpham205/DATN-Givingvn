@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 
 import { useAuth } from "@/Authcontext";
-import { View } from "lucide-react";
+import { Bolt, View } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Table } from 'react-bootstrap';
@@ -37,6 +37,7 @@ export default function Account_ownpjList() {
                     <th>Kết thúc ngày</th>
                     <th>Tiền thế chân đang giữ</th>
                     <th>Xem</th>
+                    <th>Quản lý</th>
                 </tr> 
             </thead>
             <tbody>
@@ -48,7 +49,16 @@ export default function Account_ownpjList() {
                             <td>{formatVND(e.current)}</td>
                             <td>{new Date(e.endDate).toLocaleDateString()}</td>
                             <td>{formatVND(e.deposit)}</td>
-                            <td><Link href={`/chiendich/${e._id}`}><View color='black'/></Link></td>
+                            <td>
+                                <Link href={`/chiendich/${e._id}`} className='flex justify-center'>
+                                    <View color='black'/>
+                                </Link>
+                            </td>
+                            <td>
+                                <Link href={`/chiendich/quanly/${e._id}`} className='flex justify-center'>
+                                    <Bolt color='black'/>
+                                </Link>
+                            </td>
                         </tr>
                     </>)
                 }
