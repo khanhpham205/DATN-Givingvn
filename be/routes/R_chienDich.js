@@ -38,7 +38,8 @@ const upload = multer({
 
 
 router.get('/', C_chiendich.getChiendich);
-router.get('/owner', auth, C_chiendich.getChiendich);
+router.get('/owner', auth, C_chiendich.getChiendichbyOwner);
+router.get('/checkowner/:id', auth, C_chiendich.checkIsOwnerOfChiendich);
 router.get('/search', C_chiendich.getChiendichSearch);
 router.get('/:id', C_chiendich.getChiendichById);
 

@@ -11,7 +11,6 @@ require('dotenv').config()
 
 const User = require("../models/M_user");
 const YeuCauKOL = require("../models/M_yeuCauKOL");
-const { log } = require('console');
 
 const genToken = (user) => {
     return jwt.sign(
@@ -94,7 +93,6 @@ const check = async (req, res) => {
         if (req.admin) {
             return res.status(200).json(req.admin)
         }
-        console.log(12);
         if (req.user) {
             const user = await User.findById(req.user.userId)
                 .select('_id name email avatar role flag appBalance availableBalance verification_status phone dob address')
@@ -147,17 +145,17 @@ const changePassword = async (req, res) => {
         return res.status(500).json({ error: "Lỗi máy chủ" });
     }
 };
+
 const GGOauthsuccess = async (req, res) => {
     const user = req.user;
     // Tạo JWT
     const token = genToken(user);
-    return res.redirect(`http://localhost:3000/account?login=true&token=${token}`);
+    return res.redirect(`${process.env.FRONT_END_URL}/account?login=true&token=${token}`);
 }
-
 const FBOauthsuccess = async (req, res) => {
     const user = req.user;
     const token = genToken(user);
-    return res.redirect(`http://localhost:3000/account?login=true&token=${token}`);
+    return res.redirect(`${process.env.FRONT_END_URL}/account?login=true&token=${token}`);
 }
 
 const KYC_check = async (req, res) => {
@@ -297,8 +295,8 @@ const KYC_step3 = async (req, res) => {
 
 
         const result = a.data.liveness
-        console.log(req.user);
-        console.log(result);
+        // console.log(req.user);
+        // console.log(result);
 
         if (Boolean(result.is_live) && result.code == 200) {
             const checkisset = await User.find({ flag: true, info_cccdId: req.user.info_cccdId })
@@ -402,8 +400,6 @@ const getVolunteersByCampaign = async (req, res) => {
         return res.status(500).json({ status: false, message: "Server error" });
     }
 };
-
-
 
 
 

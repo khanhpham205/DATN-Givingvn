@@ -54,7 +54,7 @@ router.get('/login/google'   ,
 router.get('/login/google/cb' ,
     passport.authenticate('google', { failureRedirect: '/' }),
     (req, res, next) => {
-        console.log('User authenticated successfully:', req.user);
+        // console.log('User authenticated successfully:', req.user);
         next();
     },
     

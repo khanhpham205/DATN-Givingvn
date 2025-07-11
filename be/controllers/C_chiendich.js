@@ -1,9 +1,13 @@
+require('dotenv').config()
 const {removeVietnameseTones} = require('../utils/string')
 const mongoose = require('mongoose')
 const Chiendich = require('../models/M_chiendich')
+const Deposit = require('../models/M_depositPayment')
 const User = require('../models/M_user')
+const Volunteer = require("../models/M_volunteer");
+const Quyengop = require("../models/M_quyenGop");
 
-require('dotenv').config()
+
 
 const getdesc = (desc) => {
     if(!desc || desc.length == 0) return [];
@@ -16,14 +20,16 @@ const getdesc = (desc) => {
     )    
     return JSON.stringify(a);
 }
-
-
-
 const getFilePath = (file) => {
     if (!file?.path) return null;
     
     return String(file?.path.replace('public',''));
+
+
+
 };
+
+
 
 const addChienDich = async( req, res )=>{
     // 401 Thiếu thông tin đầu vào 
@@ -123,14 +129,28 @@ const addChienDich = async( req, res )=>{
             newChiendich.nhanVien  = req.admin._id
             newChiendich.startDate = new Date()
         }
-        await newChiendich.save();
 
         if(wallet || deposit){
             const userdt = await User.findById(req.user._id);
             userdt.vailableBalance -= deposit;
             userdt.appBalance -= wallet;
             await userdt.save()
+            newChiendich.wallet = wallet;
+            newChiendich.deposit = deposit;
+            if(deposit) {
+                const newDeposit = new Deposit({
+                    user: req.user._id,
+                    chiendich: newChiendich._id,
+                    amount: deposit,
+                    isAnonymous: false,
+                    status: 'success',
+                    paymentGateway: 'local',
+                    transactionDate: new Date(),
+                });
+                await newDeposit.save()
+            }
         }
+        await newChiendich.save();
 
         return res.status(200).json({})
     } catch (error) {return res.status(500).json({ status: false, error })}
@@ -230,18 +250,58 @@ const getChiendich = async( req, res )=>{
     } catch (error) {return res.status(500).json({ status: false, error })}
 }
 const getChiendichbyOwner = async( req, res )=>{
-    // const chiendich = await Chiendich.find({}).populate('author', 'name avatar').sort({createdAt: -1});
-    const userid = req.user._id || req.admin._id
-    const chiendich = await Chiendich.find({tacGia:userid})
+    
+    const filter = req.admin ? 
+    { nhanVien: req.admin._id }: 
+    { tacGia:  req.user._id };
+    
+    const chiendich = await Chiendich.find(filter)
     .populate('danhmuc')
     .populate('tacGia', '_id name avatar')
-    .populate('nhanVien', '_id name avatar')
+    .populate('nhanVien', '_id name avatar')   
+    .sort({createdAt: -1});
+
     chiendich.map(e=>{
         e.thumbnail = process.env.BASE_URL + e.thumbnail
         return e
     })
     try {
         return res.status(200).json(chiendich);
+    } catch (error) {return res.status(500).json({ status: false, error })}
+}
+const checkIsOwnerOfChiendich = async( req, res )=>{
+    // 403 Bạn không có quyền truy cập chiến dịch này
+    // 404 Chiến dịch không tồn tại
+    // 200 Chiến dịch tồn tại và bạn có quyền truy cập
+
+    const chiendichID = req.params.id;
+    const userid = req.user._id || req.admin._id
+    const type = req.admin? 'local' : 'kol'
+
+    if(!chiendichID) return res.status(404).json({Error:'Chiến dịch không tồn tại'})
+        const chiendich = await Chiendich.findById(chiendichID)
+    .populate('danhmuc')
+    .populate('tacGia', 'name avatar')
+    .populate('nhanVien', 'name avatar')
+    chiendich.thumbnail = process.env.BASE_URL + chiendich.thumbnail
+    chiendich.desc = getdesc(chiendich.desc)
+    
+    const volunteers = await Volunteer.find({chiendich: chiendichID})
+    const donations = await Quyengop.find({chiendich: chiendichID})
+    // console.log(chiendich.tacGia, chiendich.nhanVien);
+    // console.log(req.user);
+    
+    if(!chiendich) return res.status(404).json({Error:'Chiến dịch không tồn tại'})
+
+    if(type == 'kol' && chiendich.tacGia && String(chiendich.tacGia._id) !=  String(userid) ){
+        return res.status(403).json({Error:'Bạn không có quyền truy cập chiến dịch này'})
+    }else if(chiendich.nhanVien && String(chiendich.nhanVien._id) != String(userid)){
+        //local usser (chien dich do nhan vien tao)
+        return res.status(403).json({Error:'Bạn không có quyền truy cập chiến dịch này'})
+    }
+    
+    try {
+        return res.status(200).json({status: true, chiendich, volunteers ,donations});
     } catch (error) {return res.status(500).json({ status: false, error })}
 }
 const getChiendichSearch = async( req, res )=>{
@@ -305,8 +365,6 @@ const getIsProcessChiendich = async( req, res )=>{
     } catch (error) {return res.status(500).json({ status: false, error })}
 }
 
-
-
 const getChiendichById = async( req, res )=>{
     const chiendichID = req.params.id;
     if(!chiendichID){
@@ -343,7 +401,7 @@ module.exports ={
     getChiendichById,
     getChiendichSearch,
     getChiendichbyOwner,
-    
+    checkIsOwnerOfChiendich,
     
     acceptChienDich,
     ignoreChienDich,

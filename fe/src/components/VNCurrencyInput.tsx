@@ -72,7 +72,7 @@ export default function VNDInput({
     };
 
     return (
-        <div className="relative flex items-center">
+        <div className="relative flex items-center" title="Tắt bàn phím tiếng Việt để tránh lỗi ">
             <div className="relative flex items-center w-full">
                 <input
                     type="text"

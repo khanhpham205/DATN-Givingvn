@@ -68,50 +68,29 @@ export default function Chiendichdetail({ params }: Prop) {
         avatar: string;
     }>({ _id: "", name: "", avatar: "" });
 
-    const [isFavorite, setIsFavorite] = useState(false);
     useEffect(() => {
         (async () => {
             // check ng dùng phải chủ chiến dịch ko
             if (localStorage.getItem("JWT")) {
                 try {
-                    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/chiendich/check-owner/${id}`,{
+                    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/chiendich/checkowner/${id}`,{
                             headers: { Authorization: `Bearer ${localStorage.getItem("JWT")}` },
                         }
                     );
                     const data = await res.json();
-                    if (!data) router.push(`/chiendich/${id}`);
+                    // if (!data) router.push(`/chiendich/${id}`);
+                    setChiendich(data.chiendich)
+                    setowner(data.chiendich.tacGia || data.chiendich.nhanVien);
+                    setloaded(true);
+                    setVolunteers(data.volunteers || []);
                 } catch (err) {
                     console.error("Lỗi khi kiểm tra quyền sở hữu:", err);
-                    router.push(`/chiendich/${id}`);
+                    // router.push(`/chiendich/${id}`);
                 }
             }
-
-
-            const data = await axios.get(`${process.env.NEXT_PUBLIC_API_URL}/chiendich/${id}`);
-            setChiendich(data.data);
-            setloaded(true);
-            setowner(data.data.tacGia || data.data.nhanVien);
-            const token = localStorage.getItem("JWT");
-            if (token) {
-                try {
-                    const res = await axios.get(
-                        `${process.env.NEXT_PUBLIC_API_URL}/user/favorite`,
-                        {
-                            headers: { Authorization: `Bearer ${token}` },
-                        }
-                    );
-                    const exists = res.data.some(
-                        (f: any) => f._id === data.data._id
-                    );
-                    setIsFavorite(exists);
-                } catch (err) {
-                    console.error("Lỗi khi kiểm tra yêu thích:", err);
-                }
-            }
-
             // Lấy danh sách tình nguyện viên
-            const res = await axios.get(`${process.env.NEXT_PUBLIC_API_URL}/user/volunteer/${id}`);
-            setVolunteers(res.data.slice(0, 4));
+            // const res = await axios.get(`${process.env.NEXT_PUBLIC_API_URL}/user/volunteer/${id}`);
+            // setVolunteers(res.data.slice(0, 4));
         })();
     }, [id, router]);
 
@@ -120,9 +99,12 @@ export default function Chiendichdetail({ params }: Prop) {
         // hiện amount cho giao diện 
         // khi tạo payment sẽ tính lại số tiền cần thanh toán
         const jwt = localStorage.getItem("JWT");
-        const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/MOMO/deposit/${id}`,{
+        const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/MOMO/deposit`,{
                 method: "POST",
-                headers: { Authorization: `Bearer ${jwt}`}
+                headers: { Authorization: `Bearer ${jwt}`},
+                body: JSON.stringify({
+                    chiendichId: id,
+                }), 
             }
         );
         switch (response.status) {

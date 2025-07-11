@@ -6,7 +6,7 @@ const Chiendich = require("../models/M_chiendich");
 const Quyengop = require("../models/M_quyenGop");
 const { auth } = require("../middlewares/auth");
 
-const paymentController = require("../controllers/C_vnpay");
+const C_thanhtoan = require("../controllers/C_thanhtoan");
 
 const { consoleLogger } = require("vnpay");
 
@@ -190,8 +190,9 @@ router.get("/MOMO/payment/callback", async (req, res) => {
 
 
 
-router.post("/VNPAY/donate", auth, paymentController.Donate);
-// router.get("VNPAY/ipn", paymentController.vnpayIPN);
-router.get("/VNPAY/check-payment-vnpay", paymentController.VNpayReturn);
+router.post("/VNPAY/donate", auth, C_thanhtoan.DonateVNPAY);
+router.get("/VNPAY/check-payment-vnpay", C_thanhtoan.VNpayReturn);
+
+
 
 module.exports = router;
