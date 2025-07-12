@@ -42,6 +42,7 @@ router.get('/owner', auth, C_chiendich.getChiendichbyOwner);
 router.get('/checkowner/:id', auth, C_chiendich.checkIsOwnerOfChiendich);
 router.get('/search', C_chiendich.getChiendichSearch);
 router.get('/:id', C_chiendich.getChiendichById);
+router.get('/quyengop/:id', C_chiendich.getQuyengopChiendichById);
 
 router.post('/add',auth,
     upload.fields([

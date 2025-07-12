@@ -401,6 +401,32 @@ const getChiendichById = async( req, res )=>{
 }
 
 
+
+
+
+
+
+// ________________QuyenGop____________________
+const getQuyengopChiendichById = async( req, res )=>{
+    const chiendichID = req.params.id;
+    if(!chiendichID){
+        return res.status(400).json({Error:'Vui lòng nhập đủ thông tin'})
+    }
+    const quyengop = await Quyengop.find({chiendich: chiendichID,status: 'success'})
+    .populate('user', 'name info_name')
+    
+    // const multiplied = Array.from({ length: 5 }, () => quyengop).flat();
+    
+    try {
+        return res.status(200).json(quyengop)
+    } catch (error) {
+        return res.status(500).json({ status: false, error })
+    }
+}
+
+
+
+
 module.exports ={
     addChienDich,
     getChiendich,
@@ -409,8 +435,15 @@ module.exports ={
     getChiendichSearch,
     getChiendichbyOwner,
     checkIsOwnerOfChiendich,
+
     
     acceptChienDich,
     ignoreChienDich,
+
+    getQuyengopChiendichById,
+    
+    
+    
+    
 
 }

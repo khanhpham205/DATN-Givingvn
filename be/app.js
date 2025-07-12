@@ -9,7 +9,6 @@ const passport = require('./configs/passport');
 
 const session = require('express-session');
 const cors = require('cors');
-const config = require('./configs/config');
 require('dotenv').config()
 // ________________________________
 app.use(cors())
@@ -20,7 +19,6 @@ app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 app.use(express.static(path.join(__dirname, "public")));
 app.use(logger("dev"));
-
 
 app.use(session({ secret: 'secret', resave: false, saveUninitialized: false }));
 app.use(passport.initialize());

@@ -25,14 +25,21 @@ const momoConfig = {
 router.post("/MOMO/donate", auth, C_thanhtoan.DonateMOMO);
 // Redirect kết quả
 router.get("/MOMO/payment/callback", C_thanhtoan.MOMOReturn);
-
 // ___________________VNPAY____________________
 // Tạo thanh toán
 router.post("/VNPAY/donate", auth, C_thanhtoan.DonateVNPAY);
 // Redirect kết quả
 router.get("/VNPAY/check-payment-vnpay", C_thanhtoan.VNpayReturn);
 
+
+
+
+
 // thanh toan tien the chan
+
+router.post("/MOMO/deposit", auth, C_thanhtoan.PayDopositMOMO);
+router.get("/MOMO/depositreturn", C_thanhtoan.PayDopositMOMOReturn);
+
 router.post("/VNPAY/deposit", auth, C_thanhtoan.PayDopositVNPAY);
 router.get("/VNPAY/depositreturn", C_thanhtoan.PayDopositVNPAYReturn);
 

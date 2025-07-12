@@ -9,6 +9,7 @@ import Image from "next/image";
 import { Button } from "@mui/material";
 import Loading from "@/components/loadingPage";
 import VNInput from "@/components/VNCurrencyInput";
+import DonationList from "@/components/DonateList";
 import Blocknotereader from "@/components/blocknotereader";
 import { Bookmark } from "lucide-react";
 import { toast } from "react-toastify";
@@ -212,7 +213,8 @@ export default function Chiendichdetail({ params }: Prop) {
             case 1:
                 return <Blocknotereader content={chiendich?.desc} />;
             case 2:
-                break;
+                return <DonationList id={id} />;
+
             case 3:
                 break;
 

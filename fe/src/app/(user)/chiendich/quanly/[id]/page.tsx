@@ -8,7 +8,7 @@ import { use, useEffect, useState } from "react";
 import Image from "next/image";
 import { Button } from "@mui/material";
 import Loading from "@/components/loadingPage";
-import VNInput from "@/components/VNCurrencyInput";
+import DonationList from "@/components/DonateList";
 import Blocknotereader from "@/components/blocknotereader";
 import { Bookmark } from "lucide-react";
 import { toast } from "react-toastify";
@@ -100,27 +100,20 @@ export default function Chiendichdetail({ params }: Prop) {
     }, [id, router]);
 
     const payDepositMOMO = async () => {
-        const amount = chiendich!.target * 0.3 - chiendich!.deposit;
-        // hiện amount cho giao diện
-        // khi tạo payment sẽ tính lại số tiền cần thanh toán
-        const jwt = localStorage.getItem("JWT");
-        const response = await fetch(
-            `${process.env.NEXT_PUBLIC_API_URL}/MOMO/deposit`,
-            {
-                method: "POST",
-                headers: {
-                    Authorization: `Bearer ${jwt}`,
-                    "Content-Type": "application/json",
-                },
-                body: JSON.stringify({
-                    chiendichId: id,
-                }),
-            }
-        );
+        const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/MOMO/deposit`,{
+            method: "POST",
+            headers: {
+                Authorization: `Bearer ${localStorage.getItem("JWT")}`,
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+                chiendichId: id,
+            }),
+        });
         switch (response.status) {
             case 200:
                 const data = await response.json();
-                window.location.href = data.url;
+                window.location.href = data.payUrl;
                 break;
             case 400:
                 toast.warning("400 error");
@@ -161,7 +154,7 @@ export default function Chiendichdetail({ params }: Prop) {
             case 1:
                 return <Blocknotereader content={chiendich?.desc} />;
             case 2:
-                break;
+                return <DonationList id={id} />;
             case 3:
                 break;
 

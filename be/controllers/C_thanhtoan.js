@@ -52,7 +52,7 @@ const DonateMOMO = async (req, res) => {
     // 402 Chiến dịch không hợp lệ hoặc đã kết thúc
     // 400 Thiếu amount hoặc campaignId
     // 404 Chiến dịch không tồn tại
-    
+
     const { amount, campaignId, paymentCode } = req.body;
     if (!amount || !campaignId)
         return res
@@ -61,19 +61,16 @@ const DonateMOMO = async (req, res) => {
 
     const chiendich = await Chiendich.findById(campaignId);
     if (!chiendich) {
-        return res
-            .status(404)
-            .json({ message: "Chiến dịch không tồn tại" });
-    }else if (chiendich.current >= chiendich.target) {
+        return res.status(404).json({ message: "Chiến dịch không tồn tại" });
+    } else if (chiendich.current >= chiendich.target) {
         return res
             .status(401)
             .json({ message: "Chiến dịch đã đủ số tiền quyên góp" });
-    }else if (chiendich.status != "inProcess") {
-        return res 
+    } else if (chiendich.status != "inProcess") {
+        return res
             .status(402)
             .json({ message: "Chiến dịch không hợp lệ hoặc đã kết thúc" });
     }
-
 
     const orderId = momoConfig.partnerCode + Date.now();
     const requestId = orderId;
@@ -153,10 +150,10 @@ const DonateMOMO = async (req, res) => {
     momoReq.write(requestBody);
     momoReq.end();
 };
-
 const MOMOReturn = async (req, res) => {
     try {
-        const { orderId, amount, extraData, resultCode, signature, ...others } = req.query;
+        const { orderId, amount, extraData, resultCode, signature, ...others } =
+            req.query;
 
         const rawSignature =
             `accessKey=${momoConfig.accessKey}&amount=${amount}&extraData=${extraData}` +
@@ -169,7 +166,8 @@ const MOMOReturn = async (req, res) => {
             .update(rawSignature)
             .digest("hex");
 
-        if (expectedSignature !== signature) return res.status(400).json({ message: "Invalid signature" });
+        if (expectedSignature !== signature)
+            return res.status(400).json({ message: "Invalid signature" });
 
         const donateAmount = parseInt(amount);
         let campaignId = null;
@@ -227,6 +225,180 @@ const MOMOReturn = async (req, res) => {
     }
 };
 
+const PayDopositMOMO = async (req, res) => {
+    const chiendichId = req.body.chiendichId;
+    if (!chiendichId)
+        return res.status(404).json({ message: "Không tìm thấy chiến dịch" });
+
+    const { paymentCode } = req.body;
+    const chiendich = await Chiendich.findById(chiendichId);
+
+    if (!chiendich)
+        return res.status(404).json({ message: "Không tìm thấy chiến dịch" });
+    if (chiendich.deposit >= chiendich.target * 0.3)
+        return res
+            .status(400)
+            .json({ message: "Chiến dịch đã đủ tiền thế chân" });
+
+    const amount = chiendich.target * 0.3 - chiendich.deposit;
+
+    const orderId = momoConfig.partnerCode + Date.now();
+    const orderInfo = "Thanh toán với MoMo";
+
+    const extraData = Buffer.from(
+        JSON.stringify({ chiendichId, userId: req.user._id.toString() })
+    ).toString("base64");
+
+    const rawSignature = [
+        `accessKey=${momoConfig.accessKey}`,
+        `amount=${amount}`,
+        `extraData=${extraData}`,
+        `ipnUrl=${momoConfig.depositReturnUrl}`,
+        `orderId=${orderId}`,
+        `orderInfo=${orderInfo}`,
+        `partnerCode=${momoConfig.partnerCode}`,
+        `redirectUrl=${momoConfig.depositReturnUrl}`,
+        `requestId=${orderId}`,
+        `requestType=${momoConfig.requestType}`,
+    ].join("&");
+
+    const signature = crypto
+        .createHmac("sha256", momoConfig.secretKey)
+        .update(rawSignature)
+        .digest("hex");
+
+    const requestBody = JSON.stringify({
+        partnerName: "GivingVn",
+        storeId: "GivingStore",
+
+        partnerCode: momoConfig.partnerCode,
+        amount: amount.toString(),
+
+        requestId: orderId,
+        orderId,
+        orderInfo,
+        redirectUrl: momoConfig.depositReturnUrl,
+        ipnUrl: momoConfig.depositReturnUrl,
+        lang: "vi",
+        requestType: momoConfig.requestType,
+        autoCapture: true,
+        extraData,
+        orderGroupId: "",
+        signature,
+        ...(paymentCode ? { paymentCode } : {}),
+    });
+
+    const options = {
+        hostname: "test-payment.momo.vn",
+        port: 443,
+        path: "/v2/gateway/api/create",
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "Content-Length": Buffer.byteLength(requestBody),
+        },
+    };
+
+    const momoReq = https.request(options, (momoRes) => {
+        let data = "";
+        momoRes.on("data", (chunk) => (data += chunk));
+        momoRes.on("end", () => {
+            const response = JSON.parse(data);
+            // console.log("✅ MoMo response:", response);
+            res.status(200).json({
+                message: "Request sent successfully",
+                resultCode: response.resultCode,
+                messageFromMoMo: response.message,
+                payUrl: response.payUrl || response.deeplink || null,
+                orderId: response.orderId,
+                requestId: response.requestId,
+                data: response,
+            });
+        });
+    });
+
+    momoReq.on("error", (e) => {
+        console.error("MoMo error:", e.message);
+        res.status(500).json({
+            message: "Lỗi khi gửi yêu cầu MoMo",
+            error: e.message,
+        });
+    });
+    momoReq.write(requestBody);
+    momoReq.end();
+};
+const PayDopositMOMOReturn = async (req, res) => {
+    
+        const { orderId, amount, extraData, resultCode, signature, ...others } =
+            req.query;
+
+        const rawSignature =
+            `accessKey=${momoConfig.accessKey}&amount=${amount}&extraData=${extraData}` +
+            `&message=${others.message}&orderId=${orderId}&orderInfo=${others.orderInfo}&orderType=${others.orderType}` +
+            `&partnerCode=${others.partnerCode}&payType=${others.payType}&requestId=${others.requestId}` +
+            `&responseTime=${others.responseTime}&resultCode=${resultCode}&transId=${others.transId}`;
+
+        const expectedSignature = crypto
+            .createHmac("sha256", momoConfig.secretKey)
+            .update(rawSignature)
+            .digest("hex");
+
+        if (expectedSignature !== signature)
+            return res.status(400).json({ message: "Invalid signature" });
+
+        const extra = JSON.parse(Buffer.from(extraData, "base64").toString());
+        console.log(extra);
+        
+        const { chiendichId, userId } = extra;
+        const existing = await Deposit.findOne({
+            transactionId: others.transId,
+        });
+        if (existing) {
+            return res.redirect(
+                `${config.frontEndUrl}chiendich/quanly/${chiendichId}?success=0`
+            );
+        }
+
+        if (!chiendichId || !userId) {
+            return res
+                .status(400)
+                .json({ message: "Thiếu campaignId hoặc userId" });
+        }
+
+        // Cập nhật chiến dịch
+        const chiendich = await Chiendich.findByIdAndUpdate(
+            chiendichId,
+            { $inc: { deposit: parseInt(amount) } },
+            { new: true }
+        );
+
+        if (chiendich.deposit >= chiendich.target * 0.3) {
+            chiendich.status = "inProcess"; // Cập nhật trạng thái chiến dịch nếu đã đạt mục tiêu
+            await chiendich.save();
+        }
+
+        const depositpay = new Deposit({
+            user: userId,
+            chiendich: chiendichId,
+            amount: parseInt(amount),
+            status: "success",
+            paymentGateway: "momo",
+            transactionId: others.transId,
+            transactionDate: new Date(),
+        });
+        await depositpay.save();
+    try {
+        return res.redirect(
+            `${process.env.FRONT_END_URL}/chiendich/quanly/${chiendichId}?success=${resultCode}`
+        );
+    } catch (err) {
+        return res
+            .status(500)
+            .json({ message: "Lỗi xử lý callback", error: err.message });
+    }
+};
+
+// ____________________VNPAY____________________
 const DonateVNPAY = async (req, res) => {
     try {
         const { amount, content, chiendichId } = req.body;
@@ -276,135 +448,8 @@ const DonateVNPAY = async (req, res) => {
         return res.status(500).json({ message: "Lỗi tạo thanh toán VNPAY" });
     }
 };
-
-const PayDopositVNPAY = async (req, res) => {
-    // 400 Chiến dịch đã đủ tiền thế chân
-
-    const { chiendichId } = req.body;
-    const userId = req.user._id;
-    if (!chiendichId)
-        return res.status(404).json({ message: "Không tìm thấy chiến dịch" });
-
-    try {
-        const chiendich = await Chiendich.findById(chiendichId);
-        // console.log("Chiến dịch:", chiendich);
-
-        if (!chiendich) {
-            return res
-                .status(404)
-                .json({ message: "Không tìm thấy chiến dịch" });
-        }
-        if (chiendich.deposit >= chiendich.target * 0.3)
-            return res.status(400).json({
-                message: "Chiến dịch đã đủ tiền thế chân",
-            });
-        const amount = chiendich.target * 0.3 - chiendich.deposit;
-        // Deposit
-
-        const txnRef = new mongoose.Types.ObjectId().toString();
-        const orderInfo = Buffer.from(
-            JSON.stringify({ userId, chiendichId, amount })
-        ).toString("base64");
-
-        const expire = new Date();
-        expire.setMinutes(expire.getMinutes() + 15);
-
-        const paymentUrl = vnpay.buildPaymentUrl({
-            vnp_Amount: amount,
-            vnp_IpAddr: req.ip || "127.0.0.1",
-            vnp_TxnRef: txnRef,
-            vnp_OrderInfo: orderInfo,
-            vnp_OrderType: ProductCode.Other,
-            vnp_ReturnUrl: config.depositReturnUrl,
-            vnp_Locale: VnpLocale.VN,
-            vnp_CreateDate: dateFormat(new Date()),
-            vnp_ExpireDate: dateFormat(expire),
-        });
-        // console.log(paymentUrl);
-
-        return res.status(201).json({ paymentUrl });
-    } catch (err) {
-        console.error("❌ Lỗi createQR:", err);
-        return res.status(500).json({ message: "Lỗi tạo thanh toán VNPAY" });
-    }
-};
-
-const PayDopositVNPAYReturn = async (req, res) => {
-    const verify = vnpay.verifyReturnUrl(req.query);
-    // console.log("🔍 Kết quả xác thực VNPay Return:", verify);
-    try {
-        const params = { ...req.query };
-        if (!verify.isVerified)
-            return res.redirect(`${config.frontEndUrl}/?success=97`);
-
-        // Tiến hành xử lý giao dịch nếu thành công
-        if (verify.isSuccess) {
-            const decoded = JSON.parse(
-                Buffer.from(params.vnp_OrderInfo, "base64").toString()
-            );
-            const { userId, chiendichId, amount } = decoded;
-
-            const existing = await Deposit.findOne({
-                transactionId: params.vnp_TransactionNo,
-            });
-            if (existing) {
-                console.warn("⚠️ Giao dịch đã được xử lý trước đó.");
-                return res.redirect(
-                    `${config.frontEndUrl}/quanly/chiendich/${chiendichId}?success=0`
-                );
-            }
-
-            const depositpay = new Deposit({
-                user: userId,
-                chiendich: chiendichId,
-                amount: parseInt(amount),
-                status: "success",
-                paymentGateway: "vnpay",
-                transactionId: params.vnp_TransactionNo,
-                transactionDate: new Date(
-                    `${params.vnp_PayDate.slice(
-                        0,
-                        4
-                    )}-${params.vnp_PayDate.slice(
-                        4,
-                        6
-                    )}-${params.vnp_PayDate.slice(
-                        6,
-                        8
-                    )}T${params.vnp_PayDate.slice(
-                        8,
-                        10
-                    )}:${params.vnp_PayDate.slice(
-                        10,
-                        12
-                    )}:${params.vnp_PayDate.slice(12, 14)}+07:00`
-                ),
-            });
-            await depositpay.save();
-            const data = await Chiendich.findByIdAndUpdate(
-                chiendichId,
-                { $inc: { deposit: parseInt(amount) } },
-                { new: true }
-            );
-
-            if (data.deposit >= data.target * 0.3) {
-                data.status = "inProcess"; // Cập nhật trạng thái chiến dịch nếu đã đạt mục tiêu
-                await data.save();
-            }
-            return res.redirect(
-                `${config.frontEndUrl}/chiendich/quanly/${chiendichId}?success=0`
-            );
-        }
-
-        console.warn("❌ Giao dịch thất bại hoặc bị huỷ");
-        return res.redirect(`${config.frontEndUrl}/?success=02`);
-    } catch (err) {
-        return res.redirect(`${config.frontEndUrl}/?success=99`);
-    }
-};
 const VNpayReturn = async (req, res) => {
     const verify = vnpay.verifyReturnUrl(req.query);
-    console.log("🔍 Kết quả xác thực VNPay Return:", verify);
     try {
         const params = { ...req.query };
         if (!verify.isVerified) {
@@ -480,12 +525,141 @@ const VNpayReturn = async (req, res) => {
         return res.redirect(`${config.frontEndUrl}/?success=99`);
     }
 };
+
+const PayDopositVNPAY = async (req, res) => {
+    // 400 Chiến dịch đã đủ tiền thế chân
+
+    const { chiendichId } = req.body;
+    const userId = req.user._id;
+    if (!chiendichId)
+        return res.status(404).json({ message: "Không tìm thấy chiến dịch" });
+
+    try {
+        const chiendich = await Chiendich.findById(chiendichId);
+        // console.log("Chiến dịch:", chiendich);
+
+        if (!chiendich) {
+            return res
+                .status(404)
+                .json({ message: "Không tìm thấy chiến dịch" });
+        }
+        if (chiendich.deposit >= chiendich.target * 0.3)
+            return res.status(400).json({
+                message: "Chiến dịch đã đủ tiền thế chân",
+            });
+
+        const amount = chiendich.target * 0.3 - chiendich.deposit;
+        // Deposit
+
+        const txnRef = new mongoose.Types.ObjectId().toString();
+        const orderInfo = Buffer.from(
+            JSON.stringify({ userId, chiendichId, amount })
+        ).toString("base64");
+
+        const expire = new Date();
+        expire.setMinutes(expire.getMinutes() + 15);
+
+        const paymentUrl = vnpay.buildPaymentUrl({
+            vnp_Amount: amount,
+            vnp_IpAddr: req.ip || "127.0.0.1",
+            vnp_TxnRef: txnRef,
+            vnp_OrderInfo: orderInfo,
+            vnp_OrderType: ProductCode.Other,
+            vnp_ReturnUrl: config.depositReturnUrl,
+            vnp_Locale: VnpLocale.VN,
+            vnp_CreateDate: dateFormat(new Date()),
+            vnp_ExpireDate: dateFormat(expire),
+        });
+        // console.log(paymentUrl);
+
+        return res.status(201).json({ paymentUrl });
+    } catch (err) {
+        console.error("❌ Lỗi createQR:", err);
+        return res.status(500).json({ message: "Lỗi tạo thanh toán VNPAY" });
+    }
+};
+const PayDopositVNPAYReturn = async (req, res) => {
+    const verify = vnpay.verifyReturnUrl(req.query);
+    // console.log("🔍 Kết quả xác thực VNPay Return:", verify);
+    try {
+        const params = { ...req.query };
+        if (!verify.isVerified)
+            return res.redirect(`${config.frontEndUrl}/?success=97`);
+
+        if (verify.isSuccess) {
+            const decoded = JSON.parse(
+                Buffer.from(params.vnp_OrderInfo, "base64").toString()
+            );
+            const { userId, chiendichId, amount } = decoded;
+
+            const existing = await Deposit.findOne({
+                transactionId: params.vnp_TransactionNo,
+            });
+            if (existing) {
+                console.warn("⚠️ Giao dịch đã được xử lý trước đó.");
+                return res.redirect(
+                    `${config.frontEndUrl}chiendich/quanly/${chiendichId}?success=0`
+                );
+            }
+
+            const depositpay = new Deposit({
+                user: userId,
+                chiendich: chiendichId,
+                amount: parseInt(amount),
+                status: "success",
+                paymentGateway: "vnpay",
+                transactionId: params.vnp_TransactionNo,
+                transactionDate: new Date(
+                    `${params.vnp_PayDate.slice(
+                        0,
+                        4
+                    )}-${params.vnp_PayDate.slice(
+                        4,
+                        6
+                    )}-${params.vnp_PayDate.slice(
+                        6,
+                        8
+                    )}T${params.vnp_PayDate.slice(
+                        8,
+                        10
+                    )}:${params.vnp_PayDate.slice(
+                        10,
+                        12
+                    )}:${params.vnp_PayDate.slice(12, 14)}+07:00`
+                ),
+            });
+            await depositpay.save();
+            const data = await Chiendich.findByIdAndUpdate(
+                chiendichId,
+                { $inc: { deposit: parseInt(amount) } },
+                { new: true }
+            );
+
+            if (data.deposit >= data.target * 0.3) {
+                data.status = "inProcess"; // Cập nhật trạng thái chiến dịch nếu đã đạt mục tiêu
+                await data.save();
+            }
+            return res.redirect(
+                `${config.frontEndUrl}/chiendich/quanly/${chiendichId}?success=0`
+            );
+        }
+
+        console.warn("❌ Giao dịch thất bại hoặc bị huỷ");
+        return res.redirect(`${config.frontEndUrl}/?success=02`);
+    } catch (err) {
+        return res.redirect(`${config.frontEndUrl}/?success=99`);
+    }
+};
+
 module.exports = {
     DonateMOMO,
-    DonateVNPAY,
-
-    VNpayReturn,
     MOMOReturn,
+
+    DonateVNPAY,
+    VNpayReturn,
+
+    PayDopositMOMO,
+    PayDopositMOMOReturn,
 
     PayDopositVNPAY,
     PayDopositVNPAYReturn,

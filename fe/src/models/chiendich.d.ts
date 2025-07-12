@@ -50,6 +50,17 @@ interface M_Volunteer {
         avatar?: string;
     }
 }
+interface M_Donation {
+    _id: string;
+    amount: number;
+    transactionDate: string;
+    user: {
+        _id: string;
+        name: string;
+        info_name?: string;
+    }
+}
+
 
 
 interface WardOption {
