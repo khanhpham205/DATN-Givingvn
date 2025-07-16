@@ -44,6 +44,11 @@ router.get('/search', C_chiendich.getChiendichSearch);
 router.get('/:id', C_chiendich.getChiendichById);
 router.get('/quyengop/:id', C_chiendich.getQuyengopChiendichById);
 
+router.post('/hangmucchitieu/add/:id', auth, C_chiendich.addHangMucChiTieu)
+router.get('/hangmucchitieu/:id', auth, C_chiendich.getHangMucChiTieu)
+
+
+
 router.post('/add',auth,
     upload.fields([
     { name: 'thumbnail', maxCount: 1 },
@@ -54,6 +59,7 @@ router.post('/add',auth,
     ]),
     C_chiendich.addChienDich
 );
+
 router.post("/accept/:id", auth, C_chiendich.acceptChienDich);
 router.post("/ignore/:id", auth, C_chiendich.ignoreChienDich);
 

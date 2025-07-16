@@ -2,51 +2,24 @@
 import { useEffect, useState } from "react";
 import Table from "react-bootstrap/Table";
 
-const PAGE_BUFFER_START = 3; // luôn show 1,2,3
-const PAGE_BUFFER_END = 2; // luôn show cuối‑1, cuối
-const PAGE_WINDOW_AROUND = 2; // ±2 quanh trang hiện tại
-
-const getpanate = (page: number, totalPages: number) => {
-    const itemsPerPage = 1;
-    const a =
-        page == 1
-            ? [1, 2, 3, 4, 5, 6, 7]
-            : [
-                  page - 2,
-                  page - 1,
-                  page,
-                  page + 1,
-                  page + 2,
-                  page + 3,
-                  "...",
-                  totalPages,
-              ];
-
-    return [1, totalPages];
-};
-
 type PageItem = number | "...";
 
 function getPaginate(page: number, totalPages: number): PageItem[] {
-  /* --- Tổng trang < 8: show hết --- */
   if (totalPages <= 8) {
     return Array.from({ length: totalPages }, (_, i) => i + 1);
   }
 
-  /* --- 1) Đoạn đầu (page ≤ 4) -> 1‑7 + last --- */
   if (page <= 4) {
     const head = [1, 2, 3, 4, 5, 6, 7];          // 7 nút
     return [...head, "...", totalPages];         // 7 + 1 = 8 số
   }
 
-  /* --- 2) Đoạn cuối (page ≥ totalPages‑3) -> first + 7 số cuối --- */
   if (page >= totalPages - 3) {
     const tailStart = totalPages - 6;            // 7 số cuối
     const tail = Array.from({ length: 7 }, (_, i) => tailStart + i);
     return [1, "...", ...tail];                  // 1 + 7 = 8 số
   }
 
-  /* --- 3) Ở giữa -> first + 6 số (page‑3 .. page+2) + last --- */
   const windowStart = page - 3;                  // lấy 6 số: page‑3 .. page+2
   const window = Array.from({ length: 6 }, (_, i) => windowStart + i); // 6 nút
   return [1,  ...window, "...", totalPages]; // 1 + 6 + 1 = 8 số
@@ -56,13 +29,14 @@ export default function DonateList({ id }: { id: string }) {
     const [donateList, setDonateList] = useState<M_Donation[]>([]);
     const [page, setPage] = useState(1);
 
-    const itemsPerPage = 10;
+    const itemsPerPage = 11;
     const totalPages = Math.max(1, Math.ceil(donateList.length / itemsPerPage));
     const sliceStart = (page - 1) * itemsPerPage;
     const currentPageItems = donateList.slice(
         sliceStart,
         sliceStart + itemsPerPage
     );
+    
     const visiblePages = getPaginate(page, totalPages);
 
     /* ------------- data fetch ------------- */
@@ -79,17 +53,12 @@ export default function DonateList({ id }: { id: string }) {
             } catch (e) {
                 console.error(e);
             }
-        })();
+        })();        
     }, [id]);
     
     return (
         <div className="fullcol">
-            {donateList.length === 0 ? (
-                <div className="flex justify-center">
-                    <h4>Chiến dịch chưa có lượt ủng hộ nào</h4>
-                </div>
-            ) : (
-                <>
+            {donateList ? <>
                     <Table bordered hover>
                         <thead>
                             <tr>
@@ -162,8 +131,11 @@ export default function DonateList({ id }: { id: string }) {
                         </div>
                     </div>
                     }
-                </>
-            )}
+                </>:
+                <div className="flex justify-center">
+                    <h4>Chiến dịch chưa có lượt ủng hộ nào</h4>
+                </div>
+            }
         </div>
     );
 }

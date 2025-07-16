@@ -214,12 +214,10 @@ export default function Chiendichdetail({ params }: Prop) {
                 return <Blocknotereader content={chiendich?.desc} />;
             case 2:
                 return <DonationList id={id} />;
-
             case 3:
-                break;
-
+                return <div className="fullcol">bao cao </div>
             default:
-                break;
+                return <Blocknotereader content={chiendich?.desc} />;
         }
     };
 
@@ -563,7 +561,13 @@ export default function Chiendichdetail({ params }: Prop) {
                             timeVariance={300}
                         />
                     </div>
-                    {Render()}
+                    
+                    
+                    <div className={`${tab === 1 ? "" : "hidden"} fullcol`}><Blocknotereader content={chiendich?.desc} /></div>
+                    <div className={`${tab === 2 ? "" : "hidden"} fullcol`}><DonationList id={id} /></div>
+
+
+
                     <Dialog
                         open={openDialog}
                         onClose={() => setOpenDialog(false)}

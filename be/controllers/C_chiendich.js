@@ -1,7 +1,9 @@
 require('dotenv').config()
 const {removeVietnameseTones} = require('../utils/string')
 const mongoose = require('mongoose')
+
 const Chiendich = require('../models/M_chiendich')
+const HangMucChiTieu = require('../models/M_HangMucChiTieu')
 const Deposit = require('../models/M_depositPayment')
 const User = require('../models/M_user')
 const Volunteer = require("../models/M_volunteer");
@@ -28,7 +30,6 @@ const getFilePath = (file) => {
 
 
 };
-
 
 
 const addChienDich = async( req, res )=>{
@@ -404,6 +405,77 @@ const getChiendichById = async( req, res )=>{
 
 
 
+const addHangMucChiTieu =  async( req, res )=>{
+    // 400 Thiếu thông tin input
+    // 404 Ko tìm thấy chiến dịch
+    // 401 Bạn không có quyền truy cập, chỉnh sửa chiến dịch này
+
+
+    const id = req.params.id
+    const {
+        title,
+        price,
+        quantity,
+        detail
+    } = req.body
+
+
+    if(!title || !price || !quantity || !detail || price < 0  || quantity < 0 || !id){
+        return res.status(400).json({Error:'Vui lòng nhập thông tin đầy đủ, chính xác'})
+    }
+    try {
+
+        const chiendich = await Chiendich.findById(id)
+        const userdt = String(req.user._id) || String(req.admin._id)
+        if(!chiendich) return res.status(404).json({Error:'Không tìm thấy chiến dịch'})
+
+        // console.log(String(chiendich.nhanVien) != userdt && String(chiendich.tacGia) != userdt );
+        
+        if(String(chiendich.nhanVien) != userdt && String(chiendich.tacGia) != userdt ){
+            return res.status(401).json({Error:'Bạn không có quyền truy cập, chỉnh sửa chiến dịch này'})
+        }
+
+        const newhangmucchitieu = new HangMucChiTieu({
+            title,
+            chienDich:id,
+            price,
+            quantity,
+            detail
+        })
+        await newhangmucchitieu.save()
+
+        return res.status(200).json({})               
+    } catch (error) {return res.status(500).json({ status: false, error })}
+}
+const getHangMucChiTieu =  async( req, res )=>{
+    // 400 Thiếu thông tin input
+    // 404 Ko tìm thấy chiến dịch
+    // 401 Bạn không có quyền truy cập, chỉnh sửa chiến dịch này
+
+
+    const id = req.params.id
+
+    if(!id){
+        return res.status(400).json({Error:'Vui lòng nhập thông tin đầy đủ, chính xác'})
+    }
+    try {
+        const chiendich = await Chiendich.findById(id)
+        const userdt = String(req.user._id) || String(req.admin._id)
+        if(!chiendich) return res.status(404).json({Error:'Không tìm thấy chiến dịch'})
+
+        // console.log(String(chiendich.nhanVien) != userdt && String(chiendich.tacGia) != userdt );
+        
+        if(String(chiendich.nhanVien) != userdt && String(chiendich.tacGia) != userdt ){
+            return res.status(401).json({Error:'Bạn không có quyền truy cập, chỉnh sửa chiến dịch này'})
+        }
+
+        const data = await HangMucChiTieu.find({chienDich:id})
+        
+
+        return res.status(200).json({data})               
+    } catch (error) {return res.status(500).json({ status: false, error })}
+}
+
 
 
 // ________________QuyenGop____________________
@@ -415,7 +487,7 @@ const getQuyengopChiendichById = async( req, res )=>{
     const quyengop = await Quyengop.find({chiendich: chiendichID,status: 'success'})
     .populate('user', 'name info_name')
     
-    // const multiplied = Array.from({ length: 5 }, () => quyengop).flat();
+    // const multiplied = Array.from({ length: 25 }, () => quyengop).flat();
     
     try {
         return res.status(200).json(quyengop)
@@ -423,8 +495,6 @@ const getQuyengopChiendichById = async( req, res )=>{
         return res.status(500).json({ status: false, error })
     }
 }
-
-
 
 
 module.exports ={
@@ -442,7 +512,8 @@ module.exports ={
 
     getQuyengopChiendichById,
     
-    
+    addHangMucChiTieu,
+    getHangMucChiTieu
     
     
 

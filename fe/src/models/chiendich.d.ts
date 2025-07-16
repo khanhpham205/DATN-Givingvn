@@ -60,6 +60,15 @@ interface M_Donation {
         info_name?: string;
     }
 }
+interface M_HangMucChiTieu {
+    _id: string;
+    title: string;
+    price: number;
+    quantity: number;
+    total: number;
+    chienDich: string;
+
+}
 
 
 
