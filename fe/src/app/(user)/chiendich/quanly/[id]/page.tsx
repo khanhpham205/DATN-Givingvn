@@ -63,6 +63,9 @@ export default function Chiendichdetail({ params }: Prop) {
     // const { user } = useAuth();
     const [tab, settab] = useState<number>(1);
 
+const [openDisbursement, setOpenDisbursement] = useState(false);
+
+
     const [openDialog, setOpenDialog] = useState(false);
     const [dialogContent, setDialogContent] = useState<React.ReactNode>(null);
     const [volunteers, setVolunteers] = useState<M_Volunteer[]>([]);
@@ -105,6 +108,99 @@ export default function Chiendichdetail({ params }: Prop) {
             // setVolunteers(res.data.slice(0, 4));
         })(); 
     }, [id, router]);
+const handleDisbursePhase = async (phase: number) => {
+  let amount = 0;
+  let title = "";
+  let note = "";
+  const token = localStorage.getItem("JWT");
+
+  if (!token) {
+    toast.error("Bạn chưa đăng nhập");
+    return;
+  }
+
+  if (phase === 1) {
+    try {
+      const res = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL}/chiendich/hangmucchitieu/${id}`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+        }
+      );
+
+      const result = await res.json();
+      const items = result?.data || [];
+
+      if (!items || items.length === 0) {
+        toast.warning("Chưa có hạng mục chi tiêu nào!");
+        return;
+      }
+
+      amount = items.reduce((sum: number, item: any) => {
+        const price = Number(item.price || 0);
+        const quantity = Number(item.quantity || 0);
+        return sum + price * quantity;
+      }, 0);
+
+      title = "Giải ngân hạng mục chi tiêu";
+      note = "Mua sắm, chuẩn bị vật phẩm từ thiện";
+
+    } catch (err) {
+      console.error("❌ Lỗi lấy hạng mục chi tiêu:", err);
+      toast.error("Không thể lấy dữ liệu hạng mục");
+      return;
+    }
+  } else if (phase === 2) {
+    amount = 2000000;
+    title = "Giải ngân chi phí thực hiện";
+    note = "Chi phí đi lại, vận chuyển, hỗ trợ nhân lực";
+  } else if (phase === 3) {
+    amount = 1000000;
+    title = "Giải ngân chi phí phát sinh";
+    note = "Chi phí ngoài dự kiến như hỏng xe, phát sinh thực địa";
+  }
+
+  // Validate trước khi gửi
+  if (!title || isNaN(amount) || amount <= 0) {
+    toast.error("Thiếu thông tin title hoặc amount không hợp lệ");
+    return;
+  }
+
+  // ✅ Gửi request giải ngân
+  try {
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/chiendich/disburse`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        chiendichId: id,
+        phase,
+        title,
+        amount,
+        note,
+      }),
+    });
+
+    const result = await res.json();
+
+    if (res.ok) {
+      toast.success(`✅ Giải ngân giai đoạn ${phase} thành công!`);
+      setOpenDisbursement(false); // Đóng modal nếu có
+    } else {
+      toast.warning(result.message || "Có lỗi xảy ra khi giải ngân");
+    }
+  } catch (error) {
+    console.error("❌ Gửi yêu cầu giải ngân lỗi:", error);
+    toast.error("Lỗi server khi gửi yêu cầu");
+  }
+};
+
+
 
     const payDepositMOMO = async () => {
         const response = await fetch(
@@ -181,6 +277,7 @@ export default function Chiendichdetail({ params }: Prop) {
             window.history.replaceState({}, document.title, url.toString());
         }
     }, [id, router]);
+
 
     return (
         <>
@@ -264,6 +361,16 @@ export default function Chiendichdetail({ params }: Prop) {
                                     </h5>
                                 </div>
                             </div>
+                            {chiendich.status === "isDisbursement" && (
+    <div className="flex flex-col gap-2 mt-2">
+        <Button
+            variant="contained"
+            onClick={() => setOpenDisbursement(true)}
+        >
+            Giải ngân
+        </Button>
+    </div>
+)}
                         </div>
 
                         {/* thong tin chi tiet du an */}
@@ -418,6 +525,37 @@ export default function Chiendichdetail({ params }: Prop) {
                     </div>
                 </div>
             )}
+
+{openDisbursement && (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50"
+        onClick={() => setOpenDisbursement(false)}
+    >
+        <div className="bg-white rounded-lg p-6 w-[90%] max-w-md shadow-lg"
+            onClick={(e) => e.stopPropagation()}
+        >
+            <h3 className="text-lg font-semibold mb-4">Chọn giai đoạn giải ngân</h3>
+            <div className="flex flex-col gap-2">
+                {[1, 2, 3].map((phase) => (
+                    <Button
+                        key={phase}
+                        variant="outlined"
+                        onClick={() => handleDisbursePhase(phase)}
+                    >
+                        Giải ngân Giai đoạn {phase}
+                    </Button>
+                ))}
+                <Button
+                    variant="text"
+                    color="error"
+                    onClick={() => setOpenDisbursement(false)}
+                >
+                    Hủy
+                </Button>
+            </div>
+        </div>
+    </div>
+)}
+
         </>
     );
 }

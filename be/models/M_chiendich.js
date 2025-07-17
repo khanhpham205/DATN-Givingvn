@@ -1,6 +1,22 @@
 const {removeVietnameseTones} = require('../utils/string')
 const mongoose = require("mongoose");
 
+const disbursementSchema = new mongoose.Schema({
+  phase1: { type: Boolean, default: false }, // Giai đoạn 1 - Mua sắm
+  phase2: { type: Boolean, default: false }, // Giai đoạn 2 - Thực hiện
+  phase3: { type: Boolean, default: false }, // Giai đoạn 3 - Phát sinh
+
+  detail: [
+    {
+      phase: { type: Number, enum: [1, 2, 3], required: true },
+      title: { type: String, required: true },
+      amount: { type: Number, required: true },
+      note: { type: String },
+      date: { type: Date, default: Date.now },
+    },
+  ],
+});
+
 // const MA_MIEN_BAC = [
 //   "01", "02", "04", "06", "08", "10", "11", "12", "14", "15", "17",
 //   "19", "20", "22", "24", "25", "26", "27", "30", "31", "33", "34",
@@ -43,6 +59,11 @@ const ChiendichSchema = new mongoose.Schema({
 
     thumbnail: { type: String, required: true }, //ảnh bìa chiến dịch
 
+     disbursement: {
+    type: disbursementSchema,
+    default: () => ({}),
+  },
+
     status: {
         type: String,
         default: "pending",
@@ -71,6 +92,8 @@ const ChiendichSchema = new mongoose.Schema({
         collection: 'chienDich'
 }
 );
+
+
 
 
 ChiendichSchema.pre("save", function (next) {

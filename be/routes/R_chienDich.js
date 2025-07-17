@@ -8,6 +8,7 @@ const fs = require('fs');
 
 const { auth, ckKOL, ckAdminlvl1, ckCanAddCD } = require('../middlewares/auth')
 const C_chiendich = require('../controllers/C_chiendich');
+const { disburseChiendich } = require('../controllers/C_chiendich');
 
 const storage = multer.diskStorage({
     destination: function (req, file, cb) {
@@ -43,6 +44,9 @@ router.get('/checkowner/:id', auth, C_chiendich.checkIsOwnerOfChiendich);
 router.get('/search', C_chiendich.getChiendichSearch);
 router.get('/:id', C_chiendich.getChiendichById);
 router.get('/quyengop/:id', C_chiendich.getQuyengopChiendichById);
+
+
+router.post("/disburse", auth, C_chiendich.disburseChiendich);
 
 router.post('/hangmucchitieu/add/:id', auth, C_chiendich.addHangMucChiTieu)
 router.get('/hangmucchitieu/:id', auth, C_chiendich.getHangMucChiTieu)

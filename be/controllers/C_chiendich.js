@@ -61,7 +61,7 @@ const addChienDich = async( req, res )=>{
         ward,
         detail,
 
-        deposit,
+        deposit,    
         wallet,
 
         fileID
@@ -111,7 +111,7 @@ const addChienDich = async( req, res )=>{
             desc: JSON.stringify(desctmp),
             target,
 
-            wallet: current ,
+            wallet: wallet ,
             deposit: deposit ,
 
             file_Recipient: uploadedFiles.fileVolunteer,
@@ -496,6 +496,103 @@ const getQuyengopChiendichById = async( req, res )=>{
     }
 }
 
+const disburseChiendich = async (req, res) => {
+    const { chiendichId, phase, title: inputTitle, amount: inputAmount, note: inputNote } = req.body;
+    const userId = req.user?._id || req.admin?._id;
+
+    if (!chiendichId || ![1, 2, 3].includes(phase)) {
+        return res.status(400).json({ message: "Thiếu thông tin hoặc giai đoạn không hợp lệ" });
+    }
+
+    try {
+        const chiendich = await Chiendich.findById(chiendichId);
+        if (!chiendich) return res.status(404).json({ message: "Không tìm thấy chiến dịch" });
+
+        const isOwner =
+            (chiendich.tacGia && String(chiendich.tacGia) === String(userId)) ||
+            (chiendich.nhanVien && String(chiendich.nhanVien) === String(userId));
+        if (!isOwner) return res.status(403).json({ message: "Không có quyền giải ngân" });
+
+        if (!chiendich.disbursement) {
+            chiendich.disbursement = { phase1: false, phase2: false, phase3: false, detail: [] };
+        }
+        if (!Array.isArray(chiendich.disbursement.detail)) {
+            chiendich.disbursement.detail = [];
+        }
+
+        if (chiendich.disbursement[`phase${phase}`]) {
+            return res.status(400).json({ message: `Giai đoạn ${phase} đã được giải ngân trước đó` });
+        }
+
+        let amount = inputAmount;
+        let title = inputTitle;
+        let note = inputNote;
+
+        if (phase === 1) {
+            // 👉 Lấy hạng mục chi tiêu
+            const hangMuc = await HangMucChiTieu.find({ chienDich: chiendichId });
+            if (!hangMuc.length) {
+                return res.status(400).json({ message: "Không có hạng mục chi tiêu để giải ngân" });
+            }
+
+            amount = 0;
+            let noteChiTiet = "";
+
+            hangMuc.forEach(item => {
+                const itemTotal = item.price * item.quantity;
+                amount += itemTotal;
+                noteChiTiet += `• ${item.title} | Giá: ${item.price.toLocaleString()} | SL: ${item.quantity} | Tổng: ${itemTotal.toLocaleString()}\n`;
+            });
+
+            noteChiTiet += `Tổng cộng: ${amount.toLocaleString()}`;
+
+            title = "Giải ngân hạng mục chi tiêu";
+            note = noteChiTiet;
+        } else {
+            // Giai đoạn 2 và 3 yêu cầu người dùng nhập đủ
+            if (typeof inputTitle !== "string" || inputTitle.trim() === "") {
+                return res.status(400).json({ message: "Thiếu hoặc sai title" });
+            }
+            if (typeof inputAmount !== "number" || isNaN(inputAmount) || inputAmount < 0) {
+                return res.status(400).json({ message: "Amount không hợp lệ" });
+            }
+        }
+
+        // Kiểm tra phase trước đó
+        if (phase === 2 && !chiendich.disbursement.phase1) {
+            return res.status(400).json({ message: "Chưa giải ngân giai đoạn 1" });
+        }
+        if (phase === 3 && !chiendich.disbursement.phase2) {
+            return res.status(400).json({ message: "Chưa giải ngân giai đoạn 2" });
+        }
+
+        // Cập nhật
+        chiendich.disbursement[`phase${phase}`] = true;
+        chiendich.disbursement.detail.push({
+            phase,
+            title: title.trim(),
+            amount,
+            note: note?.trim() || "",
+            date: new Date(),
+        });
+
+        await chiendich.save();
+
+        return res.status(200).json({ message: `Giải ngân giai đoạn ${phase} thành công` });
+    } catch (err) {
+        console.error("❌ Lỗi khi giải ngân:", err);
+        return res.status(500).json({ message: "Lỗi server khi giải ngân" });
+    }
+};
+
+
+
+
+
+
+
+
+
 
 module.exports ={
     addChienDich,
@@ -506,6 +603,7 @@ module.exports ={
     getChiendichbyOwner,
     checkIsOwnerOfChiendich,
 
+    disburseChiendich,
     
     acceptChienDich,
     ignoreChienDich,
