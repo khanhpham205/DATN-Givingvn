@@ -47,6 +47,9 @@ const vnpay = new VNPay({
     loggerFn: ignoreLogger,
 });
 
+
+
+
 const DonateMOMO = async (req, res) => {
     // 401 Chiến dịch đã đủ tiền quyên góp
     // 402 Chiến dịch không hợp lệ hoặc đã kết thúc
@@ -69,7 +72,7 @@ const DonateMOMO = async (req, res) => {
     } else if (chiendich.status != "inProcess") {
         return res
             .status(402)
-            .json({ message: "Chiến dịch không hợp lệ hoặc đã kết thúc" });
+            .json({ message: "Chiến dịch đang không trong trạng thái kêu gọi" });
     }
 
     const orderId = momoConfig.partnerCode + Date.now();
@@ -190,14 +193,13 @@ const MOMOReturn = async (req, res) => {
             { new: true }
         );
 
-        if (campaign.current >= campaign.target) {
-            campaign.status = "isDisbursement";
-            await campaign.save();
-            console.log("✅ Chiến dịch đã hoàn thành!");
-        }
-
         if (!campaign) {
             console.warn("⚠️ Không tìm thấy chiến dịch với ID:", campaignId);
+        }
+
+        if (campaign.current >= campaign.target) {
+            campaign.status = "waitDisbursement1";
+            await campaign.save();
         }
 
         // Lưu quyên góp
@@ -398,6 +400,9 @@ const PayDopositMOMOReturn = async (req, res) => {
     }
 };
 
+
+
+
 // ____________________VNPAY____________________
 const DonateVNPAY = async (req, res) => {
     try {
@@ -409,6 +414,11 @@ const DonateVNPAY = async (req, res) => {
             return res
                 .status(404)
                 .json({ message: "Chiến dịch không tồn tại" });
+        }
+        if (chiendich.status != 'inProcess') {
+            return res
+                .status(401)
+                .json({ message: "Chiến dịch đang không trong trạng thái kêu gọi" });
         }
 
         // ✅ B2: Kiểm tra đã đủ tiền chưa
@@ -450,6 +460,8 @@ const DonateVNPAY = async (req, res) => {
 };
 const VNpayReturn = async (req, res) => {
     const verify = vnpay.verifyReturnUrl(req.query);
+    console.log(verify);
+    
     try {
         const params = { ...req.query };
         if (!verify.isVerified) {
@@ -510,7 +522,7 @@ const VNpayReturn = async (req, res) => {
             );
 
             if (data.current >= data.target) {
-                data.status = "isDisbursement"; // Cập nhật trạng thái chiến dịch nếu đã đạt mục tiêu
+                data.status = "waitDisbursement1"; // Cập nhật trạng thái chiến dịch nếu đã đạt mục tiêu
                 await data.save();
             }
             return res.redirect(

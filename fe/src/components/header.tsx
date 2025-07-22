@@ -8,10 +8,8 @@ import Image from "next/image";
 import './style/header.css'
 import { useEffect, useState } from "react";
 import { Dock, Search, SendIcon, Wallet } from "lucide-react";
-import { Button } from "@mui/material";
 import Dropdown from 'react-bootstrap/Dropdown';
 import CardSearch from '@/components/cardforsearch';
-import { m } from "framer-motion";
 
 const rolecanadd = [
     "kol",

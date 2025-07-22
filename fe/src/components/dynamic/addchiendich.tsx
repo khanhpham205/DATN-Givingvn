@@ -61,13 +61,17 @@ export default function AddCampaignPage() {
 
     //input info stage
     const [name, setname] = useState("");
+
     const [amount, setamount] = useState<string>("1.000.000");
+    const [wallet, setwallet] = useState<string>("0");
+    const [deposit, setdeposit] = useState<string>("0");
+    
+    const total = Number(parseInt(wallet.replace(/\./g, ""), 10)) + Number(parseInt(amount.replace(/\./g, ""), 10))
+
     const [img, setimg] = useState<File | null>(null);
     const [danhmuc, setdanhmuc] = useState<string>("");
     const [endDate, setendDate] = useState<string>("");
 
-    const [wallet, setwallet] = useState<string>("0");
-    const [deposit, setdeposit] = useState<string>("0");
 
     const [fileVolunteer, setfileVolunteer] = useState<File | null>(null);
     const [fileRecipient, setfileRecipient] = useState<File | null>(null);
@@ -105,11 +109,7 @@ export default function AddCampaignPage() {
             : 0
     );
     const bardeposit = Math.round(
-        deposit
-            ? (parseInt(deposit.replace(/\./g, ""), 10) /
-                  (parseInt(amount.replace(/\./g, ""), 10) * 0.3)) *
-                  100
-            : 0
+        deposit ? (parseInt(deposit.replace(/\./g, ""), 10) / (total * 0.3)) * 100 : 0
     );
 
     const handleSubmit = async () => {
@@ -248,11 +248,9 @@ export default function AddCampaignPage() {
         );
         if (
             (parseInt(deposit.replace(/\./g, "")) || 0) >
-            parseInt(amount.replace(/\./g, "")) * 0.3
+            total * 0.3
         ) {
-            setdeposit(
-                (parseInt(amount.replace(/\./g, "")) * 0.3)
-                    .toLocaleString("vi", {
+            setdeposit((total * 0.3).toLocaleString("vi", {
                         style: "currency",
                         currency: "VND",
                     })
@@ -475,11 +473,138 @@ export default function AddCampaignPage() {
                         accept=".xlsx,.xls,.doc,.docx,.pdf"
                     />
                 </div>
+                
+                {/* user balance */}
+                {!!user && (user.appBalance > 0 || user.availableBalance > 0) && 
+                    <div className="col-span-4  bg-gray-200 flex h-full items-center rounded px-3 py-1">
+                        <Image
+                            className="rounded-full m-2"
+                            src={user.avatar}
+                            alt="useravatar"
+                            height={100}
+                            width={100}
+                        />
+                        <div className="w-full ">
+                            <h5>{user.name}</h5>
+
+                            <div className="flex flex-col justify-start items-start ml-1 ">
+                                <p className=" select-text whitespace-nowrap text-green-700 flex justify-center items-center">
+                                    <Wallet />{" "}
+                                    {availableBalancetmp
+                                        .toLocaleString("vi", {
+                                            style: "currency",
+                                            currency: "VND",
+                                        })
+                                        .replace("₫", "VND")}
+                                </p>
+                                <p className="text-gray-500 select-text flex justify-center items-center">
+                                    <Dock />{" "}
+                                    {appBalancetmp
+                                        .toLocaleString("vi", {
+                                            style: "currency",
+                                            currency: "VND",
+                                        })
+                                        .replace("₫", "VND")}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                }
+
+                {/* tien the chan */}
+                {!!user?.availableBalance && (
+                    <div className="col-span-4 relative">
+
+                        <label htmlFor="">Tiền thế chân: </label>
+
+                        <VNInput
+                            max={ user.availableBalance > (total * 0.3) ? user.availableBalance : total * 0.3 }
+                            min={0}
+                            step={1000000}
+                            value={deposit}
+                            onChange={setdeposit}
+                        />
+
+                        <div className="h-3 w-full mt-1 bg-gray-200 rounded-full flex overflow-hidden ">
+                            <div
+                                className="bg-blue-400 h-full rounded"
+                                style={{ width: `${bardeposit}%` }}
+                            ></div>
+                            <p className="pl-1 text-xs h-full flex justify-center items-center">
+                                {bardeposit}%   
+                            </p>
+                        </div>
+                        <div className="flex justify-between">
+                            <p>{deposit || 0}đ</p>
+                            <p>
+                                {(total * 0.3)
+                                    .toLocaleString("vi", {
+                                        style: "currency",
+                                        currency: "VND",
+                                    })
+                                    .replace("₫", "")}
+                                đ
+                            </p>
+                        </div>
+                        <p className=" !justify-start">
+                            Bạn cần chuyển thêm:{" "}
+                            {(total * 0.3 - (parseInt(deposit.replace(/\./g, "")) || 0))
+                                .toLocaleString("vi", {
+                                    style: "currency",
+                                    currency: "VND",
+                                })
+                                .replace("₫", "")}
+                            đ
+                        </p>
+                    </div>
+                )}
+
+                {/* tien hien co cua chien dich */}
+                {!!user?.appBalance && (
+                    <div className="col-span-4 self-start">
+                        <label> Số tiền hiện có cho chiến dịch: </label>
+                        {/* <VNInput
+                            max={
+                                user?.appBalance >
+                                parseInt(amount.replace(/\./g, ""))
+                                    ? parseInt(amount.replace(/\./g, ""))
+                                    : user?.appBalance
+                            }
+                            min={0}
+                            step={1000000}
+                            value={wallet}
+                            onChange={setwallet}
+                        /> */}
+                        <VNInput
+                            min={0}
+                            max={user.appBalance}
+                            step={1000000}
+                            value={wallet}
+                            onChange={setwallet}
+                        />
+                        {/* <div className="bg-gray-200 h-3 mt-1 rounded flex overflow-hidden">
+                            <div
+                                className="bg-blue-400 h-full rounded "
+                                style={{
+                                    width: `${bar}%`,
+                                }}
+                            ></div>
+                            <p className="pl-1 items-center text-xs h-full flex justify-center">
+                                {bar}%
+                            </p>
+                        </div> */}
+                        {/* <div className="flex justify-between">
+                            <p>{wallet || 0}đ</p>
+                            <p>{amount}đ</p>
+                        </div> */}
+                    </div>
+                )}
+
 
                 {/* preview địa chỉ */}
                 <div className="col-span-12 text-bold border-b-1">
                     <h5 className="flex gap-2">
-                        Địa chỉ:
+                        Địa chỉ thực hiện chiến dịch:
                         <p className="font-thin">
                             {!!detail && detail + ", "}
                             {!!ward && ward + ", "}
@@ -588,135 +713,7 @@ export default function AddCampaignPage() {
                     {editor && <BlockNoteView editor={editor} />}
                 </div>
 
-                {/* user balance */}
-                {!!user && (user.appBalance > 0 || user.availableBalance > 0) && 
-                    <div className="col-span-4  bg-gray-200 flex h-full items-center rounded px-3 py-1">
-                        <Image
-                            className="rounded-full m-2"
-                            src={user.avatar}
-                            alt="useravatar"
-                            height={100}
-                            width={100}
-                        />
-                        <div className="w-full ">
-                            <h5>{user.name}</h5>
-
-                            <div className="flex flex-col justify-start items-start ml-1 ">
-                                <p className=" select-text whitespace-nowrap text-green-700 flex justify-center items-center">
-                                    <Wallet />{" "}
-                                    {availableBalancetmp
-                                        .toLocaleString("vi", {
-                                            style: "currency",
-                                            currency: "VND",
-                                        })
-                                        .replace("₫", "VND")}
-                                </p>
-                                <p className="text-gray-500 select-text flex justify-center items-center">
-                                    <Dock />{" "}
-                                    {appBalancetmp
-                                        .toLocaleString("vi", {
-                                            style: "currency",
-                                            currency: "VND",
-                                        })
-                                        .replace("₫", "VND")}
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-                }
-
-                {/* tien the chan */}
-                {!!user?.availableBalance && (
-                    <div className="col-span-4 relative">
-
-                        <label htmlFor="">Tiền thế chân: </label>
-                        <VNInput
-                            max={parseInt(amount.replace(/\./g, "")) * 0.3}
-                            min={0}
-                            step={1000000}
-                            value={deposit}
-                            onChange={setdeposit}
-                        />
-
-                        <div className="h-3 w-full mt-1 bg-gray-200 rounded-full flex overflow-hidden ">
-                            <div
-                                className="bg-blue-400 h-full rounded"
-                                style={{ width: `${bardeposit}%` }}
-                            ></div>
-                            <p className="pl-1 text-xs h-full flex justify-center items-center">
-                                {" "}
-                                {bardeposit}%{" "}
-                            </p>
-                        </div>
-                        <div className="flex justify-between">
-                            <p>{deposit || 0}đ</p>
-                            <p>
-                                {(parseInt(amount.replace(/\./g, "")) * 0.3)
-                                    .toLocaleString("vi", {
-                                        style: "currency",
-                                        currency: "VND",
-                                    })
-                                    .replace("₫", "")}
-                                đ
-                            </p>
-                        </div>
-                        <p className=" !justify-start">
-                            Bạn cần chuyển thêm:{" "}
-                            {(
-                                parseInt(amount.replace(/\./g, "")) * 0.3 -
-                                (parseInt(deposit.replace(/\./g, "")) || 0)
-                            )
-                                .toLocaleString("vi", {
-                                    style: "currency",
-                                    currency: "VND",
-                                })
-                                .replace("₫", "")}
-                            đ
-                        </p>
-                    </div>
-                )}
-
-                {/* tien hien co cua chien dich */}
-                {!!user?.appBalance && (
-                    <div className="col-span-4 self-start">
-                        <label> Số tiền hiện có cho chiến dịch: </label>
-                        {/* <VNInput
-                            max={
-                                user?.appBalance >
-                                parseInt(amount.replace(/\./g, ""))
-                                    ? parseInt(amount.replace(/\./g, ""))
-                                    : user?.appBalance
-                            }
-                            min={0}
-                            step={1000000}
-                            value={wallet}
-                            onChange={setwallet}
-                        /> */}
-                        <VNInput
-                            min={0}
-                            max={user.appBalance}
-                            step={1000000}
-                            value={wallet}
-                            onChange={setwallet}
-                        />
-                        <div className="bg-gray-200 h-3 mt-1 rounded flex overflow-hidden">
-                            {/* process */}
-                            <div
-                                className="bg-blue-400 h-full rounded "
-                                style={{
-                                    width: `${bar}%`,
-                                }}
-                            ></div>
-                            <p className="pl-1 items-center text-xs h-full flex justify-center">
-                                {bar}%
-                            </p>
-                        </div>
-                        <div className="flex justify-between">
-                            <p>{wallet || 0}đ</p>
-                            <p>{amount}đ</p>
-                        </div>
-                    </div>
-                )}
+                
                 <Button
                     variant="contained"
                     type="submit"

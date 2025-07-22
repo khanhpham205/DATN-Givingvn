@@ -26,7 +26,7 @@ const donationsSchema = new Schema({
         type: String,
         enum: ["local", "momo", "vnpay"],
     },
-    transactionId:   { type: String,unique: true},
+    transactionId:   { type: String },
     transactionDate: { type: Date},
 },{ 
         timestamps: true,

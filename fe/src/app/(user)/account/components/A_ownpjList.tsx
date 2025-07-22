@@ -31,14 +31,14 @@ export default function Account_ownpjList() {
         <Table bordered hover size="sm" >
             <thead>
                 <tr>
-                    <th>Status</th>
-                    <th>Tên chiến dịch</th>
-                    <th>Số tiền kêu gọi</th>
-                    <th>Số tiền hiện tại</th>
-                    <th>Kết thúc ngày</th>
-                    <th>Tiền thế chân đang giữ</th>
-                    <th>Xem</th>
-                    <th>Quản lý</th>
+                    <th className="text-center align-middle">Status</th>
+                    <th className="text-center align-middle">Tên chiến dịch</th>
+                    <th className="text-center align-middle">Số tiền kêu gọi</th>
+                    <th className="text-center align-middle">Số tiền hiện tại</th>
+                    <th className="text-center align-middle">Kết thúc ngày</th>
+                    <th className="text-center align-middle">Tiền thế chân đang giữ</th>
+                    <th className="text-center align-middle">Xem</th>
+                    <th className="text-center align-middle">Quản lý</th>
                 </tr> 
             </thead>
             <tbody>
