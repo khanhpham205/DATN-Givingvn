@@ -5,6 +5,7 @@
 
 import axios from "axios";
 import { use, useEffect, useState } from "react";
+import VolunteerForm from "@/components/VolunteerForm";
 import Image from "next/image";
 import { Button } from "@mui/material";
 import Loading from "@/components/loadingPage";
@@ -14,9 +15,6 @@ import { Bookmark } from "lucide-react";
 import { toast } from "react-toastify";
 import {
     Dialog,
-    DialogTitle,
-    DialogContent,
-    DialogActions,
 } from "@mui/material";
 import { useAuth } from "@/Authcontext";
 
@@ -153,7 +151,7 @@ export default function Chiendichdetail({ params }: Prop) {
             );
             alert(
                 "Lỗi tạo thanh toán: " +
-                    (err.response?.data?.message || "Không rõ")
+                (err.response?.data?.message || "Không rõ")
             );
         }
     };
@@ -198,7 +196,7 @@ export default function Chiendichdetail({ params }: Prop) {
             );
             alert(
                 "Lỗi tạo thanh toán: " +
-                    (err?.response?.data?.message || "Không rõ")
+                (err?.response?.data?.message || "Không rõ")
             );
         }
     };
@@ -287,76 +285,8 @@ export default function Chiendichdetail({ params }: Prop) {
             return;
         }
 
-        const isKol = user.role === "kol";
-        const isKycVerified = user.flag === true;
-
-        if (isKol || isKycVerified) {
-            setDialogContent(
-                <>
-                    <DialogTitle>Xác nhận tình nguyện</DialogTitle>
-                    <DialogContent>
-                        Bạn có chắc chắn muốn đăng ký làm tình nguyện viên cho
-                        chiến dịch này?
-                    </DialogContent>
-                    <DialogActions>
-                        <Button onClick={() => setOpenDialog(false)}>
-                            Hủy
-                        </Button>
-                        <Button
-                            onClick={async () => {
-                                try {
-                                    await axios.post(
-                                        `${process.env.NEXT_PUBLIC_API_URL}/user/volunteer/register`,
-                                        { campaignId: id },
-                                        {
-                                            headers: {
-                                                Authorization: `Bearer ${jwt}`,
-                                            },
-                                        }
-                                    );
-                                    toast.success(
-                                        "Đăng ký tình nguyện viên thành công"
-                                    );
-                                    setOpenDialog(false);
-                                } catch (error) {
-                                    toast.error("Đăng ký thất bại");
-                                    console.error(error);
-                                }
-                            }}
-                            variant="contained"
-                        >
-                            Xác nhận
-                        </Button>
-                    </DialogActions>
-                </>
-            );
-        } else {
-            setDialogContent(
-                <>
-                    <DialogTitle>Chưa xác thực KYC</DialogTitle>
-                    <DialogContent>
-                        Tài khoản của bạn chưa xác thực KYC. Bạn có muốn chuyển
-                        đến trang KYC để xác minh không?
-                    </DialogContent>
-                    <DialogActions>
-                        <Button onClick={() => setOpenDialog(false)}>
-                            Để sau
-                        </Button>
-                        <Button
-                            onClick={() => {
-                                setOpenDialog(false);
-                                window.location.href = "/account/KYC";
-                            }}
-                            variant="contained"
-                        >
-                            Đi đến xác minh KYC
-                        </Button>
-                    </DialogActions>
-                </>
-            );
-        }
-
-        setOpenDialog(true);
+        setDialogContent(<VolunteerForm campaignId={id} onClose={() => setOpenDialog(false)} />);
+    setOpenDialog(true);
     };
 
     return (
@@ -469,7 +399,7 @@ export default function Chiendichdetail({ params }: Prop) {
                                             width: `${Math.round(
                                                 ((amount + chiendich.current) /
                                                     chiendich.target) *
-                                                    100
+                                                100
                                             )}%`,
                                         }}
                                     ></div>
@@ -480,7 +410,7 @@ export default function Chiendichdetail({ params }: Prop) {
                                             width: `${Math.round(
                                                 (chiendich.current /
                                                     chiendich.target) *
-                                                    100
+                                                100
                                             )}%`,
                                         }}
                                     ></div>
@@ -488,7 +418,7 @@ export default function Chiendichdetail({ params }: Prop) {
                                         {Math.round(
                                             (chiendich.current /
                                                 chiendich.target) *
-                                                100
+                                            100
                                         )}
                                         %
                                     </p>

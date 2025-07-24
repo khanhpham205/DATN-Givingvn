@@ -371,8 +371,12 @@ const toggleFavorite = async (req, res) => {
 const registerVolunteer = async (req, res) => {
     try {
 
-        const { campaignId } = req.body;
+        const { campaignId, name, email, phone, location } = req.body;
         const userId = req.user._id;
+
+        if (!campaignId || !name || !email || !phone || !location) {
+      return res.status(400).json({ message: "Thiếu thông tin bắt buộc" });
+    }
 
         // Kiểm tra trùng
         const exists = await Volunteer.findOne({ userId, campaignId });
@@ -380,7 +384,16 @@ const registerVolunteer = async (req, res) => {
             return res.status(400).json({ message: "Bạn đã đăng ký chiến dịch này rồi" });
         }
 
-        const newVolunteer = new Volunteer({ userId, campaignId });
+        // Tạo tình nguyện viên mới
+        const newVolunteer = new Volunteer({
+            userId,
+            campaignId,
+            name,
+            email,
+            phone,
+            location,
+        });
+
         await newVolunteer.save();
 
         res.status(200).json({ message: "Đăng ký thành công", data: newVolunteer });
