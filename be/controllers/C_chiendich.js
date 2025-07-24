@@ -1,8 +1,17 @@
+require('dotenv').config()
 const {removeVietnameseTones} = require('../utils/string')
 const mongoose = require('mongoose')
-const Chiendich = require('../models/M_chiendich')
+const XLSX = require('xlsx');
 
-require('dotenv').config()
+
+const Chiendich = require('../models/M_chiendich')
+const HangMucChiTieu = require('../models/M_HangMucChiTieu')
+const Deposit = require('../models/M_depositPayment')
+const User = require('../models/M_user')
+const Volunteer = require("../models/M_volunteer");
+const Quyengop = require("../models/M_quyenGop");
+
+
 
 const getdesc = (desc) => {
     if(!desc || desc.length == 0) return [];
@@ -15,16 +24,87 @@ const getdesc = (desc) => {
     )    
     return JSON.stringify(a);
 }
-
-
-
 const getFilePath = (file) => {
     if (!file?.path) return null;
     
     return String(file?.path.replace('public',''));
+
+
+
 };
+const readExcelFile = (filePath) => {
+    const checker = [
+        [
+          'Hướng dẫn viết các hạng mục chi tiêu (Không thay đổi nội dung trong khung này)'
+        ],
+        [ 'STT: nhập số thứ tự của hạng mục của bạn (Không bắt buộc)' ],
+        [
+          'Tên hạng mục: nhập tên hạng mục chi tiêu (bắt buộc) (Ví dụ: mua bút, mua sách)'
+        ],
+        [ 'Giá: Giá tiền cho mỗi món (chưa tính theo số lương)' ],
+        [ 'Số lượng: số lượng cần phải mua' ],
+        [ 'Ghi chú: ghi chú về hạng mục (không bắt buộc)' ],
+        [ 'STT', 'Tên hạng mục', 'Giá', 'Số lượng', 'Ghi chú' ]
+    ]
+
+    try {
+        const workbook = XLSX.readFile(filePath,{cellStyles: true, codepage: 65001});
+        const sheetName = workbook.SheetNames[0];
+        const worksheet = workbook.Sheets[sheetName];
+        
+        // Chuyển sheet thành JSON
+        const jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1 });
+        const dataRows = jsonData.slice(7);
+
+        if(jsonData.slice(0,7).join(',') != checker.join(',')){
+            throw new Error('File sai định dạng');
+        }
+        if (jsonData.length <= 1) {
+            throw new Error('File không có dữ liệu hợp lệ');
+        }
+
+        const mappedData = dataRows.map((row) => {            
+            if(row.length == 0 ){
+                return {
+                    'STT': null,
+                    'name': '',
+                    'price': null, 
+                    'quantity': null,
+                    'desc': ''
+                };
+            }
+
+            // Kiểm tra các trường bắt buộc
+            if (!row[1] || row[2] === undefined || row[3] === undefined) {
+                throw new Error('Thiếu trường bắt buộc (Tên hạng mục, Giá hoặc Số lượng) tại hàng ' + (dataRows.indexOf(row) + 8));
+            }
+
+            return {
+                'STT': row[0] !== undefined ? Number(row[0]) : null, // Không bắt buộc, có thể null
+                'name': row[1] || '',
+                'price': Number(row[2]), // Bắt buộc, chuyển thành số
+                'quantity': Number(row[3]), // Bắt buộc, chuyển thành số
+                'desc': row[4] || '' // Không bắt buộc, để trống nếu không có
+            };
+        }).filter(row => row['name']); // Loại bỏ hàng trống
+
+
+        return mappedData;
+    } catch (error) {
+        console.log(error.message);
+        throw error;
+    }
+}
+
+
 
 const addChienDich = async( req, res )=>{
+    // 400 Thiếu ảnh bìa
+    // 401 Thiếu thông tin đầu vào 
+    // 402 Tên chiến dịch đã tồn tại
+    // 403 Số dư tài khoản không đủ
+    // 200 Thanh cong
+
     const uploadedFiles = {
         thumbnail: getFilePath(req.files.thumbnail?.[0]),
         fileVolunteer: getFilePath(req.files.fileVolunteer?.[0]),
@@ -32,12 +112,9 @@ const addChienDich = async( req, res )=>{
         filePlan: getFilePath(req.files.filePlan?.[0]),
         file: req.files.file?.map(getFilePath) || []
     };
- 
     if(!uploadedFiles.thumbnail){
         return res.status(400).json({Error:'Vui lòng tải lên ảnh bìa'})
     }
-
-
     const {
         danhmuc,
         name,
@@ -51,13 +128,12 @@ const addChienDich = async( req, res )=>{
         ward,
         detail,
 
-        deposit,
-        current,
+        deposit,    
+        wallet,
 
         fileID
 
     } = req.body;
-
     const location = {
         provinceId, // mã tỉnh | thành phố dùng để lọc 3 miền
         province,   // tỉnh | thành phố
@@ -66,37 +142,36 @@ const addChienDich = async( req, res )=>{
         detail,     // số nhà, tên đường...   
     }
 
-    if(!name || !desc || !target || !danhmuc || !location || !endDate){
-        return res.status(401).json({Error:'Vui lòng nhập đủ thông tin'})
-    }
-    const fileIds = fileID!=undefined? JSON.parse(fileID) : [];
-    console.log(req.user?._id || req.admin?._id);
+    if(!name || !desc || !target || !danhmuc || !location || !endDate) return res.status(401).json({Error:'Vui lòng nhập đủ thông tin'})
 
-    let desctmp;
-    if(desc.length != 0){
-        desctmp = JSON.parse(desc).map(e=>{
-            if(e.type=='audio'|| e.type=='video' ||e.type == "file" || e.type == "image" && String(e.props.url).includes('blob')){
-                const indexfile = fileIds.indexOf(e.props.url)
-                e.props.url = 'filelocal' + uploadedFiles.file[indexfile]
-                console.log(e.props.url);
-            }
-            return e;
-        })
-    }else{
-        desctmp = [
-            {
-                type: 'text',
-                props: {
-                    text: 'Chiến dịch này chưa có mô tả'
-                }
-            }
-        ]
-    } 
+    try {
 
         const check = await Chiendich.findOne({name})
-        if(check){
-            return res.status(402).json({Error:'Tên chiến dịch đã tồn tại'})
+        if(check) return res.status(402).json({Error:'Tên chiến dịch đã tồn tại'})
+        // console.log(req.user?._id || req.admin?._id);
+
+        const fileIds = fileID!=undefined? JSON.parse(fileID) : [];
+        let desctmp;
+        if(desc.length != 0){
+            desctmp = JSON.parse(desc).map(e=>{
+                if(e.type=='audio'|| e.type=='video' ||e.type == "file" || e.type == "image" && String(e.props.url).includes('blob')){
+                    const indexfile = fileIds.indexOf(e.props.url)
+                    e.props.url = 'filelocal' + uploadedFiles.file[indexfile]
+                    // console.log(e.props.url);
+                }
+                return e;
+            })
+        }else{
+            desctmp = [
+                {
+                    type: 'text',
+                    props: {
+                        text: 'Chiến dịch này chưa có mô tả'
+                    }
+                }
+            ]
         }
+
         const newChiendich = new Chiendich({
             _id : req.body._id,
             tacGia : req.user?._id ,
@@ -106,7 +181,7 @@ const addChienDich = async( req, res )=>{
             desc: JSON.stringify(desctmp),
             target,
 
-            wallet: current ,
+            wallet: wallet ,
             deposit: deposit ,
 
             file_Recipient: uploadedFiles.fileVolunteer,
@@ -117,19 +192,52 @@ const addChienDich = async( req, res )=>{
             location,
             endDate
         })
-
+        
         if(req.admin){
             // add thẳng vào ko cần chờ xác nhận ( do admin | admin khu vuc tạo )
             newChiendich.status    = 'inProcess'
             newChiendich.nhanVien  = req.admin._id
             newChiendich.startDate = new Date()
         }
+        
+        if((wallet || deposit)){
+            const userdt = await User.findById(req.user._id);
+            if(
+                (wallet > 0 && wallet > userdt.appBalance) ||
+                (deposit > 0 && deposit > userdt.availableBalance)
+            ){
+                return res.status(403).json({Error:'Số dư tài khoản không đủ'})
+            }
+            if( wallet > 0 ){
+                if(wallet > userdt.appBalance){
+                    return res.status()
+                }
+                userdt.appBalance -= wallet;
+                newChiendich.wallet = wallet;
+            }
+            if(deposit > 0){
+                userdt.availableBalance -= deposit;
+                newChiendich.deposit = deposit;
+                const newDeposit = new Deposit({
+                    user: req.user._id,
+                    chiendich: newChiendich._id,
+                    amount: deposit,
+                    isAnonymous: false,
+                    status: 'success',
+                    paymentGateway: 'local',
+                    transactionDate: new Date(),
+                });
+                await newDeposit.save()
+            }
+            await userdt.save()
+        }
         await newChiendich.save();
-    try {
-
         return res.status(200).json({})
     } catch (error) {return res.status(500).json({ status: false, error })}
 }
+
+
+
 
 const acceptChienDich = async( req, res )=>{
     // 400 ko co role 
@@ -161,9 +269,13 @@ const acceptChienDich = async( req, res )=>{
         }
         
         if(accept){
-            chiendich.status    = 'isDisbursement';
+            if(chiendich.deposit >= (chiendich.target * 0.3)){
+                chiendich.status    = 'inProcess';
+            }else{
+                chiendich.status    = 'depositWaiting';
+            }
             chiendich.nhanVien  = req.admin._id ;
-            await chiendich.save();   
+            await chiendich.save();
             return res.status(200).json({})
         }
         return res.status(403).json({Error:'Bạn không có quyền duyệt chiến dịch này'});
@@ -175,6 +287,7 @@ const ignoreChienDich = async( req, res )=>{
     // 401 Chiến dịch đã được duyệt hoặc không cần duyệt
     // 402 Bạn không thể duyệt chiến dịch ngoài vùng quản lý
     // 403 Bạn không có quyền duyệt chiến dịch này
+
     let ignore = false;
     const chiendichID = req.params.id;
     const nhanvien    = req.admin;
@@ -195,15 +308,26 @@ const ignoreChienDich = async( req, res )=>{
         }else{
             return res.status(402).json({Error:'Bạn không thể duyệt chiến dịch ngoài vùng quản lý'})
         }
+
         if(ignore){
-            chiendich.status    = 'fail';
-            chiendich.nhanVien  = req.admin._id ;
+            chiendich.status    = 'canceled';
+            chiendich.nhanVien  = req.admin._id;
+            if(chiendich.deposit > 0 || chiendich.wallet > 0 ){
+                // vì chỉ có kol mới có thể chọn số tiền hiện có hoặc số tiền deposit nên ko cần check chiến dịch nội bộ
+                const userdt = await User.findById(chiendich.tacGia);
+                userdt.appBalance += chiendich.wallet
+                userdt.availableBalance += chiendich.deposit
+                await userdt.save()
+            }
+
             await chiendich.save();
             return res.status(200).json({})
         }
         return res.status(403).json({Error:'Bạn không có quyền duyệt chiến dịch này'});
     } catch (error) {return res.status(500).json({ status: false, error })}
 }
+
+
 
 const getChiendich = async( req, res )=>{
     // const chiendich = await Chiendich.find({}).populate('author', 'name avatar').sort({createdAt: -1});
@@ -221,18 +345,61 @@ const getChiendich = async( req, res )=>{
     } catch (error) {return res.status(500).json({ status: false, error })}
 }
 const getChiendichbyOwner = async( req, res )=>{
-    // const chiendich = await Chiendich.find({}).populate('author', 'name avatar').sort({createdAt: -1});
-    const userid = req.user._id || req.admin._id
-    const chiendich = await Chiendich.find({tacGia:userid})
+    
+    const filter = req.admin ? 
+    { nhanVien: req.admin._id }: 
+    { tacGia:  req.user._id };
+    
+    const chiendich = await Chiendich.find(filter)
     .populate('danhmuc')
     .populate('tacGia', '_id name avatar')
-    .populate('nhanVien', '_id name avatar')
+    .populate('nhanVien', '_id name avatar')   
+    .sort({createdAt: -1});
+
+
     chiendich.map(e=>{
         e.thumbnail = process.env.BASE_URL + e.thumbnail
         return e
     })
     try {
         return res.status(200).json(chiendich);
+    } catch (error) {return res.status(500).json({ status: false, error })}
+}
+const checkIsOwnerOfChiendich = async( req, res )=>{
+    // 403 Bạn không có quyền truy cập chiến dịch này
+    // 404 Chiến dịch không tồn tại
+    // 200 Chiến dịch tồn tại và bạn có quyền truy cập
+
+    const chiendichID = req.params.id;
+    const userid = req.user._id || req.admin._id
+    const type = req.admin? 'local' : 'kol'
+
+    if(!chiendichID) return res.status(404).json({Error:'Chiến dịch không tồn tại'})
+        const chiendich = await Chiendich.findById(chiendichID)
+    .populate('danhmuc')
+    .populate('tacGia', 'name avatar')
+    .populate('nhanVien', 'name avatar')
+    chiendich.thumbnail = process.env.BASE_URL + chiendich.thumbnail
+    chiendich.desc = getdesc(chiendich.desc)
+    
+    const volunteers = await Volunteer.find({chiendich: chiendichID})
+    const donations = await Quyengop.find({chiendich: chiendichID})
+    // console.log(type, chiendich.tacGia, chiendich.nhanVien);
+    // console.log(req.user);
+    if(!chiendich) return res.status(404).json({Error:'Chiến dịch không tồn tại'})
+
+    if(type == 'kol' && chiendich.tacGia && String(chiendich.tacGia._id) !=  String(userid) ){
+        
+        return res.status(403).json({Error:'Bạn không có quyền truy cập chiến dịch này'})
+    }else if(type == 'local' && chiendich.nhanVien && String(chiendich.nhanVien._id) != String(userid)){
+        //local usser (chien dich do nhan vien tao)
+        console.log(123);
+        
+        return res.status(403).json({Error:'Bạn không có quyền truy cập chiến dịch này'})
+    }
+    
+    try {
+        return res.status(200).json({status: true, chiendich, volunteers ,donations});
     } catch (error) {return res.status(500).json({ status: false, error })}
 }
 const getChiendichSearch = async( req, res )=>{
@@ -248,55 +415,37 @@ const getChiendichSearch = async( req, res )=>{
         .populate('danhmuc')
         .populate('tacGia', 'name avatar')
         .populate('nhanVien', 'name avatar')
-        .limit(5);
-        chiendich.map(e => {
+        const data = chiendich.filter(e => {
+            return ['inProcess','success'].includes(e.status)
+        })
+        
+        return res.status(200).json(data.slice(0, 5).map((e,i) => {
+            e.thumbnail = process.env.BASE_URL + e.thumbnail
+            return e
+        }));
+    } catch (error) {return res.status(500).json({ status: false, error })}
+}
+
+const getChiendichActive = async( req, res )=>{
+    try {
+        const chiendich = await Chiendich.find({status: { $in: [
+            'inProcess', 
+            'waitDisbursement1',
+            'waitDisbursement2',
+            'waitDisbursement3',
+            'success',
+            'fail'
+        ]}})
+        .populate('danhmuc')
+        .populate('tacGia', 'name avatar')
+
+        chiendich.map(e=>{
             e.thumbnail = process.env.BASE_URL + e.thumbnail
             return e
         })
         return res.status(200).json(chiendich);
     } catch (error) {return res.status(500).json({ status: false, error })}
 }
-
-const getIsPendingChiendich = async( req, res )=>{
-    if(!req.admin){
-        return res.status(401).json({Error:'Bạn không có quyền truy cập'})
-    }
-    // const chiendich = await Chiendich.find({}).populate('author', 'name avatar').sort({createdAt: -1});
-    
-    const chiendich = await Chiendich.find({status: 'pending'})
-    .populate('danhmuc')
-    .populate('tacGia', 'name avatar')
-
-    chiendich.map(e=>{
-        e.thumbnail = process.env.BASE_URL + e.thumbnail
-        if(!req.query.region){
-            return e
-        }else{
-            return (e.location.region == req.query.region || e.location.region==req.admin.location.region) ?  e : null ;
-        }
-    })
-    try {
-        return res.status(200).json(chiendich);
-    } catch (error) {return res.status(500).json({ status: false, error })}
-}
-
-const getIsProcessChiendich = async( req, res )=>{
-    // const chiendich = await Chiendich.find({}).populate('author', 'name avatar').sort({createdAt: -1});
-    const chiendich = await Chiendich.find({status: 'inProcess'})
-    .populate('danhmuc')
-    .populate('tacGia', 'name avatar')
-    .populate('nhanVien', 'name avatar')
-
-    chiendich.map(e=>{
-        e.thumbnail = process.env.BASE_URL + e.thumbnail
-        return e
-    })
-    try {
-        return res.status(200).json(chiendich);
-    } catch (error) {return res.status(500).json({ status: false, error })}
-}
-
-
 
 const getChiendichById = async( req, res )=>{
     const chiendichID = req.params.id;
@@ -327,16 +476,303 @@ const getChiendichById = async( req, res )=>{
 }
 
 
+
+
+// ________________HangMucChiTieu____________________
+const addHangMucChiTieu =  async( req, res )=>{
+    // 400 Thiếu thông tin input
+    // 404 Ko tìm thấy chiến dịch
+    // 401 Bạn không có quyền truy cập, chỉnh sửa chiến dịch này
+
+
+    const id = req.params.id
+    const {
+        title,
+        price,
+        quantity,
+        detail
+    } = req.body
+
+
+    if(!title || !price || !quantity || !detail || price < 0  || quantity < 0 || !id){
+        return res.status(400).json({Error:'Vui lòng nhập thông tin đầy đủ, chính xác'})
+    }
+    try {
+
+        const chiendich = await Chiendich.findById(id)
+        const userdt = String(req.user._id) || String(req.admin._id)
+        if(!chiendich) return res.status(404).json({Error:'Không tìm thấy chiến dịch'})
+
+        // console.log(String(chiendich.nhanVien) != userdt && String(chiendich.tacGia) != userdt );
+        
+        if(String(chiendich.nhanVien) != userdt && String(chiendich.tacGia) != userdt ){
+            return res.status(401).json({Error:'Bạn không có quyền truy cập, chỉnh sửa chiến dịch này'})
+        }
+
+        const newhangmucchitieu = new HangMucChiTieu({
+            title,
+            chienDich:id,
+            price,
+            quantity,
+            detail
+        })
+        await newhangmucchitieu.save()
+
+        return res.status(200).json({})               
+    } catch (error) {return res.status(500).json({ status: false, error })}
+}
+
+const hangMucChiTieu =  async( req, res )=>{
+    // 400 Thiếu thông tin input
+    // 404 Ko tìm thấy chiến dịch
+    // 401 Bạn không có quyền truy cập, chỉnh sửa chiến dịch này
+    // 402 chiến dịch đã hoàn thành giải ngân GD1 || kết thúc
+
+    const id = req.params.id
+    const file = req.file;
+    
+    if(!file){
+        return res.status(400).json({Error:'Vui lòng nhập thông tin đầy đủ, chính xác'})
+    }
+    try {
+
+        const chiendich = await Chiendich.findById(id)
+        const userdt = String(req.user._id) || String(req.admin._id)
+
+        if(!chiendich) return res.status(404).json({Error:'Không tìm thấy chiến dịch'})
+        if(String(chiendich.nhanVien) != userdt && String(chiendich.tacGia) != userdt ){
+            return res.status(401).json({Error:'Bạn không có quyền truy cập, chỉnh sửa chiến dịch này'})
+        }
+
+        if(['waitDisbursement2', 'waitDisbursement3', 'success', 'fail'].includes(chiendich.status)){
+            return res.status(402).json({Error:'Chiến dịch không thể thay đổi hạng mục chi tiêu'})
+        }
+        
+
+
+        const data = readExcelFile(file.path);        
+        // xu ly file excel
+        if(data.length > 0){
+            await HangMucChiTieu.deleteMany({chienDich:id})
+            data.forEach(async (e) => {
+                const newhangmucchitieu = new HangMucChiTieu({
+                    title: e.name,
+                    chienDich:id,
+                    price: e.price,
+                    quantity: e.quantity,
+                    detail: e.desc
+                })
+                await newhangmucchitieu.save()
+            });
+            return res.status(200).json({})              
+
+        }else{
+            return res.status(400).json({Error:'File rỗng hoặc không hợp lệ'})
+        }
+
+    } catch (error) {
+        return res.status(500).json({ status: false, error: error.message })
+    }
+}
+const getHangMucChiTieu =  async( req, res )=>{
+    // 400 Thiếu thông tin input
+    // 404 Ko tìm thấy chiến dịch
+    // 401 Bạn không có quyền truy cập, chỉnh sửa chiến dịch này
+
+
+    const id = req.params.id
+
+    if(!id){
+        return res.status(400).json({Error:'Vui lòng nhập thông tin đầy đủ, chính xác'})
+    }
+    try {
+        const chiendich = await Chiendich.findById(id)
+        const userdt = String(req.user._id) || String(req.admin._id)
+        if(!chiendich) return res.status(404).json({Error:'Không tìm thấy chiến dịch'})
+
+        // console.log(String(chiendich.nhanVien) != userdt && String(chiendich.tacGia) != userdt );
+        
+        if(String(chiendich.nhanVien) != userdt && String(chiendich.tacGia) != userdt ){
+            return res.status(401).json({Error:'Bạn không có quyền truy cập, chỉnh sửa chiến dịch này'})
+        }
+
+        const data = await HangMucChiTieu.find({chienDich:id})
+        
+
+        return res.status(200).json({data})               
+    } catch (error) {return res.status(500).json({ status: false, error })}
+}
+
+
+
+// ________________QuyenGop____________________
+const getQuyengopChiendichById = async( req, res )=>{
+    const chiendichID = req.params.id;
+    if(!chiendichID){
+        return res.status(400).json({Error:'Vui lòng nhập đủ thông tin'})
+    }
+    const quyengop = await Quyengop.find({chiendich: chiendichID,status: 'success'})
+    .populate('user', 'name info_name')
+    
+    // const multiplied = Array.from({ length: 25 }, () => quyengop).flat();
+    
+    try {
+        return res.status(200).json(quyengop)
+    } catch (error) {
+        return res.status(500).json({ status: false, error })
+    }
+}
+
+
+
+
+// ________________QuyenGop____________________
+const getGiaiNgan = async (req, res) => {
+    const chiendichId = req.params.id;
+
+    const chiendich = await Chiendich.findById(chiendichId);
+    const userdt = String(req.user._id) || String(req.admin._id)
+
+    if(!chiendich) return res.status(404).json({Error:'Không tìm thấy chiến dịch'})
+    if(String(chiendich.nhanVien) != userdt && String(chiendich.tacGia) != userdt ){
+        return res.status(401).json({Error:'Bạn không có quyền truy cập, chỉnh sửa chiến dịch này'})
+    }
+    if(['waitDisbursement2', 'waitDisbursement3', 'success', 'fail'].includes(chiendich.status)){
+        return res.status(402).json({Error:'Chiến dịch không thể giải ngân'})
+    }
+
+    const stage = (chiendich.status == 'waitDisbursement1') ? 1:
+    (chiendich.status == 'waitDisbursement2') ? 2:
+    (chiendich.status == 'waitDisbursement3') ? 3: 
+    null
+    let amount = 0
+    if(stage == 1){
+        const hangMuc = await HangMucChiTieu.find({chienDich: chiendichId})
+        amount = hangMuc.map(e=>e.total).reduce((acc,item)=>acc+item,0)
+    }
+
+    return res.status(200).json({
+        stage,
+        amount 
+    });
+}
+
+const disburseChiendich = async (req, res) => {
+    const { chiendichId, phase, title: inputTitle, amount: inputAmount, note: inputNote } = req.body;
+    const userId = req.user?._id || req.admin?._id;
+
+    if (!chiendichId || ![1, 2, 3].includes(phase)) {
+        return res.status(400).json({ message: "Thiếu thông tin hoặc giai đoạn không hợp lệ" });
+    }
+
+    try {
+        const chiendich = await Chiendich.findById(chiendichId);
+        if (!chiendich) return res.status(404).json({ message: "Không tìm thấy chiến dịch" });
+
+        const isOwner =
+            (chiendich.tacGia && String(chiendich.tacGia) === String(userId)) ||
+            (chiendich.nhanVien && String(chiendich.nhanVien) === String(userId));
+        if (!isOwner) return res.status(403).json({ message: "Không có quyền giải ngân" });
+
+        if (!chiendich.disbursement) {
+            chiendich.disbursement = { phase1: false, phase2: false, phase3: false, detail: [] };
+        }
+        if (!Array.isArray(chiendich.disbursement.detail)) {
+            chiendich.disbursement.detail = [];
+        }
+
+        if (chiendich.disbursement[`phase${phase}`]) {
+            return res.status(400).json({ message: `Giai đoạn ${phase} đã được giải ngân trước đó` });
+        }
+
+        let amount = inputAmount;
+        let title = inputTitle;
+        let note = inputNote;
+
+        if (phase === 1) {
+            // 👉 Lấy hạng mục chi tiêu
+            const hangMuc = await HangMucChiTieu.find({ chienDich: chiendichId });
+            if (!hangMuc.length) {
+                return res.status(400).json({ message: "Không có hạng mục chi tiêu để giải ngân" });
+            }
+
+            amount = 0;
+            let noteChiTiet = "";
+
+            hangMuc.forEach(item => {
+                const itemTotal = item.price * item.quantity;
+                amount += itemTotal;
+                noteChiTiet += `• ${item.title} | Giá: ${item.price.toLocaleString()} | SL: ${item.quantity} | Tổng: ${itemTotal.toLocaleString()}\n`;
+            });
+
+            noteChiTiet += `Tổng cộng: ${amount.toLocaleString()}`;
+
+            title = "Giải ngân hạng mục chi tiêu";
+            note = noteChiTiet;
+        } else {
+            // Giai đoạn 2 và 3 yêu cầu người dùng nhập đủ
+            if (typeof inputTitle !== "string" || inputTitle.trim() === "") {
+                return res.status(400).json({ message: "Thiếu hoặc sai title" });
+            }
+            if (typeof inputAmount !== "number" || isNaN(inputAmount) || inputAmount < 0) {
+                return res.status(400).json({ message: "Amount không hợp lệ" });
+            }
+        }
+
+        // Kiểm tra phase trước đó
+        if (phase === 2 && !chiendich.disbursement.phase1) {
+            return res.status(400).json({ message: "Chưa giải ngân giai đoạn 1" });
+        }
+        if (phase === 3 && !chiendich.disbursement.phase2) {
+            return res.status(400).json({ message: "Chưa giải ngân giai đoạn 2" });
+        }
+
+        // Cập nhật
+        chiendich.disbursement[`phase${phase}`] = true;
+        chiendich.disbursement.detail.push({
+            phase,
+            title: title.trim(),
+            amount,
+            note: note?.trim() || "",
+            date: new Date(),
+        });
+
+        await chiendich.save();
+
+        return res.status(200).json({ message: `Giải ngân giai đoạn ${phase} thành công` });
+    } catch (err) {
+        console.error("❌ Lỗi khi giải ngân:", err);
+        return res.status(500).json({ message: "Lỗi server khi giải ngân" });
+    }
+};
+
+
+
+
+
 module.exports ={
     addChienDich,
+
     getChiendich,
-    getIsPendingChiendich,
+    getChiendichActive,
     getChiendichById,
     getChiendichSearch,
     getChiendichbyOwner,
     
+    checkIsOwnerOfChiendich,
     
     acceptChienDich,
     ignoreChienDich,
+    
+    getQuyengopChiendichById,
+    
+    addHangMucChiTieu,
+    hangMucChiTieu,
+    getHangMucChiTieu,
+
+    
+    disburseChiendich,
+    getGiaiNgan,
+    
 
 }

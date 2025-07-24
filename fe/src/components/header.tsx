@@ -8,10 +8,8 @@ import Image from "next/image";
 import './style/header.css'
 import { useEffect, useState } from "react";
 import { Dock, Search, SendIcon, Wallet } from "lucide-react";
-import { Button } from "@mui/material";
 import Dropdown from 'react-bootstrap/Dropdown';
 import CardSearch from '@/components/cardforsearch';
-import { m } from "framer-motion";
 
 const rolecanadd = [
     "kol",
@@ -52,28 +50,42 @@ export default function Header(){
 
     const role = user?.role || admin?.role
 
-    return <nav id='usernav' className="h-20 bg-gray-100 gridsys select-text">
-        <Link href='/' style={{gridColumn:'span 2',overflow:'hidden'}} >
+    return <nav id='usernav' className=" p-0 h-20 bg-gray-100 gridsys select-text">
+        <Link href='/' className="
+            overflow-hidden
+            lg:col-span-2 
+            md-col-span-1 
+            sm:col-span-1 
+            " >
             <img src="/GivingVn.png" alt="Home" />
         </Link>
 
-        <Link href='/chiendich' className='col-span-2 flex justify-center'>Chiến dịch</Link>
+        <Link 
+            href='/chiendich' 
+            className='
+            text-nowrap
+            flex justify-center
+            lg:col-span-2 
+            md:col-span-1 
+        '>Chiến dịch</Link>
     
-        <Link href='/tintuc' className='col-span-2 flex justify-center'>Tin tức</Link>
+        <Link href='/tintuc' className='justify-center lg:flex hidden'>Tin tức</Link>
     
         <div
             className={`
-                relative lg:col-end-11 lg:col-span-3 flex gap-2 items-center justify-center
+                relative flex gap-2 items-center justify-center
+                col-start-4 col-span-2
+                lg:col-end-11 lg:col-span-3
+                md:col-start-4 md:col-span-2
+                sm:col-start-4 sm:col-span-2
+
                 ${
                     (Number(user?.appBalance) > 0 || 
                     Number(user?.availableBalance)>0 )
-                    && 'lg:!col-end-10'
+                    && 'lg:!col-end-10 lg:col-span-2'
                 }
-                ${
-                    Number(user?.appBalance) > 0 || 
-                    Number(user?.availableBalance)>0 
-                    && 'lg:col-span-2'
-                }
+
+
             `}
             onFocus={() => setfocus(true)}
             onBlur={() => setTimeout(() => setfocus(false), 150)}
@@ -115,15 +127,19 @@ export default function Header(){
             </div>
             }
         </div>
+
+
         {/* user btn */}
         {(!!user || !!admin)?
         <Dropdown 
             className={`
                 lg:col-end-13 lg:col-span-2
+                justify-center items-center
+                flex
                 ${
                     Number(user?.appBalance) > 0 || 
                     Number(user?.availableBalance)>0 
-                    && 'lg:col-span-3'
+                    ? 'lg:col-span-3':''
                 }
                 
             `}
@@ -136,9 +152,10 @@ export default function Header(){
                 lg:col-start-10 lg:col-span-3
                 !bg-transparent
                 !border-0
+                p-0 m-0
             ">
                 <Image 
-                    className=' rounded-full h-10 w-10    '
+                    className=' rounded-full h-10 w-10 '
                     width={300} height={300} alt="avatar" 
                     src={
                     (user?.avatar?.startsWith('http') || admin?.avatar?.startsWith('http'))
@@ -146,13 +163,18 @@ export default function Header(){
                     : `http://localhost:9000${user?.avatar || admin?.avatar || '/images/user.png'}`
                     }
                 />
+                
                 {!!admin ? 
-                <div className="text-black">
+                <div 
+                    className="w-full text-black hidden lg:block md:block"
+                >
                     <h4 className="m-0">{admin.name}</h4>
                     <p>You are an Admin</p>
                 </div>
                 :
-                <div className="flex flex-col justify-start items-start ml-1 ">
+                <div 
+                    className="w-full flex-col justify-center items-start ml-1 hidden lg:flex md:flex"
+                >
                     <p className=" select-text whitespace-nowrap text-green-700 flex justify-center items-center">
                         <Wallet /> {user?.availableBalance.toLocaleString('vi', {style : 'currency', currency : 'VND'}).replace('₫', 'VND')}
                     </p>

@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 
 import { useAuth } from "@/Authcontext";
-import { View } from "lucide-react";
+import { Bolt, View } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Table } from 'react-bootstrap';
@@ -31,24 +31,36 @@ export default function Account_ownpjList() {
         <Table bordered hover size="sm" >
             <thead>
                 <tr>
-                    <th>Tên chiến dịch</th>
-                    <th>Số tiền kêu gọi</th>
-                    <th>Số tiền hiện tại</th>
-                    <th>Kết thúc ngày</th>
-                    <th>Tiền thế chân đang giữ</th>
-                    <th>Xem</th>
+                    <th className="text-center align-middle">Status</th>
+                    <th className="text-center align-middle">Tên chiến dịch</th>
+                    <th className="text-center align-middle">Số tiền kêu gọi</th>
+                    <th className="text-center align-middle">Số tiền hiện tại</th>
+                    <th className="text-center align-middle">Kết thúc ngày</th>
+                    <th className="text-center align-middle">Tiền thế chân đang giữ</th>
+                    <th className="text-center align-middle">Xem</th>
+                    <th className="text-center align-middle">Quản lý</th>
                 </tr> 
             </thead>
             <tbody>
                 {
                     chiendichs.map((e,i)=> <>
                         <tr>
+                            <td>{e.status}</td>
                             <td>{e.name}</td>
                             <td>{formatVND(e.target)}</td>
                             <td>{formatVND(e.current)}</td>
                             <td>{new Date(e.endDate).toLocaleDateString()}</td>
                             <td>{formatVND(e.deposit)}</td>
-                            <td><Link href={`/chiendich/${e._id}`}><View color='black'/></Link></td>
+                            <td>
+                                <Link href={`/chiendich/${e._id}`} className='flex justify-center'>
+                                    <View color='black'/>
+                                </Link>
+                            </td>
+                            <td>
+                                <Link href={`/chiendich/quanly/${e._id}`} className='flex justify-center'>
+                                    <Bolt color='black'/>
+                                </Link>
+                            </td>
                         </tr>
                     </>)
                 }

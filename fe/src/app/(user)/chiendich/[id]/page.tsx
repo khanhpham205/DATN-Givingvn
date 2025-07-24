@@ -10,6 +10,7 @@ import Image from "next/image";
 import { Button } from "@mui/material";
 import Loading from "@/components/loadingPage";
 import VNInput from "@/components/VNCurrencyInput";
+import DonationList from "@/components/DonateList";
 import Blocknotereader from "@/components/blocknotereader";
 import { Bookmark } from "lucide-react";
 import { toast } from "react-toastify";
@@ -54,105 +55,109 @@ export default function Chiendichdetail({ params }: Prop) {
     const { user } = useAuth();
     const [tab, settab] = useState<number>(1);
 
-    // const [desc, setdesc] = useState<string>("");
     const [openDialog, setOpenDialog] = useState(false);
     const [dialogContent, setDialogContent] = useState<React.ReactNode>(null);
     const [volunteers, setVolunteers] = useState<M_Volunteer[]>([]);
     const [loaded, setloaded] = useState<boolean>(false);
     const [chiendich, setChiendich] = useState<M_chiendich>();
     const [amount, setAmount] = useState<number>(0);
+    const [isFavorite, setIsFavorite] = useState(false);
     const [owner, setowner] = useState<{
         _id: string;
         name: string;
         avatar: string;
     }>({ _id: "", name: "", avatar: "" });
 
-    const [isFavorite, setIsFavorite] = useState(false);
 
-    useEffect(() => {
-        (async () => {
-            const data = await axios.get(
-                `${process.env.NEXT_PUBLIC_API_URL}/chiendich/${id}`
-            );
-            setChiendich(data.data);
-            setloaded(true);
-            setowner(data.data.tacGia || data.data.nhanVien);
-            const token = localStorage.getItem("JWT");
-            if (token) {
-                try {
-                    const res = await axios.get(
-                        `${process.env.NEXT_PUBLIC_API_URL}/user/favorite`,
-                        {
-                            headers: { Authorization: `Bearer ${token}` },
-                        }
-                    );
-                    const exists = res.data.some(
-                        (f: any) => f._id === data.data._id
-                    );
-                    setIsFavorite(exists);
-                } catch (err) {
-                    console.error("Lỗi khi kiểm tra yêu thích:", err);
-                }
+
+    const Mount = async () => {
+        const data = await axios.get(
+            `${process.env.NEXT_PUBLIC_API_URL}/chiendich/${id}`
+        );
+        if (
+            !!data.data.status &&
+            ["pending", "depositWaiting", "canceled"].includes(
+                data.data.status
+            )
+        ) {
+            router.push("/chiendich");
+            return;
+        }
+
+        setChiendich(data.data);
+        setloaded(true);
+        setowner(data.data.tacGia || data.data.nhanVien);
+        const token = localStorage.getItem("JWT");
+
+        if (token) {
+            try {
+                const res = await axios.get(
+                    `${process.env.NEXT_PUBLIC_API_URL}/user/favorite`,
+                    {
+                        headers: { Authorization: `Bearer ${token}` },
+                    }
+                );
+                const exists = res.data.some(
+                    (f: any) => f._id === data.data._id
+                );
+                setIsFavorite(exists);
+            } catch (err) {
+                console.error("Lỗi khi kiểm tra yêu thích:", err);
             }
+        }
 
-            const res = await axios.get(
-                `${process.env.NEXT_PUBLIC_API_URL}/user/volunteer/${id}`
-            );
-            setVolunteers(res.data.slice(0, 4));
-        })();
-        // (async () => {
-        //     try {
-        //         const res = await axios.get(
-        //             `${process.env.NEXT_PUBLIC_API_URL}/user/volunteer/${id}`
-        //         );
-        //         setVolunteers(res.data.slice(0, 4));
-        //     } catch (err) {
-        //         console.error("Lỗi khi lấy tình nguyện viên:", err);
-        //     }
-        // })();
-    }, []);
+        const res = await axios.get(
+            `${process.env.NEXT_PUBLIC_API_URL}/user/volunteer/${id}`
+        );
+        setVolunteers(res.data.slice(0, 4));
+    }
+
+    
 
     const donate = async () => {
-        const jwt = localStorage.getItem("JWT");
-        if (!jwt) {
-            alert("Bạn cần đăng nhập để ủng hộ.");
+        // 401 Chiến dịch đã đủ tiền quyên góp
+        // 402 Chiến dịch không hợp lệ hoặc đã kết thúc
+        // 400 Thiếu amount hoặc campaignId
+        // 404 Chiến dịch không tồn tại
+        if (!localStorage.getItem("JWT")) {
+            toast.warning("Bạn cần đăng nhập để ủng hộ.");
+            return;
+        } else if (!amount || amount < 10000) {
+            toast.warning("Số tiền không hợp lệ");
             return;
         }
 
-        if (!amount || amount < 10000) {
-            alert("Số tiền không hợp lệ");
-            return;
-        }
-
-        try {
-            const response = await axios.post(
-                `${process.env.NEXT_PUBLIC_API_URL}/api/payment`,
-                {
-                    amount,
-                    campaignId: id, // Gửi campaignId rõ ràng
-                },
-                {
-                    headers: {
-                        Authorization: `Bearer ${jwt}`,
-                    },
-                }
-            );
-
-            const { payUrl } = response.data;
-            if (payUrl) {
-                window.location.href = payUrl;
-            } else {
-                alert("Không thể tạo yêu cầu thanh toán MoMo.");
-            }
-        } catch (err: any) {
-            console.error(
-                "❌ Lỗi khi gọi API MoMo:",
-                err.response?.data || err.message
-            );
-            alert(
-                "Lỗi tạo thanh toán: " +
-                (err.response?.data?.message || "Không rõ")
-            );
+        const fe = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/MOMO/donate`,{
+            method: "POST",
+            headers: {
+                Authorization: `Bearer ${localStorage.getItem("JWT")}`,
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+                amount,
+                campaignId: id,
+            }),
+        });
+        switch (fe.status) {
+            case 200:
+                const dt = await fe.json();
+                window.location.href = dt.payUrl;
+                break;
+            case 400:
+                toast.warning("Thiếu thông tin cần thiết");
+                break;
+            case 401:
+                toast.warning("Chiến dịch đã đủ tiền quyên góp");
+                break;
+            case 402:
+                toast.warning("Chiến dịch không hợp lệ hoặc đã kết thúc.");
+                break;
+            case 404:
+                toast.warning("Chiến dịch không tồn tại.");
+                break;
+            default:
+                toast.warning("Không thể tạo yêu cầu thanh toán MoMo.");
+                break;
         }
     };
 
@@ -170,7 +175,7 @@ export default function Chiendichdetail({ params }: Prop) {
 
         try {
             const res = await axios.post(
-                `${process.env.NEXT_PUBLIC_API_URL}/api/create-qr`,
+                `${process.env.NEXT_PUBLIC_API_URL}/VNPAY/donate`,
                 {
                     amount,
                     chiendichId: id,
@@ -206,15 +211,29 @@ export default function Chiendichdetail({ params }: Prop) {
             case 1:
                 return <Blocknotereader content={chiendich?.desc} />;
             case 2:
-                break;
+                return <DonationList id={id} />;
             case 3:
-                break;
-
+                return <div className="fullcol">bao cao </div>
             default:
-                break;
+                return <Blocknotereader content={chiendich?.desc} />;
         }
     };
 
+
+
+    useEffect(() => {
+        Mount();
+        // (async () => {
+        //     try {
+        //         const res = await axios.get(
+        //             `${process.env.NEXT_PUBLIC_API_URL}/user/volunteer/${id}`
+        //         );
+        //         setVolunteers(res.data.slice(0, 4));
+        //     } catch (err) {
+        //         console.error("Lỗi khi lấy tình nguyện viên:", err);
+        //     }
+        // })();
+    }, []);
     useEffect(() => {
         const query = new URLSearchParams(window.location.search);
         const success = query.get("success");
@@ -223,7 +242,7 @@ export default function Chiendichdetail({ params }: Prop) {
             case "0":
                 toast.success("Ủng hộ thành công!");
                 setAmount(0);
-                router.refresh();
+                Mount();
                 break;
             case "3":
                 toast.warning("Thông tin tài khoản không tồn tại!");
@@ -241,7 +260,7 @@ export default function Chiendichdetail({ params }: Prop) {
             url.searchParams.delete("success");
             window.history.replaceState({}, document.title, url.toString());
         }
-    }, [id]);
+    }, [id, router]);
 
     // return <div className="">{chiendich?._id}</div>
     const toggleFavorite = async () => {
@@ -347,6 +366,7 @@ export default function Chiendichdetail({ params }: Prop) {
                             <h3 className="text-xl font-bold">
                                 {chiendich.name}
                             </h3>
+
                             <div
                                 onClick={toggleFavorite}
                                 className="cursor-pointer bg-white p-1 rounded-full shadow ml-2"
@@ -471,7 +491,13 @@ export default function Chiendichdetail({ params }: Prop) {
                             timeVariance={300}
                         />
                     </div>
-                    {Render()}
+                    
+                    
+                    <div className={`${tab === 1 ? "" : "hidden"} fullcol`}><Blocknotereader content={chiendich?.desc} /></div>
+                    <div className={`${tab === 2 ? "" : "hidden"} fullcol`}><DonationList id={id} /></div>
+
+
+
                     <Dialog
                         open={openDialog}
                         onClose={() => setOpenDialog(false)}

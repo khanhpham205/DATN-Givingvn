@@ -100,7 +100,6 @@ const Account = (prop:accountProp)=>{
                     id="userInfo_Delete"
                     onClick={() => {
                     logout();
-                    checkuser();
                     }}
                 >
                     Log out

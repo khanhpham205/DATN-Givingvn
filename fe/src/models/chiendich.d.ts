@@ -50,6 +50,26 @@ interface M_Volunteer {
         avatar?: string;
     }
 }
+interface M_Donation {
+    _id: string;
+    amount: number;
+    transactionDate: string;
+    user: {
+        _id: string;
+        name: string;
+        info_name?: string;
+    }
+}
+interface M_HangMucChiTieu {
+    _id: string;
+    title: string;
+    price: number;
+    quantity: number;
+    total: number;
+    chienDich: string;
+
+}
+
 
 
 interface WardOption {

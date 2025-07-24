@@ -33,7 +33,7 @@ passport.use(
                     $or: [{ googleId }, { email }],
                 });
                 if (user) {
-                    console.log("User found");
+                    // console.log("User found");
                     let updated = false;
 
                     if (!user.googleId) {
@@ -52,7 +52,7 @@ passport.use(
 
                     return done(null, user);
                 }
-                console.log("User not found");
+                // console.log("User not found");
 
                 const newUser = new User({
                     name: profile.displayName,
@@ -63,7 +63,7 @@ passport.use(
                 });
                 newUser.save()
                 
-                console.log("New user created");
+                // console.log("New user created");
 
                 return done(null, newUser);
             } catch (err) {

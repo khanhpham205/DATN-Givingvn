@@ -79,6 +79,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         // Mount()
         (async()=>{
             await checkuser()
+            console.log(123);
+            
         })()
     },[])
 
