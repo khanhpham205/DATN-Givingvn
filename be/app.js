@@ -33,6 +33,7 @@ var r_chiendich = require("./routes/R_chienDich");
 var r_danhmuc = require("./routes/R_danhMuc");
 var r_nhanvien = require("./routes/R_nhanvien");
 var r_tintuc = require("./routes/R_tinTuc");
+var r_thongke = require("./routes/R_thongke");
 
 var r_payment = require("./routes/R_thanhtoan");
 
@@ -41,6 +42,7 @@ app.use("/chiendich", r_chiendich);
 app.use("/danhmuc", r_danhmuc);
 app.use("/nhanvien", r_nhanvien);
 app.use("/tintuc", r_tintuc);
+app.use("/thongke", r_thongke);
 
 app.use(r_payment);
 

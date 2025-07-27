@@ -75,7 +75,7 @@ const NhanvienPage = () => {
         <SquarePlus /> Add
       </ButtonMUI>
 
-      <div className="bg-gray-800 rounded p-3">
+      <div className="bg-gray-800 rounded p-3 grid">
         <div className=" relative flex justify-end items-center mb-4">
           <Pagination
             className="absolute left-1/2 -translate-x-1/2 "

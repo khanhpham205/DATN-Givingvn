@@ -1,3 +1,5 @@
+/* eslint-disable react/jsx-key */
+/* eslint-disable @next/next/no-img-element */
 "use client";
 
 import useSWR, { Fetcher, mutate } from "swr";
@@ -29,7 +31,7 @@ const TinTucPage = () => {
       .then((res) => res.json())
       .then((res) => res.data || []);
 
-  const { data = [], error, isLoading } = useSWR(`${apiurl}/tintuc/`, fetcher, {
+  const { data = [] } = useSWR(`${apiurl}/tintuc/`, fetcher, {
     revalidateIfStale: true,
     revalidateOnFocus: false,
     revalidateOnReconnect: false,
@@ -141,7 +143,7 @@ const TinTucPage = () => {
         <SquarePlus /> Thêm Tin Tức
       </ButtonMUI>
 
-      <div className="bg-gray-800 rounded p-3">
+      <div className="bg-gray-800 rounded p-3 grid">
         <div className="relative flex justify-end items-center mb-4">
           <Pagination
             className="absolute left-1/2 -translate-x-1/2"
@@ -214,8 +216,8 @@ const TinTucPage = () => {
         <DialogTitle id="confirm-delete-title">Xác nhận xóa</DialogTitle>
         <DialogContent>
           <Typography>
-            Bạn có chắc chắn muốn xóa tin tức "
-            <strong>{selectedDelete?.title}</strong>" không?
+            Bạn có chắc chắn muốn xóa tin tức 
+            <strong> {selectedDelete?.title}</strong> không?
           </Typography>
         </DialogContent>
         <DialogActions>

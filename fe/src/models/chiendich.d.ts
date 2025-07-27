@@ -69,6 +69,18 @@ interface M_HangMucChiTieu {
     chienDich: string;
 
 }
+interface M_YeuCauGiaiNgan {
+    _id: string;
+    chienDich: M_chiendich;
+    user: M_user;
+    STKUser:string;
+    type: string;
+    message: string;
+    amount: number;
+    status: string;
+    createdAt: string;
+    updatedAt: string;
+}
 
 
 

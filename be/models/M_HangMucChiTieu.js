@@ -26,6 +26,7 @@ const hangMucChiTieuSchema = new Schema(
     }
 );
 
+
 hangMucChiTieuSchema.pre("save", function (next) {
     if (this.isModified("price") || this.isModified("quantity")) {
         this.total = this.price * this.quantity;

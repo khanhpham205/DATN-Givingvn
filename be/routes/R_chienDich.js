@@ -12,8 +12,7 @@ const { disburseChiendich } = require('../controllers/C_chiendich');
 
 const storage = multer.diskStorage({
     destination: function (req, file, cb) {
-        req.body._id = req.params.id;
-        // console.log(req.body._id);
+        // req.body._id = req.params.id;
         if( !req.body._id ){
             const id = new mongoose.Types.ObjectId();  
             req.body._id = id
@@ -30,7 +29,24 @@ const storage = multer.diskStorage({
         // console.log('file', file);
         
         const ext = path.extname(file.originalname);
-        const filename = `${file.fieldname}${ext}`;
+        const filename = `${file.fieldname}${req.yeucau? req.yeucau.type : ''}${ext}`;
+        cb(null, filename);
+    }
+});
+const storagefilechuyenkhoan = multer.diskStorage({
+    destination: function (req, file, cb) {
+        const pathfile =  `public/chiendich/${(req.yeucau.chienDich._id)}`   
+        fs.mkdir(pathfile, { recursive: true }, (err) => {
+            if (err) {
+                return cb(err, pathfile);  
+            }
+            cb(null, pathfile);
+        });
+    },
+    filename: function (req, file, cb) {
+        // console.log('file', file);
+        const ext = path.extname(file.originalname);
+        const filename = `${file.fieldname}${req.yeucau? req.yeucau.type : ''}${ext}`;
         cb(null, filename);
     }
 });
@@ -39,24 +55,11 @@ const upload = multer({
     storage: storage
 });
 
+const uploadfilechuyenkhoan = multer({ 
+    storage: storagefilechuyenkhoan
+});
 
-router.get('/', C_chiendich.getChiendich);
-router.get('/active', C_chiendich.getChiendichActive);
-router.get('/owner', auth, C_chiendich.getChiendichbyOwner);
-router.get('/checkowner/:id', auth, C_chiendich.checkIsOwnerOfChiendich);
-router.get('/search', C_chiendich.getChiendichSearch);
-router.get('/:id', C_chiendich.getChiendichById);
-router.get('/quyengop/:id', C_chiendich.getQuyengopChiendichById);
 
-router.post("/disburse", auth, C_chiendich.disburseChiendich);
-router.get("/giaingan/:id", auth, C_chiendich.getGiaiNgan);
-
-router.post('/hangmucchitieu/add/:id', auth, 
-    upload.single('hangmucchitieu'), 
-    C_chiendich.hangMucChiTieu
-)    
-    
-router.get('/hangmucchitieu/:id', auth, C_chiendich.getHangMucChiTieu)
 
 router.post('/add',auth,
     upload.fields([
@@ -72,5 +75,38 @@ router.post('/add',auth,
 router.post("/accept/:id", auth, C_chiendich.acceptChienDich);
 router.post("/ignore/:id", auth, C_chiendich.ignoreChienDich);
 
+router.get('/', C_chiendich.getChiendich);
+router.get('/active', C_chiendich.getChiendichActive);
+router.get('/owner', auth, C_chiendich.getChiendichbyOwner);
+router.get('/checkowner/:id', auth, C_chiendich.checkIsOwnerOfChiendich);
+router.get('/search', C_chiendich.getChiendichSearch);
+router.get('/:id', C_chiendich.getChiendichById);
+router.get('/quyengop/:id', C_chiendich.getQuyengopChiendichById);
+
+
+router.post('/hangmucchitieu/add/:id', auth, 
+    uploadfilechuyenkhoan.single('hangmucchitieu'), 
+    C_chiendich.hangMucChiTieu
+)    
+    
+router.get('/hangmucchitieu/:id', auth, C_chiendich.getHangMucChiTieu)
+
+
+
+
+
+router.get("/giaingan/all", auth, C_chiendich.getyeucauGiaiNgan);
+router.get("/giaingan/:id", auth, C_chiendich.getGiaiNgan);
+
+router.post("/giaingan/tuchoi/:id", auth, C_chiendich.tuchoiyeucauGiaiNgan);
+router.post("/giaingan/duyet/:id", auth, 
+    C_chiendich.duyetcheckyeucauGiaiNgan,
+    uploadfilechuyenkhoan.single('fileduyet'), 
+    C_chiendich.duyetyeucauGiaiNgan
+);
+// router.post("/giaingan/duyet/:id", auth, upload.single('fileduyet'), C_chiendich.duyetyeucauGiaiNgan);
+router.post("/giaingan/:id", auth, C_chiendich.createGiaiNgan);
+
+router.post("/disburse", auth, C_chiendich.disburseChiendich);
 
 module.exports = router;

@@ -14,8 +14,6 @@ import ViewModal from "./view.modal";
 
 
 
-
-
 export default function KOLrequest() {
     const { admin } = useAuth();
     const router = useRouter();
@@ -95,7 +93,7 @@ export default function KOLrequest() {
         <>
             <h2 className="text-center">Yêu cầu làm KOL</h2>
 
-            <div className="bg-gray-800 rounded p-3">
+            <div className="bg-gray-800 rounded p-3 grid">
                 <div className=" relative flex justify-end items-center mb-4">
                     <Pagination
                         className="absolute left-1/2 -translate-x-1/2 "

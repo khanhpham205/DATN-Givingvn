@@ -6,29 +6,38 @@ const disbursementSchema = new mongoose.Schema({
         type: mongoose.Schema.Types.ObjectId,
         ref: "nhanVien",
     },
-
+    user:{
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "User",
+        required: true,
+    },
     chienDich: {
         type: mongoose.Schema.Types.ObjectId,
         ref: "chienDich",
         required: true,
     },
-    cacHangMucChiTieu: [
-        {
-            type: mongoose.Schema.Types.ObjectId,
-            ref: "hangMucChiTieu",
-        },
-    ],
+
     type: {
         type: String,
         enum: ["hienvat", "thuchien" ,"phatsinh"],
+    },
+    status: {
+        type: String,
+        enum: ["pending", "success", "fail"],
+        default: "pending",
+    },
+    message: {
+        type: String,
+        default: "",
     },
 
     amount: {
         type: Number,
         required: true,
     },
-    filePath: {
+    STKUser: {
         type: String,
+        required: true,
     },
     VefiryFilePath:{
         type:String

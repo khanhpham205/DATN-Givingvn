@@ -9,8 +9,6 @@ import { Button } from "@mui/material";
 import { toast } from "react-toastify";
 import { Dialog } from "@mui/material";
 
-
-
 import HangmucCT from "./hangMucChiTieu";
 import GiaiNganmodal from "./giaiNgan.modal";
 
@@ -31,7 +29,7 @@ interface Prop {
 
 export default function Chiendichdetail({ params }: Prop) {
     const router = useRouter();
-    const {user,admin} = useAuth();
+    const { user, admin } = useAuth();
     const [tab, settab] = useState<number>(1);
     const [openModal, setOpenModal] = useState(false);
     const [openDialog, setOpenDialog] = useState(false);
@@ -225,9 +223,9 @@ export default function Chiendichdetail({ params }: Prop) {
     };
 
     useEffect(() => {
-        (async () => {            
+        (async () => {
             // check ng dùng phải chủ chiến dịch ko
-            if(!user || !admin) {
+            if (!user || !admin) {
                 // router.push(`/chiendich/${id}`);
             }
             if (localStorage.getItem("JWT")) {
@@ -258,9 +256,6 @@ export default function Chiendichdetail({ params }: Prop) {
             }
         })();
 
-
-
-
         const query = new URLSearchParams(window.location.search);
         const success = query.get("success");
         if (!success) return;
@@ -288,11 +283,11 @@ export default function Chiendichdetail({ params }: Prop) {
             {loaded && chiendich ? (
                 <div className="gridsys mt-3">
                     <img
-                        className=" col-span-6 border-1 border-gray-200 bg-gray-200 rounded w-full object-cover aspect-square"
+                        className=" col-span-5 border-1 border-gray-200 bg-gray-200 rounded w-full object-cover aspect-square"
                         src={chiendich.thumbnail}
                         alt="asd"
                     />
-                    <div className="h-full col-span-6 flex flex-col items-start justify-between">
+                    <div className="h-full col-span-7 flex flex-col items-start justify-between">
                         {/* thong tin chung */}
                         <div className="flex flex-col items-start justify-between w-full">
                             <h3 className="text-xl font-bold">
@@ -311,11 +306,14 @@ export default function Chiendichdetail({ params }: Prop) {
                                             ? "bg-yellow-500"
                                             : chiendich.status === "inProcess"
                                             ? "bg-blue-500"
-                                            : chiendich.status === "waitDisbursement1"
+                                            : chiendich.status ===
+                                              "waitDisbursement1"
                                             ? "bg-blue-500"
-                                            : chiendich.status === "waitDisbursement2"
+                                            : chiendich.status ===
+                                              "waitDisbursement2"
                                             ? "bg-blue-500"
-                                            : chiendich.status === "waitDisbursement3"
+                                            : chiendich.status ===
+                                              "waitDisbursement3"
                                             ? "bg-blue-500"
                                             : chiendich.status === "success"
                                             ? "bg-green-500"
@@ -347,13 +345,13 @@ export default function Chiendichdetail({ params }: Prop) {
                             </div>
                             <div className="w-full">
                                 <div className="flex justify-between w-full">
-                                    <h5>Số tiền thế chân đang giữ: </h5>
+                                    <h5>Tiền thế chân đang giữ: </h5>
                                     <h5 className="!text-red-500">
                                         {formatVND(chiendich.deposit)}
                                     </h5>
                                 </div>
                                 <div className="flex justify-between w-full">
-                                    <h5>Số tiền đã có: </h5>
+                                    <h5>Số tiền đã có (wallet): </h5>
                                     <h5 className="!text-red-500">
                                         {formatVND(chiendich.wallet)}
                                     </h5>
@@ -366,13 +364,17 @@ export default function Chiendichdetail({ params }: Prop) {
                                 </div>
 
                                 <div className="flex justify-between w-full">
-                                    <h5>Số tiền đã kêu gọi: </h5>
+                                    <h5>Số tiền đã kêu gọi được: </h5>
                                     <h5 className="!text-red-500">
                                         {formatVND(chiendich.current)}
                                     </h5>
                                 </div>
                             </div>
-                            {chiendich.status === "waitDisbursement1" && (
+                            {[
+                                "waitDisbursement1",
+                                "waitDisbursement2",
+                                "waitDisbursement3",
+                            ].includes(chiendich.status) && (
                                 <div className="flex flex-col gap-2 mt-2">
                                     <Button
                                         variant="contained"
@@ -388,70 +390,72 @@ export default function Chiendichdetail({ params }: Prop) {
 
                         {/* thong tin chi tiet du an */}
                         <div className="w-full flex flex-col gap-2">
-                            <div className="w-full flex flex-col p-6 gap-2 items-center rounded bg-gray-200 ">
-                                {/* thong tin nha tu thien */}
-                                <div className="flex w-full flex-row items-center gap-3">
-                                    <Image
-                                        className="rounded-full w-15 border "
-                                        width={300}
-                                        height={300}
-                                        src={
-                                            owner.avatar
-                                                ? owner.avatar
-                                                : "/user.png"
-                                        }
-                                        alt="anh"
-                                    />
-                                    <h5>{owner.name}</h5>
-                                </div>
-                                <div className=" w-full flex justify-between">
-                                    <p>Mục tiêu chiến dịch: </p>
-                                    <p className="text-red-400 underline-offset-1">
-                                        {formatVND(chiendich.target)}
-                                    </p>
-                                </div>
+                            {chiendich.status === "inProcess" && (
+                                <div className="w-full flex flex-col p-6 gap-2 items-center rounded bg-gray-200 ">
+                                    {/* thong tin nha tu thien */}
+                                    <div className="flex w-full flex-row items-center gap-3">
+                                        <Image
+                                            className="rounded-full w-15 border "
+                                            width={300}
+                                            height={300}
+                                            src={
+                                                owner.avatar
+                                                    ? owner.avatar
+                                                    : "/user.png"
+                                            }
+                                            alt="anh"
+                                        />
+                                        <h5>{owner.name}</h5>
+                                    </div>
 
-                                {/* process bar */}
-                                <div className="flex relative h-4 rounded-full overflow-hidden w-full  bg-gray-500 ">
-                                    
-                                    <div
-                                        className="absolute h-full bg-gray-400 rounded-full z-0"
-                                        style={{
-                                            width: `${Math.round(
+                                    <div className=" w-full flex justify-between">
+                                        <p>Mục tiêu chiến dịch: </p>
+                                        <p className="text-red-400 underline-offset-1">
+                                            {formatVND(chiendich.target)}
+                                        </p>
+                                    </div>
+
+                                    {/* process bar */}
+                                    <div className="flex relative h-4 rounded-full overflow-hidden w-full  bg-gray-500 ">
+                                        <div
+                                            className="absolute h-full bg-gray-400 rounded-full z-0"
+                                            style={{
+                                                width: `${Math.round(
+                                                    (chiendich.current /
+                                                        chiendich.target) *
+                                                        100
+                                                )}%`,
+                                            }}
+                                        ></div>
+                                        {/* main bar */}
+                                        <div
+                                            className="h-full bg-blue-500 rounded-full z-1"
+                                            style={{
+                                                width: `${Math.round(
+                                                    (chiendich.current /
+                                                        chiendich.target) *
+                                                        100
+                                                )}%`,
+                                            }}
+                                        ></div>
+                                        <p className="pl-1 text-xs  text-white z-1">
+                                            {Math.round(
                                                 (chiendich.current /
                                                     chiendich.target) *
                                                     100
-                                            )}%`,
-                                        }}
-                                    ></div>
-                                    {/* main bar */}
-                                    <div
-                                        className="h-full bg-blue-500 rounded-full z-1"
-                                        style={{
-                                            width: `${Math.round(
-                                                (chiendich.current /
-                                                    chiendich.target) *
-                                                    100
-                                            )}%`,
-                                        }}
-                                    ></div>
-                                    <p className="pl-1 text-xs  text-white z-1">
-                                        {Math.round(
-                                            (chiendich.current /
-                                                chiendich.target) *
-                                                100
-                                        )}
-                                        %
-                                    </p>
-                                </div>
+                                            )}
+                                            %
+                                        </p>
+                                    </div>
 
-                                <div className=" w-full flex justify-between">
-                                    <p>Đã đạt được: </p>
-                                    <p className="text-red-400 underline-offset-1">
-                                        {formatVND(chiendich.current)}
-                                    </p>
+                                    <div className=" w-full flex justify-between">
+                                        <p>Đã đạt được: </p>
+                                        <p className="text-red-400 underline-offset-1">
+                                            {formatVND(chiendich.current)}
+                                        </p>
+                                    </div>
                                 </div>
-                            </div>
+                            )}
 
                             <div className="">
                                 {/* cac nut chuwc nanwg */}
@@ -502,7 +506,6 @@ export default function Chiendichdetail({ params }: Prop) {
             ) : (
                 <Loading />
             )}
-            
 
             {openModal && (
                 <div
@@ -547,7 +550,11 @@ export default function Chiendichdetail({ params }: Prop) {
                 </div>
             )}
 
-            <GiaiNganmodal id={id}  ShowModel={openDisbursement} setShowModel={setOpenDisbursement} />
+            <GiaiNganmodal
+                id={id}
+                ShowModel={openDisbursement}
+                setShowModel={setOpenDisbursement}
+            />
         </>
     );
 }
