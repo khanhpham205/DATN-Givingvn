@@ -36,19 +36,16 @@ interface Prop {
 const LineChart = ({data}:Prop) => {
     const options = {
         responsive: true,
-        maintainAspectRatio: true,
-        // width:  500,
-        // height: 500,
+        maintainAspectRatio: false,
         plugins: { tooltip: { enabled: true } },
         scales: {
             x: { display: true },  
             y: { display: true },
-             
         },
         elements: { point: { hoverRadius: 10 } },
     };
     return (
-        <div className="w-full h-full">
+        <div className="w-full h-full !h-[400px]">
             <Line data={data} options={options} />
         </div>
     );

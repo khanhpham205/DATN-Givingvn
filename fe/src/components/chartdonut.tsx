@@ -28,10 +28,8 @@ const DoughnutChart = ({ data }: Prop) => {
 
     const options = {
         responsive: true,
-        maintainAspectRatio: true,
+        maintainAspectRatio: false,
         // Đặt width và height cho chart
-        width:  300,
-        height: 300,
         plugins: {
             tooltip: { enabled: true },
             legend: { display: false }, // Ẩn legend để nhẹ hơn
@@ -40,7 +38,7 @@ const DoughnutChart = ({ data }: Prop) => {
     };
 
     return (
-        <div className=" h-full w-full ">
+        <div className=" h-full w-full !h-[250px]">
             <Doughnut data={data} options={options} />
         </div>
     );

@@ -307,7 +307,9 @@ const getThongke = async (req, res) => {
     // lấy tổng donate chưa được giải ngân|refund làm tiền đang giữ ( tổng current của tất cả chiến dịch active)
 
     const tongtienUser = await User.find().select("availableBalance appBalance")
-    const tongtienchiendich = await Chiendich.find().select("deposit wallet current")
+    const tongtienchiendich = await Chiendich.find().select("deposit wallet current status")
+    const quyengop = await Quyengop.find().select("amount")
+
 
     const tongtienUserSum = tongtienUser.reduce((acc, item) => acc + (item.availableBalance + item.appBalance || 0), 0);
     const tongtienchiendichSum = tongtienchiendich.reduce((acc, item) => acc + (item.deposit + item.wallet  || 0), 0);
@@ -320,7 +322,11 @@ const getThongke = async (req, res) => {
         data: dataThongke.reverse(),
         tongtienUser: tongtienUserSum,
         tongtienChiendich: tongtienchiendichSum,
-        tongtienQuyenGop: tongtienQuyenGopSum
+        tongtienQuyenGop: tongtienQuyenGopSum,
+        sochiendichkeugoi: tongtienchiendich.filter(e=> e.status == 'inProcess').length,
+        sochiendichhoatdong: tongtienchiendich.filter(e=> ['waitDisbursement1' , 'waitDisbursement2' ,'waitDisbursement3'].includes(e.status)).length,
+        soluotquyengop: quyengop.length,
+        songuoidung:tongtienUser.length,
     });
 };
 

@@ -10,7 +10,6 @@ import DoughnutChart from "@/components/chartdonut";
 import Link from "next/link";
 
 
-
 export default function Accountpage() {
     const [dataThongke, setDataThongke] = useState<
         { label: string; value: number }[]
@@ -21,6 +20,11 @@ export default function Accountpage() {
     const [tongtienUser, setTongtienUser] = useState<number>(0);
     const [tongtienChiendich, setTongtienChiendich] = useState<number>(0);
     const [tongtienQuyenGop, setTongtienQuyenGop] = useState<number>(0);
+
+    const [songuoidung, setsonguoidung] = useState<number>(0);
+    const [sochiendichkeugoi, setsochiendichkeugoi] = useState<number>(0);
+    const [sochiendichhoatdong, setsochiendichhoatdong] = useState<number>(0);
+    const [soluotquyengop, setsoluotquyengop] = useState<number>(0);
 
 
     const labels = dataThongke.map((item) => item.label);
@@ -48,6 +52,10 @@ export default function Accountpage() {
         );
         const data = await fe.json();
         setDataThongke(data.data);
+        setsochiendichkeugoi(data.sochiendichkeugoi);
+        setsochiendichhoatdong(data.sochiendichhoatdong);
+        setsoluotquyengop(data.soluotquyengop);
+        setsonguoidung(data.songuoidung);
         if(tongtienUser==0 && tongtienChiendich==0 && tongtienQuyenGop==0){
             setTongtienUser(data.tongtienUser);
             setTongtienChiendich(data.tongtienChiendich);
@@ -57,7 +65,7 @@ export default function Accountpage() {
     useEffect(() => {
         (async () => {
             const fe = await fetch(
-                `${process.env.NEXT_PUBLIC_API_URL}/chiendich/inprocess?limit=10`,
+                `${process.env.NEXT_PUBLIC_API_URL}/chiendich/inprocess?limit=3`,
                 {
                     headers: {
                         "Content-Type": "application/json",
@@ -92,11 +100,27 @@ export default function Accountpage() {
     return (
         <>
             <div className="flex flex-col gap-2 w-full h-full overflow-auto">
-                <div className="w-full grid grid-cols-10 gap-2 h-fit ">
+                <div className="w-full grid grid-cols-12 gap-2 h-fit ">
+                    <div className="bg-gray-800 rounded col-span-3  text-center px-5 py-4 flex flex-col justify-center items-center">
+                        Chiến dịch đang kêu gọi
+                        <p className="text-2xl font-bold text-blue-500">{sochiendichkeugoi}</p>
+                    </div>
+                    <div className="bg-gray-800 rounded col-span-3  text-center px-5 py-4 flex flex-col justify-center items-center">
+                        Chiến dịch đang hoạt động
+                        <p className="text-2xl font-bold text-blue-500">{sochiendichhoatdong}</p>
+                    </div>
+                    <div className="bg-gray-800 rounded col-span-3  text-center px-5 py-4 flex flex-col justify-center items-center">
+                        Tổng số lượt quyên góp
+                        <p className="text-2xl font-bold text-blue-500">{soluotquyengop}</p>
+                    </div>
+                    <div className="bg-gray-800 rounded col-span-3  text-center px-5 py-4 flex flex-col justify-center items-center">
+                        Số người dùng 
+                        <p className="text-2xl font-bold text-blue-500">{songuoidung}</p>
+                    </div>
                     
-                    <div className="col-span-6 h-fit bg-gray-800 rounded-lg p-2">
-                        <div className="w-full h-full">
 
+                    <div className="col-span-7 h-fit  bg-gray-800 rounded-lg p-2">
+                        <div className="w-full h-full">
                             <div className="flex justify-between items-center">
                                 <h5> Các hoạt động quyên góp gần đây </h5>
                                 <Select
@@ -130,7 +154,7 @@ export default function Accountpage() {
                         </div>
                     </div>
 
-                    <div className="col-span-4 h-fit ">
+                    <div className="col-span-5 h-fit ">
                         <div className="mb-2 bg-gray-800 rounded-lg p-2">
                             <h5>Thống kê các nguồn tiền</h5>
                             <div className="h-[50%] w-[50%] flex justify-center items-center">
@@ -138,7 +162,7 @@ export default function Accountpage() {
                             </div>
                         </div>
 
-                        <div className="bg-gray-800 rounded-lg p-2 pb-5 mt-2">
+                        <div className="bg-gray-800 rounded-lg p-2  mt-2 flex flex-col gap-2">
                             <h5 className='border-b-1 pb-1 mb-3'>Các chiến dịch đang chạy</h5>
                             {chiendichactive?.map((item, index) => {
                                 if (!item) return null;
@@ -146,27 +170,27 @@ export default function Accountpage() {
                                     <Link
                                         href={`/chiendich/${item._id}`}
                                         key={index}
-                                        className="grid grid-cols-10 gap-2 mb-3"
+                                        className="grid grid-cols-10 gap-1"
                                     >
                                         <Image
                                             src={item.thumbnail}
                                             alt={item.name}
-                                            width={500}
-                                            height={500}
-                                            className=" col-span-2 row-span-3 h-full aspect-square object-cover rounded"
+                                            width={100}
+                                            height={100}
+                                            className=" col-span-2 gap-0 row-span-3 h-full aspect-square object-cover rounded"
                                         />
-                                        <h5 className="col-span-8">
+                                        <h5 className="col-span-8 m-0">
                                             {item.name}
                                         </h5> 
                                         <div className="col-span-8 flex gap-2 p-1 w-full bg-gray-700 rounded">
                                             <Image
                                                 src={item.tacGia?.avatar || ""}
                                                 alt={item.name}
-                                                width={500}
-                                                height={500}
-                                                className="w-15 aspect-square object-cover rounded "
+                                                width={150}
+                                                height={150}
+                                                className="w-9 aspect-square object-cover rounded "
                                             />
-                                            <h5>{item.tacGia?.name}</h5>
+                                            <h5 className="m-0">{item.tacGia?.name}</h5>
                                         </div>
 
 
@@ -194,6 +218,7 @@ export default function Accountpage() {
                                     </Link>
                                 );
                             })}
+                            <Link className='text-center mt-3' href="admin/chiendich">Tất cả Chiến Dịch</Link>
                         </div>
                     </div>
                 </div>
