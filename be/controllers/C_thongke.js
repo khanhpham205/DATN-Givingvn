@@ -5,54 +5,24 @@ const User = require("../models/M_user");
 const Quyengop = require("../models/M_quyenGop");
 
 const getThongke = async (req, res) => {
-    if(req.admin){
-        return res.status(403).json({
-            message: "Bạn không có quyền truy cập"
-        })
-    }
     // daily(ngày), weekly(tuần), monthly(tháng), quarterly(quý), yearly(năm)
     // daily lấy 7 ngày gần nhất
     // weekly lấy 7 tuần gần nhất
     // monthly lấy 7 tháng gần nhất
     // quarterly lấy 7 quý gần nhất
     // yearly lấy 7 năm gần nhất
-
-    // const test = [
-    //     {
-    //         label: "21/07",
-    //         value: 10,
-    //     },
-    //     {
-    //         label: "22/07",
-    //         value: 10,
-    //     },
-    //     {
-    //         label: "23/07",
-    //         value: 10,
-    //     },
-    //     {
-    //         label: "24/07",
-    //         value: 10,
-    //     },
-    //     {
-    //         label: "25/07",
-    //         value: 10,
-    //     },
-    //     {
-    //         label: "26/07",
-    //         value: 10,
-    //     },
-    //     {
-    //         label: "27/07",
-    //         value: 10,
-    //     },
-    // ];
-
     const type = req.params.type || "daily";
+
+    if(req.admin){
+        return res.status(403).json({
+            message: "Bạn không có quyền truy cập"
+        })
+    }
+
 
     const startDate = new Date();
     const endDate = new Date();
-    let data = [];
+    // let data = [];
 
     switch (type) {
         case "daily":
@@ -109,7 +79,7 @@ const getThongke = async (req, res) => {
             break;
     }
 
-    data = await Quyengop.find({
+    const data = await Quyengop.find({
         createdAt: {
             $gte: startDate,
             $lte: endDate,
@@ -329,11 +299,28 @@ const getThongke = async (req, res) => {
                 : fillterdaily
         );
 
+
+    //lay các nguồn tiền (từ user, từ chiến dịch, các khoản donate chưa được giải ngân|refund )
+
+    // lấy tổng available balance và appbalance của user làm tiền user đang giữ 
+    // lấy tổng wallet, deposit của chiến dịch làm tiền chiến dịch đang giữ 
+    // lấy tổng donate chưa được giải ngân|refund làm tiền đang giữ ( tổng current của tất cả chiến dịch active)
+
+    const tongtienUser = await User.find().select("availableBalance appBalance")
+    const tongtienchiendich = await Chiendich.find().select("deposit wallet current")
+
+    const tongtienUserSum = tongtienUser.reduce((acc, item) => acc + (item.availableBalance + item.appBalance || 0), 0);
+    const tongtienchiendichSum = tongtienchiendich.reduce((acc, item) => acc + (item.deposit + item.wallet  || 0), 0);
+    const tongtienQuyenGopSum = tongtienchiendich.reduce((acc, item) => acc + (item.current || 0), 0);
+
+
     return res.status(200).json({
         startDate,
         endDate,
         data: dataThongke.reverse(),
-
+        tongtienUser: tongtienUserSum,
+        tongtienChiendich: tongtienchiendichSum,
+        tongtienQuyenGop: tongtienQuyenGopSum
     });
 };
 

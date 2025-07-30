@@ -428,7 +428,6 @@ const getChiendichSearch = async( req, res )=>{
         }));
     } catch (error) {return res.status(500).json({ status: false, error })}
 }
-
 const getChiendichActive = async( req, res )=>{
     try {
         const chiendich = await Chiendich.find({status: { $in: [
@@ -441,6 +440,21 @@ const getChiendichActive = async( req, res )=>{
         ]}})
         .populate('danhmuc')
         .populate('tacGia', 'name avatar')
+
+        chiendich.map(e=>{
+            e.thumbnail = process.env.BASE_URL + e.thumbnail
+            return e
+        })
+        return res.status(200).json(chiendich);
+    } catch (error) {return res.status(500).json({ status: false, error })}
+}
+const getChiendichInProcess = async( req, res )=>{
+    try {
+        const limit = Number(req.query.limit )
+        const chiendich = await Chiendich.find({status: 'inProcess'})
+        .populate('danhmuc')
+        .populate('tacGia', 'name avatar')
+        .limit(limit || 0)
 
         chiendich.map(e=>{
             e.thumbnail = process.env.BASE_URL + e.thumbnail
@@ -551,8 +565,6 @@ const hangMucChiTieu =  async( req, res )=>{
             return res.status(402).json({Error:'Chiến dịch không thể thay đổi hạng mục chi tiêu'})
         }
         
-
-
         const data = readExcelFile(file.path);        
         // xu ly file excel
         if(data.length > 0){
@@ -658,7 +670,7 @@ const getGiaiNgan = async (req, res) => {
         return res.status(500).json({ status: false, error })
     }
 }
-const createGiaiNgan = async (req, res) => {
+const preCreateGiaiNgan = async (req, res, next) => {
     // 400 Thiếu thông tin input
     // 404 Không tìm thấy chiến dịch
     // 401 Bạn không có quyền truy cập, chỉnh sửa chiến dịch này
@@ -667,18 +679,18 @@ const createGiaiNgan = async (req, res) => {
     // 405 Bạn đã có yêu cầu giải ngân đang chờ xử lý, Vui lòng chờ xử lý
 
     const chiendichId = req.params.id;
-    const {stk,amountinput} = req.body
-
-    if(!stk) return res.status(400).json({Error:'Vui lòng nhập thông tin đầy đủ, chính xác'})
     const userdt = String(req.user._id) || String(req.admin._id)
     
+    
     try {
+        
         const chiendich = await Chiendich.findById(chiendichId);
-
+        
         if(!chiendich) return res.status(404).json({Error:'Không tìm thấy chiến dịch'})
-        if(String(chiendich.nhanVien) != userdt && String(chiendich.tacGia) != userdt ){
-            return res.status(401).json({Error:'Bạn không có quyền truy cập, chỉnh sửa chiến dịch này'})
+            if(String(chiendich.nhanVien) != userdt && String(chiendich.tacGia) != userdt ){
+                return res.status(401).json({Error:'Bạn không có quyền truy cập, chỉnh sửa chiến dịch này'})
         }
+        req.chiendich = chiendich
         if(['pending', 'inProcess', 'success', 'fail', 'canceled','depositWaiting'].includes(chiendich.status)){
             return res.status(402).json({Error:'Chiến dịch không thể giải ngân'})
         } 
@@ -690,24 +702,63 @@ const createGiaiNgan = async (req, res) => {
         (chiendich.status == 'waitDisbursement2') ? 'thuchien':
         (chiendich.status == 'waitDisbursement3') ? 'phatsinh': 
         null
+
+        req.stage = stage
+        req.giaingantype = giaingantype
+
         if(giaingantype == null || stage == null) return res.status(402).json({Error:'Chiến dịch không thể giải ngân'})
         
         const checker = await YeuCauGiaNgan.findOne({chienDich: chiendichId, user: userdt, type: giaingantype, status: 'pending'})
+        // console.log(checker);
+        
         if(checker) return res.status(405).json({Error:'Bạn đã có yêu cầu giải ngân đang chờ xử lý, Vui lòng chờ xử lý'})
+        // console.log('123123',req.file);
+        
+        
+        req.filesudung = (chiendich.status == 'waitDisbursement2') ? 'hienvat': 
+        (chiendich.status == 'waitDisbursement3') ? 'thuchien': 
+        null
+        // đặt tên file xác thực sử dụng số tiền cho lần giải ngân trước 
+        next()
 
+    } catch (error) {
+        return res.status(500).json({ status: false, error })
+    }
+}
+
+const createGiaiNgan = async (req, res) => {
+    console.log(123);
+    
+    // 400 Thiếu thông tin input
+    // 404 Không tìm thấy chiến dịch
+    // 401 Bạn không có quyền truy cập, chỉnh sửa chiến dịch này
+    // 402 Chiến dịch không thể giải ngân
+    // 403 Số tiền giải ngân không hợp lệ
+    // 405 Bạn đã có yêu cầu giải ngân đang chờ xử lý, Vui lòng chờ xử lý
+    
+    const {stk,amountinput} = req.body
+    const chiendichId = req.params.id;
+    const userdt = String(req.user._id) || String(req.admin._id)
+    if( req.stage !=1 && !req.file ){
+        return res.status(400).json({Error:'Vui lòng nhập thông tin đầy đủ, chính xác'})
+    }
+    if(!stk) return res.status(400).json({Error:'Vui lòng nhập thông tin đầy đủ, chính xác'})
         if( 
             !!amountinput && amountinput < 0 ||
-            amountinput > (chiendich.current + chiendich.wallet + chiendich.deposit)
+            amountinput > (req.chiendich.current + req.chiendich.wallet + req.chiendich.deposit)
         ){
             return res.status(403).json({Error:'Số tiền giải ngân không hợp lệ'})
-        }
+        } 
 
-
-        
+    
         let amount = amountinput || 0
-        if(stage==1){
+        let filesudung = req.file ? getFilePath(req.file) : null
+
+        if(req.stage==1){
             const hangMuc = await HangMucChiTieu.find({chienDich: chiendichId})
             amount = hangMuc.map(e=>e.total).reduce((acc,item)=>acc+item,0)
+            console.log(amount);
+            if(amount == 0) return res.status(406).json({Error:'Vui lòng nhập các hạng mục chi tiêu trước'})
         }
 
         const newGiaiNgan = new YeuCauGiaNgan({
@@ -716,20 +767,23 @@ const createGiaiNgan = async (req, res) => {
             STKUser: stk,
             status: 'pending',
             amount: amount,
-            type: giaingantype,
+            type: req.giaingantype,
+            UsedFilePath: filesudung,
         })
 
         await newGiaiNgan.save()
-
         return res.status(200).json({
             message: 'Tạo yêu cầu giải ngân thành công',
-            stage,
+            stage : req.stage,
             amount
         });
+    try {        
+
     } catch (error) {
         return res.status(500).json({ status: false, error })
     }
 }
+
 const getyeucauGiaiNgan = async (req, res) => {
     const admin = req.admin
     if(!admin) return res.status(401).json({Error:'Bạn không có quyền truy cập'})
@@ -823,39 +877,26 @@ const duyetyeucauGiaiNgan = async (req, res) => {
     yeucau.nhanVien = userdt
     yeucau.VefiryFilePath = getFilePath(file)
     yeucau.chienDich.status = stage
-    
-
-    // uu tien -wallet, -current, -deposit
-    if(yeucau.chienDich.wallet > yeucau.amount){
-        yeucau.chienDich.wallet -= yeucau.amount
-    }else if(yeucau.chienDich.current > yeucau.amount){
-        yeucau.chienDich.current -= yeucau.amount
-    }else if(yeucau.chienDich.deposit > yeucau.amount){
-        yeucau.chienDich.deposit -= yeucau.amount
-    }else{
-        yeucau.chienDich.status = 'fail'
-        yeucau.message = 'Số tiền giải ngân không hợp lệ'
-    }
 
     if(yeucau.amount > yeucau.chienDich.current + yeucau.chienDich.wallet + yeucau.chienDich.deposit){
-        yeucau.chienDich.status = 'fail'
+        yeucau.status = 'fail'
         yeucau.message = 'Số tiền giải ngân không hợp lệ'
     }else{
-        yeucau.chienDich.wallet -= yeucau.amount
         // tru tien wallet 
         // neu wallet < 0 thi tru tien current, gan lai wallet = 0
         // neu current < 0 thi tru tien deposit, gan lai current = 0
         // ket qua ra ko có số tiền âm
+        yeucau.chienDich.wallet -= yeucau.amount
         if(yeucau.chienDich.wallet < 0){
-            yeucau.chienDich.current += yeucau.chienDich.wallet
+            yeucau.chienDich.currentMO += yeucau.chienDich.wallet
             yeucau.chienDich.wallet = 0
-            if(yeucau.chienDich.current < 0 ){
-                yeucau.chienDich.deposit += yeucau.chienDich.current
-                yeucau.chienDich.current = 0
+            if(yeucau.chienDich.currentMO < 0 ){
+                yeucau.chienDich.deposit += yeucau.chienDich.currentMO
+                yeucau.chienDich.currentMO = 0
             }
         }
     }
-
+    
     await yeucau.save()
     await yeucau.chienDich.save()
 
@@ -980,7 +1021,8 @@ module.exports ={
     getChiendichById,
     getChiendichSearch,
     getChiendichbyOwner,
-    
+    getChiendichInProcess,
+
     checkIsOwnerOfChiendich,
     
     acceptChienDich,
@@ -996,7 +1038,10 @@ module.exports ={
     disburseChiendich,
     getGiaiNgan,
     getyeucauGiaiNgan,
+
+    preCreateGiaiNgan,
     createGiaiNgan,
+
     tuchoiyeucauGiaiNgan,
     duyetcheckyeucauGiaiNgan,
     duyetyeucauGiaiNgan,

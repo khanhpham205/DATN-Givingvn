@@ -89,6 +89,7 @@ const ChiendichSchema = new mongoose.Schema(
 
         target: { type: Number, required: true },
         current: { type: Number, default: 0 },
+        currentMO: { type: Number, default: 0 },
         deposit: { type: Number, default: 0 },
         wallet: { type: Number, default: 0 },
 

@@ -216,7 +216,7 @@ export default function AdminSideBar({className , hovered , setHovered}:Prop) {
                             className={`transition-all duration-200 ${
                                 hovered ? "w-50" : "w-12"
                             }`}
-                            src="/GivingVn.png"
+                            src="/GivingVn1.png"
                             width={hovered ? 400 : 48}
                             height={hovered ? 400 : 48}
                             alt=""

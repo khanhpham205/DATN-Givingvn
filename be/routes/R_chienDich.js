@@ -33,32 +33,52 @@ const storage = multer.diskStorage({
         cb(null, filename);
     }
 });
-const storagefilechuyenkhoan = multer.diskStorage({
-    destination: function (req, file, cb) {
-        const pathfile =  `public/chiendich/${(req.yeucau.chienDich._id)}`   
-        fs.mkdir(pathfile, { recursive: true }, (err) => {
-            if (err) {
-                return cb(err, pathfile);  
-            }
-            cb(null, pathfile);
-        });
-    },
-    filename: function (req, file, cb) {
-        // console.log('file', file);
-        const ext = path.extname(file.originalname);
-        const filename = `${file.fieldname}${req.yeucau? req.yeucau.type : ''}${ext}`;
-        cb(null, filename);
-    }
-});
+
+
 
 const upload = multer({ 
     storage: storage
 });
 
-const uploadfilechuyenkhoan = multer({ 
-    storage: storagefilechuyenkhoan
-});
 
+const uploadfilechuyenkhoan = multer({ 
+    storage: multer.diskStorage({
+        destination: function (req, file, cb) {
+            const pathfile =  `public/chiendich/${(req.params.id)}`   
+            fs.mkdir(pathfile, { recursive: true }, (err) => {
+                if (err) {
+                    return cb(err, pathfile);  
+                }
+                cb(null, pathfile);
+            });
+        },
+        filename: function (req, file, cb) {
+            const ext = path.extname(file.originalname);
+            const filename = `${file.fieldname}${req.yeucau? req.yeucau.type : ''}${ext}`;
+            cb(null, filename);
+        }
+    })
+});
+const uploadfilesudungtien = multer({ 
+    storage: multer.diskStorage({
+        destination: function (req, file, cb) {
+            if(!req.params.id) return cb(null, null);
+
+            const pathfile =  `public/chiendich/${req.params.id}`   
+            fs.mkdir(pathfile, { recursive: true }, (err) => {
+                if (err) {
+                    return cb(err, pathfile);  
+                }
+                cb(null, pathfile);
+            });
+        },
+        filename: function (req, file, cb) {
+            const ext = path.extname(file.originalname);
+            const filename = `filesudung-${req.filesudung}${ext}`;
+            cb(null, filename);
+        }
+    })
+});
 
 
 router.post('/add',auth,
@@ -77,6 +97,7 @@ router.post("/ignore/:id", auth, C_chiendich.ignoreChienDich);
 
 router.get('/', C_chiendich.getChiendich);
 router.get('/active', C_chiendich.getChiendichActive);
+router.get('/inprocess', C_chiendich.getChiendichInProcess);
 router.get('/owner', auth, C_chiendich.getChiendichbyOwner);
 router.get('/checkowner/:id', auth, C_chiendich.checkIsOwnerOfChiendich);
 router.get('/search', C_chiendich.getChiendichSearch);
@@ -105,7 +126,11 @@ router.post("/giaingan/duyet/:id", auth,
     C_chiendich.duyetyeucauGiaiNgan
 );
 // router.post("/giaingan/duyet/:id", auth, upload.single('fileduyet'), C_chiendich.duyetyeucauGiaiNgan);
-router.post("/giaingan/:id", auth, C_chiendich.createGiaiNgan);
+router.post("/giaingan/:id", auth, 
+    C_chiendich.preCreateGiaiNgan,
+    uploadfilesudungtien.single('filesudung'), 
+    C_chiendich.createGiaiNgan
+);
 
 router.post("/disburse", auth, C_chiendich.disburseChiendich);
 

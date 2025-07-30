@@ -57,7 +57,7 @@ export default function Header(){
             md-col-span-1 
             sm:col-span-1 
             " >
-            <img src="/GivingVn.png" alt="Home" />
+            <img src="/GivingVn1.png" alt="Home" />
         </Link>
 
         <Link 

@@ -390,7 +390,6 @@ export default function ViewChiendich(props: Prop) {
                         <p className='text-end font-bold'>{yeucau?.STKUser}</p>
                     </div>
 
-                    
                     <label
                         className=" relative w-full h-full flex justify-center items-center"
                         htmlFor="img"

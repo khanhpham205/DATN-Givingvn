@@ -186,23 +186,6 @@ const MOMOReturn = async (req, res) => {
                 .json({ message: "Thiếu campaignId hoặc userId" });
         }
 
-        // Cập nhật chiến dịch
-        const campaign = await Chiendich.findByIdAndUpdate(
-            campaignId,
-            { $inc: { current: donateAmount } },
-            { new: true }
-        );
-
-        if (!campaign) {
-            console.warn("⚠️ Không tìm thấy chiến dịch với ID:", campaignId);
-        }
-
-        if (campaign.current >= campaign.target) {
-            campaign.status = "waitDisbursement1";
-            await campaign.save();
-        }
-
-        // Lưu quyên góp
 
         const newDonation = new Quyengop({
             user: userId,
@@ -215,6 +198,18 @@ const MOMOReturn = async (req, res) => {
             transactionId: others.transId,
             transactionDate: new Date(),
         });
+
+        // Cập nhật chiến dịch
+        const campaign = await Chiendich.findByIdAndUpdate(
+            campaignId,
+            { $inc: { current: donateAmount, currentMO: donateAmount } },
+            { new: true }
+        );
+
+        if (campaign.current >= campaign.target) {
+            campaign.status = "waitDisbursement1";
+            await campaign.save();
+        }
 
         await newDonation.save();
         return res.redirect(
@@ -460,7 +455,7 @@ const DonateVNPAY = async (req, res) => {
 };
 const VNpayReturn = async (req, res) => {
     const verify = vnpay.verifyReturnUrl(req.query);
-    console.log(verify);
+    // console.log(verify);
     
     try {
         const params = { ...req.query };
@@ -513,13 +508,13 @@ const VNpayReturn = async (req, res) => {
                     )}:${params.vnp_PayDate.slice(12, 14)}+07:00`
                 ),
             });
-            await donation.save();
-
+            
             const data = await Chiendich.findByIdAndUpdate(
                 chiendichId,
-                { $inc: { current: parseInt(amount) } },
+                { $inc: { current: parseInt(amount), currentMO: parseInt(amount) } },
                 { new: true }
             );
+            await donation.save();
 
             if (data.current >= data.target) {
                 data.status = "waitDisbursement1"; // Cập nhật trạng thái chiến dịch nếu đã đạt mục tiêu

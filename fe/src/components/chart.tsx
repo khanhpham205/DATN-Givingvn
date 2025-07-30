@@ -37,6 +37,8 @@ const LineChart = ({data}:Prop) => {
     const options = {
         responsive: true,
         maintainAspectRatio: true,
+        // width:  500,
+        // height: 500,
         plugins: { tooltip: { enabled: true } },
         scales: {
             x: { display: true },  

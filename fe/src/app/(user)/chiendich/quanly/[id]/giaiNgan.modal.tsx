@@ -1,9 +1,9 @@
+/* eslint-disable @next/next/no-img-element */
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import { useEffect, useState } from "react";
 import { toast } from "react-toastify";
 import Button from "react-bootstrap/Button";
 import Modal from "react-bootstrap/Modal";
-
 
 import VNInput from "@/components/VNCurrencyInput";
 
@@ -15,17 +15,15 @@ interface Prop {
     id: string;
 }
 
-
 export default function GiaiNgan({ ShowModel, setShowModel, id }: Prop) {
     const [stage, setStage] = useState<number>(1);
     const [amount, setamount] = useState<number>();
+    const [file, setfile] = useState<File | null>(null);
     const [stk, setstk] = useState<string>("");
 
-
-    const [amountin, setamountin] = useState<string>('100.000');
+    const [amountin, setamountin] = useState<string>("100.000");
     const [current, setcurrent] = useState<number>();
     const [depositholding, setdepositholding] = useState<number>(0);
-
 
     const callgiaingan1 = async () => {
         const res = await fetch(`${apiurl}/chiendich/giaingan/${id}`, {
@@ -37,6 +35,55 @@ export default function GiaiNgan({ ShowModel, setShowModel, id }: Prop) {
             body: JSON.stringify({
                 stk: stk,
             }),
+        });
+        switch (res.status) {
+            case 200:
+                toast.success("Yêu cầu giải ngân thành công");
+                setShowModel(false);
+                break;
+            case 400:
+                toast.error("Vui lòng nhập số tài khoản nhận tiền");
+                break;
+            case 405:
+                toast.error(
+                    "Bạn đã có yêu cầu giải ngân đang chờ xử lý, Vui lòng chờ xử lý"
+                );
+                break;
+            case 404:
+                toast.error("Không tìm thấy chiến dịch");
+                break;
+            case 401:
+                toast.error(
+                    "Bạn không có quyền truy cập, chỉnh sửa chiến dịch này"
+                );
+                break;
+            case 402:
+                toast.error("Chiến dịch không thể giải ngân");
+                break;
+            case 403:
+                toast.error("Số tiền giải ngân không hợp lệ");
+                break;
+            case 406:
+                toast.error("Vui lòng nhập các hạng mục chi tiêu trước");
+                break;
+            default:
+                toast.error("Lỗi không xác định");
+                break;
+        }
+    };
+
+    const callgiaingan23 = async () => {
+        if(!file) return toast.error("Vui lòng chọn ảnh minh chứng sử dụng số tiền đã giải ngân");
+        const formData = new FormData();
+        formData.append("stk", stk);
+        formData.append("amountinput", String(parseInt(amountin.replace(/\./g, ""), 10)));
+        formData.append("filesudung", file);
+        const res = await fetch(`${apiurl}/chiendich/giaingan/${id}`, {
+            method: "POST",
+            headers: {
+                Authorization: `Bearer ${localStorage.getItem("JWT")}`,
+            },
+            body: formData,
         });
         switch (res.status) {
             case 200:
@@ -61,44 +108,37 @@ export default function GiaiNgan({ ShowModel, setShowModel, id }: Prop) {
             case 403:
                 toast.error("Số tiền giải ngân không hợp lệ");
                 break;
+            case 406:
+                toast.error("Vui lòng nhập các hạng mục chi tiêu trước");
+                break;
             default:
                 toast.error("Lỗi không xác định");
                 break;
-        }        
-    }
+        }
+    };
 
-    const callgiaingan23 = async () => {
-        const res = await fetch(`${apiurl}/chiendich/giaingan/${id}`, {
-            method: "POST",
-            headers: {
-                Authorization: `Bearer ${localStorage.getItem("JWT")}`,
-                "Content-Type": "application/json",
-            },
-            body: JSON.stringify({
-                stk: stk,
-                amountinput: Number(parseInt(amountin.replace(/\./g, ""), 10)),
-            }),
-        });
-    }
-
+    const handleChangeImg = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (!!file) setfile(file);
+    };
 
     const handleSubmit = async () => {
-        if(stk == ""){
+        if (stk == "") {
             toast.error("Vui lòng nhập số tài khoản nhận tiền");
             return;
         }
-        switch(stage){
+        switch (stage) {
             case 1:
-                await callgiaingan1()
+                await callgiaingan1();
                 break;
             case 2:
-                await callgiaingan23()
+                await callgiaingan23();
                 break;
             case 3:
-                await callgiaingan23()
+                await callgiaingan23();
                 break;
         }
-    }
+    };
 
     useEffect(() => {
         (async () => {
@@ -133,36 +173,87 @@ export default function GiaiNgan({ ShowModel, setShowModel, id }: Prop) {
 
                     {stage == 1 && (
                         <div className="flex flex-col mb-3 gap-2">
-
-                            <p className='m-0'>Số tiền giải ngân sẽ được giải ngân dựa trên các hạng mục chi tiêu bạn đã thêm </p>
-                            <h5 className='m-0 flex justify-between'>Số tiền giải ngân: 
-                                <p className='text-red-500 m-0'> {formatVND(amount || 0)} </p>
+                            <p className="m-0">
+                                Số tiền giải ngân sẽ được giải ngân dựa trên các
+                                hạng mục chi tiêu bạn đã thêm{" "}
+                            </p>
+                            <h5 className="m-0 flex justify-between">
+                                Số tiền giải ngân:
+                                <p className="text-red-500 m-0">
+                                    {" "}
+                                    {formatVND(amount || 0)}{" "}
+                                </p>
                             </h5>
                         </div>
                     )}
 
                     {(stage == 2 || stage == 3) && (
                         <div className="flex flex-col mb-3 gap-2">
-                            <p className='m-0'>Số tiền còn lại (chưa tính thế chân): {formatVND(current || 0)}</p>
-                            <p className='m-0'>Số tiền thế chân còn lại: {formatVND(depositholding)}</p>
+                            <p className="m-0">
+                                Số tiền còn lại (chưa tính thế chân):{" "}
+                                {formatVND(current || 0)}
+                            </p>
+                            <p className="m-0">
+                                Số tiền thế chân còn lại:{" "}
+                                {formatVND(depositholding)}
+                            </p>
+
+                            <div className="">
+                                {/* img preview */}
+                                <label
+                                    className=" relative w-full h-full flex justify-center items-center"
+                                    htmlFor="img"
+                                >
+                                    <img
+                                        className="aspect-square object-cover w-full h-full rounded-lg"
+                                        src={
+                                            file
+                                                ? URL.createObjectURL(file)
+                                                : "/blankimg.png"
+                                        }
+                                        alt="imgpreview"
+                                    />
+
+                                    <div
+                                        className="
+                                            absolute top-[50%] left-[50%] -translate-1/2 border-blue-700 h-fit  w-55 px-3 py-1 rounded 
+                                            text-blue-700 border-1 font-bold
+                                            hover:bg-blue-700 hover:text-white 
+                                        "
+                                    >
+                                        Minh chứng sử dụng số tiền đã giải ngân
+                                    </div>
+                                </label>
+                                <input
+                                    onChange={handleChangeImg}
+                                    type="file"
+                                    accept="image/png,image/jpeg,image/jpg,image/webp"
+                                    id="img"
+                                    hidden
+                                    required
+                                />
+                            </div>
                             <label htmlFor="stk">Số tiền cần giải ngân: </label>
                             <VNInput
-                                max={current || 0}
+                                max={(current || 0) + (Number(depositholding || 0))}
                                 value={amountin}
                                 onChange={setamountin}
                             />
                         </div>
                     )}
 
-                    <div >
-                        <label htmlFor="stk">Số tài khoản nhận tiền (MoMo):</label>
-                        <input 
-                            type="number" 
-                            className="m-0" id="stk" 
+                    <div>
+                        <label htmlFor="stk">
+                            Số tài khoản nhận tiền (MoMo):
+                        </label>
+                        <input
+                            type="number"
+                            className="m-0"
+                            id="stk"
                             placeholder="Số tài khoản / SDT MoMo"
                             required={true}
                             value={stk}
-                            onChange={(e) => setstk(e.target.value)} 
+                            onChange={(e) => setstk(e.target.value)}
                         />
                     </div>
 

@@ -41,6 +41,9 @@ const disbursementSchema = new mongoose.Schema({
     },
     VefiryFilePath:{
         type:String
+    },
+    UsedFilePath:{
+        type:String
     }
 },
 {
