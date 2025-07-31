@@ -22,7 +22,7 @@ passport.use(
         {
             clientID: process.env.GOOGLE_CLIENT_ID,
             clientSecret: process.env.GOOGLE_CLIENT_SECRET,
-            callbackURL: "http://localhost:9000/user/login/google/cb",
+            callbackURL: `${process.env.BASE_URL}/user/login/google/cb`,
         },
         async (accessToken, refreshToken, profile, done) => {
             try {
@@ -78,7 +78,7 @@ passport.use(
         {
             clientID: process.env.FACEBOOK_APP_ID,
             clientSecret: process.env.FACEBOOK_APP_SECRET,
-            callbackURL: "http://localhost:9000/user/login/facebook/cb",
+            callbackURL: `${process.env.BASE_URL}/user/login/facebook/cb`,
             profileFields: ["id", "displayName", "photos", "email"],
         },
         async (accessToken, refreshToken, profile, done) => {
