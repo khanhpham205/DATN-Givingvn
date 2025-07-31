@@ -1,7 +1,7 @@
 const jwt = require('jsonwebtoken');
 const bcrypt = require('bcrypt')
 require('dotenv').config()
-const Nhanvien = require("../models/M_nhanVien");
+const Nhanvien = require("../models/M_nhanvien");
 
 const genToken = (user) => {
     return jwt.sign(

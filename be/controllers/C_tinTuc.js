@@ -1,4 +1,4 @@
-const TinTuc = require("../models/M_tintuc");
+const TinTuc = require("../models/M_tinTuc");
 require("dotenv").config();
 
 const getFilePath = (file) => {
@@ -86,7 +86,6 @@ const addTinTuc = async (req, res) => {
         res.status(500).json({ status: false, error });
     }
 };
-
 
 const editTinTuc = async (req, res) => {
     const id = req.params.id;

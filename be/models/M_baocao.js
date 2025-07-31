@@ -7,11 +7,10 @@ const baoCaobaoCaoSchema = new Schema({
     title: { type: String, required: true, unique: true },
     content: { type: String, required: true },
     
-    status: { type: String, required: true, default: 'pending' },
 }, {
     timestamps: true,
     collection: 'baoCao'
 });
 
-const TinTuc = mongoose.model('baoCao', baoCaobaoCaoSchema);
-module.exports = TinTuc;
+const BaoCao = mongoose.model('baoCao', baoCaobaoCaoSchema);
+module.exports = BaoCao;

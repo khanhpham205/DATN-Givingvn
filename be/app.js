@@ -35,7 +35,6 @@ cron.schedule('0 */12 * * *', async () => {
         moduleRefundMOMO('688b1f10607fc5170ec46c73')
         // demo tạm refund quyên góp vừa tạo 
 
-
         const M_chiendich = require('./models/M_chiendich');
         const M_quyengop = require('./models/M_quyenGop');
         const endedCampaigns = await M_chiendich.find({
@@ -43,7 +42,6 @@ cron.schedule('0 */12 * * *', async () => {
             status: 'inProcess'
         });
         // lấy các chiến dịch đã kết thúc 
-
 
         if (endedCampaigns.length === 0) {
             console.log('Không có chiến dịch nào đã kết thúc.');

@@ -779,7 +779,10 @@ const moduleRefundMOMO = async (id) => {
         if (response.status == 200) {
             quyengop.status = "refunded";
             await quyengop.save();
-
+            const chiendich = await Chiendich.findById(quyengop.chiendich);
+            chiendich.current -= amount;
+            await chiendich.save();
+            
             transporter.sendMail({
                 from: process.env.EMAIL_USER,
                 to: quyengop.user.email,
