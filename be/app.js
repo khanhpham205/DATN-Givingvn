@@ -7,11 +7,68 @@ var app = express();
 var mongoose = require("./models/DB");
 const passport = require('./configs/passport');
 
+
+const { moduleRefundMOMO } = require('./controllers/C_thanhtoan');
+const cron = require('node-cron');
+
+
 const session = require('express-session');
 const cors = require('cors');
 require('dotenv').config()
 // ________________________________
 app.use(cors())
+
+cron.schedule('0 */12 * * *', async () => {
+    // Lập lịch chạy hàm kiểm tra chiến dịch mỗi 12h
+    // Cú pháp: 'phút giờ ngày_trong_tháng tháng ngày_trong_tuần'
+    // */1 * * * *          :1 phút
+    // */10 * * * * *       :10s
+    // 0 * * * *            :1h    
+    // 0 */12 * * *         :12h
+
+    // gán tạm 10s để demo
+
+    // demo tạm mỗi 10s sẽ thực thi hàm 
+
+    console.log('Đang kiểm tra các chiến dịch ...');
+    try {
+        moduleRefundMOMO('688b1f10607fc5170ec46c73')
+        // demo tạm refund quyên góp vừa tạo 
+
+
+        const M_chiendich = require('./models/M_chiendich');
+        const M_quyengop = require('./models/M_quyenGop');
+        const endedCampaigns = await M_chiendich.find({
+            endTime: { $lte: new Date() },
+            status: 'inProcess'
+        });
+        // lấy các chiến dịch đã kết thúc 
+
+
+        if (endedCampaigns.length === 0) {
+            console.log('Không có chiến dịch nào đã kết thúc.');
+        } else {
+            endedCampaigns.forEach(async (chiendich) => {
+                const quyengop = await M_quyengop.find({
+                    chiendichId: chiendich._id,
+                    status: 'success',
+                });
+                // lấy các quyên góp của chiến dịch đó 
+                if (quyengop.length > 0) {
+                    quyengop.forEach((quyengop) => {
+                        // refund cho quyên góp đó 
+                        moduleRefundMOMO(quyengop._id);
+                    });
+                }
+            });
+            console.log(endedCampaigns);
+        }
+    } catch (error) {
+        console.error('Lỗi khi kiểm tra chiến dịch:', error);
+    } finally {
+        console.log('Đã kiểm tra các chiến dịch.');
+    }
+});
 
 
 app.use(express.json());

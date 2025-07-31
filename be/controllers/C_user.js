@@ -23,36 +23,22 @@ const genToken = (user) => {
 
 
 //POST
-const login = async (req, res) => {
-    // 400 thong tin nhap vao ko du
-    // 404 khong tim thay user
-    // 401 sai mk
-    // 500 loi khong xac dinh
-    // 200 dn tc
-
-    const { email, password } = req.body;
-    if (!email || !password) {
-        return res.status(400).json({ error: "Missing email or password" });
-    }
+const check = async (req, res) => {
     try {
-        const user = await User.findOne({
-            $or: [{ email: email.trim() }, { phone: email.trim() }],
-        });
-        if (!user) {
-            return res.status(404).json({ error: "User not found" });
-        }
-        const isPasswordValid = await bcrypt.compare(password.trim(), user.password);
-        if (!isPasswordValid) {
-            return res.status(401).json({ error: "Invalid password" });
-        }
+        let data = req.user
 
-        const token = genToken(user);
-        return res.status(200).json(token);
-    } catch (error) {
-        return res.status(500).json({ error });
-    }
-};
+        if (req.admin) {
+            return res.status(200).json(req.admin)
+        }
+        if (req.user) {
+            const user = await User.findById(req.user.userId)
+                .select('_id name email avatar role flag appBalance availableBalance verification_status phone dob address')
 
+            return res.status(200).json(req.user)
+        }
+        return res.status(400).json()
+    } catch (error) { return res.status(500).json({ status: false, error }) }
+}
 const register = async (req, res) => {
 
     const name = req.body.name?.trim()
@@ -85,23 +71,37 @@ const register = async (req, res) => {
         return res.status(500).json({ status: false, error });
     }
 };
+const login = async (req, res) => {
+    // 400 thong tin nhap vao ko du
+    // 404 khong tim thay user
+    // 401 sai mk
+    // 500 loi khong xac dinh
+    // 200 dn tc
 
-const check = async (req, res) => {
+    const { email, password } = req.body;
+    if (!email || !password) {
+        return res.status(400).json({ error: "Missing email or password" });
+    }
     try {
-        let data = req.user
-
-        if (req.admin) {
-            return res.status(200).json(req.admin)
+        const user = await User.findOne({
+            $or: [{ email: email.trim() }, { phone: email.trim() }],
+        });
+        if (!user) {
+            return res.status(404).json({ error: "User not found" });
         }
-        if (req.user) {
-            const user = await User.findById(req.user.userId)
-                .select('_id name email avatar role flag appBalance availableBalance verification_status phone dob address')
-
-            return res.status(200).json(req.user)
+        const isPasswordValid = await bcrypt.compare(password.trim(), user.password);
+        if (!isPasswordValid) {
+            return res.status(401).json({ error: "Invalid password" });
         }
-        return res.status(400).json()
-    } catch (error) { return res.status(500).json({ status: false, error }) }
-}
+
+        const token = genToken(user);
+        return res.status(200).json(token);
+    } catch (error) {
+        return res.status(500).json({ error });
+    }
+};
+
+
 const updateInfo = async (req, res) => {
     try {
         const { name, phone, dob, address } = req.body;

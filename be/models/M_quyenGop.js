@@ -2,6 +2,9 @@ const mongoose = require("mongoose");
 const Schema = mongoose.Schema;
 
 const donationsSchema = new Schema({
+    // _id sẽ được lưu thay thế vnp_TmnCode(VNPAY) hoặc requestId(MoMo)
+    // để dùng khi refund hoặc người dùng muốn truy vấn thanh toán trên trang web của vnpay / momo
+    
     user: {
         type: mongoose.Schema.Types.ObjectId,
         ref: "User",
@@ -19,7 +22,7 @@ const donationsSchema = new Schema({
 
     status: {
         type: String,
-        enum: [ "success", "fail"],
+        enum: [ "success", "refunded"],
     },
 
     paymentGateway: {

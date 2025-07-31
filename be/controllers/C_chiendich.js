@@ -13,7 +13,6 @@ const Volunteer = require("../models/M_volunteer");
 const Quyengop = require("../models/M_quyenGop");
 const YeuCauGiaNgan = require("../models/M_yeuCauGiaiNgan");
 
-
 const transporter = nodemailer.createTransport({
     service: "gmail",
     auth: {
@@ -725,10 +724,7 @@ const preCreateGiaiNgan = async (req, res, next) => {
         return res.status(500).json({ status: false, error })
     }
 }
-
 const createGiaiNgan = async (req, res) => {
-    console.log(123);
-    
     // 400 Thiếu thông tin input
     // 404 Không tìm thấy chiến dịch
     // 401 Bạn không có quyền truy cập, chỉnh sửa chiến dịch này
@@ -783,7 +779,6 @@ const createGiaiNgan = async (req, res) => {
         return res.status(500).json({ status: false, error })
     }
 }
-
 const getyeucauGiaiNgan = async (req, res) => {
     const admin = req.admin
     if(!admin) return res.status(401).json({Error:'Bạn không có quyền truy cập'})
@@ -799,7 +794,6 @@ const getyeucauGiaiNgan = async (req, res) => {
         return res.status(500).json({ status: false, error })
     }
 }
-
 const tuchoiyeucauGiaiNgan = async (req, res) => {
     // 400 Thiếu thông tin input
     // 401 Bạn không có quyền truy cập
