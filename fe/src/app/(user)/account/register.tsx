@@ -37,7 +37,7 @@ const Register=()=>{
             password: password.value
         }
         
-        const fe = await fetch(`http://localhost:9000/user/login`,{
+        const fe = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/user/login`,{
             method:'POST',
             headers: {
                 'Accept': 'application/json',
@@ -69,7 +69,7 @@ const Register=()=>{
             phone: phone.value,
             password: password.value
         }
-        const fe = await fetch(`http://localhost:9000/user/register`,{
+        const fe = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/user/register`,{
             method:'POST',
             headers: {
                 'Accept': 'application/json',
