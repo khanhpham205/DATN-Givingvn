@@ -19,12 +19,21 @@ const rolecanadd = [
 
 export default function Header(){
     const {user,admin,logout} = useAuth()
+    const [show, setShow] = useState(false);
     
     const [search,setsearch] = useState<string>('')
     const [focus,setfocus] = useState<boolean>(false)
     const [searchitem,setsearchitem] = useState<M_chiendich[]>([])
     const [debouncedQuery, setDebouncedQuery] = useState('');
-
+    
+    const [danhmucs, setdanhmucs] = useState<M_danhmuc[]>([]);
+    useEffect(()=>{
+        (async()=>{
+            const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/danhmuc`)
+            const data = await res.json();
+            setdanhmucs(data)
+        })()
+    },[])
     useEffect(() => {
         const timeout = setTimeout(() => {
           setDebouncedQuery(search);
@@ -32,7 +41,6 @@ export default function Header(){
     
         return () => clearTimeout(timeout); 
     }, [search]);
-
     useEffect(() => {
         if (!debouncedQuery) {
             setsearchitem([]);
@@ -59,17 +67,67 @@ export default function Header(){
             " >
             <img src="/GivingVn1.png" alt="Home" />
         </Link>
-
-        <Link 
-            href='/chiendich' 
-            className='
-            text-nowrap
-            flex justify-center
-            lg:col-span-2 
-            md:col-span-1 
-        '>Chiến dịch</Link>
     
-        <Link href='/tintuc' className='justify-center lg:flex hidden'>Tin tức</Link>
+        <Dropdown
+            onMouseEnter={() => setShow(true)}
+            onMouseLeave={() => setShow(false)}
+            show={show}
+            className='
+                col-span-2 
+                lg:col-span-2
+                md:grid-cols-1
+                sm:col-span-1
+            '
+        >
+            <div className="
+                absolute bottom-0 translate-y-full  w-full h-4                
+            "/>
+            <Dropdown.Toggle 
+                as="div"
+                className={``}
+            >
+                <Link href="/chiendich" className="text-black text-lg">Chiến dịch</Link>
+                <span
+                    className={`
+                        absolute bottom-0 left-0 h-[1px] bg-black
+                        duration-200 
+                        ${show ? 'w-full' : 'w-0'}
+                    `}
+                />
+            </Dropdown.Toggle>
+
+            <Dropdown.Menu
+                className="
+                    !border-none rounded
+                    absolute bg-white shadow-lg mt-1 text-gray-800
+                    w-[400px]
+                "
+            >
+                <div className="grid grid-cols-2 gap-1 ">
+                    <div className="w-full px-2 border-r-1 border-black">
+                        <h5> Danh mục </h5>
+                        {danhmucs?.map((e,i)=>{
+                            if(i>=5) return;
+                            return <Dropdown.Item key={i} as={Link} href={`/chiendich?danhmuc=${e._id}`} >
+                                {e.name}
+                            </Dropdown.Item>
+                        
+                        })}
+                    </div>
+                    <div className="w-full ">
+                        <h5>Theo trạng thái</h5>
+                        <Dropdown.Item as={Link} href="/chiendich?status=inProcess" >
+                            Chiến dịch đang kêu gọi
+                        </Dropdown.Item>
+                        <Dropdown.Item as={Link} href="/chiendich?status=success" >
+                            Chiến dịch thành công
+                        </Dropdown.Item>
+                    </div>
+                </div>
+            </Dropdown.Menu>
+
+
+        </Dropdown>
     
         <div
             className={`
@@ -184,7 +242,6 @@ export default function Header(){
                 </div>
                 }
 
-                
             </Dropdown.Toggle >
 
 
@@ -199,9 +256,7 @@ export default function Header(){
                 
                     <hr className="!m-0 !w-[90%] !mx-auto" />
                 </>
-                }
-                
-                
+                }                
 
                 {(!!admin && ['admin','admin_zone'].includes(admin.role)) && 
                 <>
@@ -218,8 +273,9 @@ export default function Header(){
                         Tạo chiến dịch
                     </Dropdown.Item>
                 }
-
-
+                <Dropdown.Item as={Link}  href="/tintuc" >
+                    Tin tức
+                </Dropdown.Item>
                 <Dropdown.Item 
                     href="/chiendich/yeuthich"
                 >Chiến dịch yêu thích</Dropdown.Item>

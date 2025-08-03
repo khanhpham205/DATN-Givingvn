@@ -6,19 +6,16 @@ import axios from "axios";
 import Select from "react-select";
 
 import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 
 const status = [
     {
-        label: "pending",
-        value: "pending",
-    },
-    {
-        label: "Đang hoạt động",
+        label: "Đang kêu gọi",
         value: "inProcess",
     },
     {
-        label: "chờ đóng thế chân",
-        value: "isDisbursement",
+        label: "Đang hoạt động",
+        value: "waitDisbursement1",
     },
     {
         label: "Thành công",
@@ -29,20 +26,26 @@ const status = [
         value: "fail",
     },
 ];
+const mountselectstatus = ["inProcess","waitDisbursement1","success","fail"]
 
 export default function Chiendich() {
+    const searchParams = useSearchParams()
     const [chiendichs, setChiendichs] = useState<M_chiendich[]>([]);
     const [danhmucs, setdanhmucs] = useState<M_danhmucOptions[]>([]);
+
     const [danhmuc, setdanhmuc] = useState<M_danhmucOptions | null>(null);
-    const [sta, setsta] = useState<string | null>(null);
+    const [sta, setsta] = useState<string | string[] | null>(null);
 
     const [chiendichshow, setChiendichshow] = useState<M_chiendich[]>([]);
     const [page, setPage] = useState<number>(1);
     const [totalpage, settotalPages] = useState<number>(1);
-    const itemperpage = 4;
+    const itemperpage = 12;
+    const danhmucParam = searchParams.get("danhmuc");
+    const statusParam = searchParams.get("status");
 
     useEffect(() => {
         (async () => {
+            
             const data = await axios.get(
                 `${process.env.NEXT_PUBLIC_API_URL}/chiendich`
             );
@@ -59,8 +62,24 @@ export default function Chiendich() {
                 })
             );
             setdanhmucs(options);
+            
+            if(danhmucParam){
+                const found = danhmucs.find((dm) => String(dm.value) == String(danhmucParam));
+                if (found) setdanhmuc(found);
+            }
         })();
     }, []);
+
+    useEffect(() => {
+        if(danhmucParam){
+            const found = danhmucs.find((dm) => String(dm.value) == String(danhmucParam));
+            if (found) setdanhmuc(found);
+        }
+        
+        if(statusParam && mountselectstatus.includes(statusParam || '')){
+            setsta(statusParam || '');
+        }
+    }, [danhmucParam, danhmucs, statusParam]);
 
     const handleClickPage = (page: number) => {
         setPage(page);
@@ -78,7 +97,7 @@ export default function Chiendich() {
             : chiendichs;
 
         const filterstatus = sta
-            ? filterdanhmuc.filter((e) => e.status === sta)
+            ? filterdanhmuc.filter((e) => e.status === sta || sta.includes(e.status))
             : filterdanhmuc;
 
         const final = filterstatus.slice(
@@ -92,18 +111,19 @@ export default function Chiendich() {
 
     return (
         <div className="gridsys">
-            <h4 className="fullcol">Page chien dich</h4>
+            <h4 className="fullcol mt-4">Chiến dịch</h4>
             <div className="fullcol gridsys">
                 <Select<{ label: string; value: string }>
                     className="col-span-3"
                     options={danhmucs}
                     onChange={(option) => setdanhmuc(option)}
                     isClearable
+                    value={danhmuc}
                 />
                 <Select<{ label: string; value: string }>
                     className="col-span-3"
                     options={status}
-                    value={status.find((s) => s.value === sta) || null}
+                    value={sta ? status.find((s) => s.value === sta) : null}
                     onChange={(option) => setsta(option ? option.value : null)}
                     isClearable
                 />

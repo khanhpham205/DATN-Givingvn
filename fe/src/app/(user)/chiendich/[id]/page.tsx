@@ -3,31 +3,29 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 "use client";
 
-import axios from "axios";
+import { Dialog } from "@mui/material";
 import { use, useEffect, useState } from "react";
-import VolunteerForm from "@/components/VolunteerForm";
+import { useAuth } from "@/Authcontext";
+import { useRouter } from "next/navigation";
+
+import axios from "axios";
 import Image from "next/image";
+
 import { Button } from "@mui/material";
+import { Bookmark } from "lucide-react";
+import { toast } from "react-toastify";
+
+import VolunteerForm from "@/components/VolunteerForm";
 import Loading from "@/components/loadingPage";
 import VNInput from "@/components/VNCurrencyInput";
 import DonationList from "@/components/DonateList";
 import Blocknotereader from "@/components/blocknotereader";
-import { Bookmark } from "lucide-react";
-import { toast } from "react-toastify";
-import {
-    Dialog,
-} from "@mui/material";
-import { useAuth } from "@/Authcontext";
-
 import GooeyNav from "@/components/ui/GooeyNav";
-import { useRouter } from "next/navigation";
 
 const formatVND = (value: number) => value.toLocaleString("vi-VN") + " VND";
-
 interface Prop {
     params: Promise<{ id: string }>;
 }
-
 export default function Chiendichdetail({ params }: Prop) {
     const items = [
         {
@@ -74,6 +72,7 @@ export default function Chiendichdetail({ params }: Prop) {
         const data = await axios.get(
             `${process.env.NEXT_PUBLIC_API_URL}/chiendich/${id}`
         );
+        
         if (
             !!data.data.status &&
             ["pending", "depositWaiting", "canceled"].includes(

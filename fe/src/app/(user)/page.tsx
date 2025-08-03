@@ -9,10 +9,9 @@ import Link from "next/link";
 
 export default function Home() {
     const [data, setData] = useState<M_chiendich[]>([]);
-
     const Mount = async () => {
         const a = await axios.get(
-            `${process.env.NEXT_PUBLIC_API_URL}/chiendich/`
+            `${process.env.NEXT_PUBLIC_API_URL}/chiendich/inprocess`
         );
         setData(a.data);
     };

@@ -72,7 +72,6 @@ export default function AddCampaignPage() {
     const [danhmuc, setdanhmuc] = useState<string>("");
     const [endDate, setendDate] = useState<string>("");
 
-
     const [fileVolunteer, setfileVolunteer] = useState<File | null>(null);
     const [fileRecipient, setfileRecipient] = useState<File | null>(null);
     const [filePlan, setfilePlan] = useState<File | null>(null);
@@ -710,7 +709,7 @@ export default function AddCampaignPage() {
                 {/* mô tả giới thiệu chiến dịch */}
                 <div className=" fullcol select-none ">
                     <h5>Mô tả / giới thiệu chiến dịch: </h5>
-                    {editor && <BlockNoteView editor={editor} />}
+                    {editor && <BlockNoteView theme='dark' className='text-white' editor={editor} />}
                 </div>
 
                 
