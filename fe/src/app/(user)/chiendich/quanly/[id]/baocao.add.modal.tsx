@@ -43,11 +43,11 @@ export default function Baocao({ ShowModel, setShowModel, id }: Prop) {
         content
         .filter((e) => ["image", "file", "audio", "video"].includes(e.type))
         .map((e) => {
-            const index = descfiles.findIndex( f => f.id == e.props.url
+            const index = descfiles.findIndex( f => f.id == (e as any).props.url
             );
             if (index >= 0) {
                 formdata.append("file", descfiles[index].file);
-                fileIDs.push(e.props.url);
+                fileIDs.push((e as any).props.url);
             }
         });
 
