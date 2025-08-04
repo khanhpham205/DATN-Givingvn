@@ -11,6 +11,7 @@ import { Button } from "@mui/material";
 import Loading from "@/components/loadingPage";
 import VNInput from "@/components/VNCurrencyInput";
 import DonationList from "@/components/DonateList";
+import VolunteerList from "@/components/VolunteerList";
 import Blocknotereader from "@/components/blocknotereader";
 import { Bookmark } from "lucide-react";
 import { toast } from "react-toastify";
@@ -43,9 +44,15 @@ export default function Chiendichdetail({ params }: Prop) {
             },
         },
         {
-            label: "Báo cáo chiến dịch",
+            label: "Tình nguyện viên đã tham gia",
             func: () => {
                 settab(3);
+            },
+        },
+        {
+            label: "Báo cáo chiến dịch",
+            func: () => {
+                settab(4);
             },
         },
     ];
@@ -112,7 +119,7 @@ export default function Chiendichdetail({ params }: Prop) {
         setVolunteers(res.data.slice(0, 4));
     }
 
-    
+
 
     const donate = async () => {
         // 401 Chiến dịch đã đủ tiền quyên góp
@@ -127,7 +134,7 @@ export default function Chiendichdetail({ params }: Prop) {
             return;
         }
 
-        const fe = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/MOMO/donate`,{
+        const fe = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/MOMO/donate`, {
             method: "POST",
             headers: {
                 Authorization: `Bearer ${localStorage.getItem("JWT")}`,
@@ -213,6 +220,8 @@ export default function Chiendichdetail({ params }: Prop) {
             case 2:
                 return <DonationList id={id} />;
             case 3:
+                return <VolunteerList id={id} />;
+            case 4:
                 return <div className="fullcol">bao cao </div>
             default:
                 return <Blocknotereader content={chiendich?.desc} />;
@@ -305,9 +314,8 @@ export default function Chiendichdetail({ params }: Prop) {
         }
 
         setDialogContent(<VolunteerForm campaignId={id} onClose={() => setOpenDialog(false)} />);
-    setOpenDialog(true);
+        setOpenDialog(true);
     };
-
     return (
         <>
             {openModal && (
@@ -480,6 +488,30 @@ export default function Chiendichdetail({ params }: Prop) {
                             </div>
                         </div>
                     </div>
+                    {/* <div className="fullcol mt-4">
+                        <h3 className="text-lg font-semibold mb-2">Tình nguyện viên tham gia</h3>
+                        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                            {volunteers.length === 0 && (
+                                <p className="col-span-full text-gray-500 italic">Chưa có tình nguyện viên nào.</p>
+                            )}
+                            {volunteers.map((vol) => (
+                                <div key={vol._id} className="flex flex-col items-center bg-white rounded shadow p-3">
+                                    <img
+                                        src={
+                                            vol.userId?.avatar
+                                                ? vol.userId.avatar.startsWith("http")
+                                                    ? vol.userId.avatar
+                                                    : `${process.env.NEXT_PUBLIC_API_URL}${vol.userId.avatar}`
+                                                : "/user.png"
+                                        }
+                                        alt="avatar"
+                                        className="w-16 h-16 rounded-full object-cover mb-2"
+                                    />
+                                    <p className="font-medium">{vol.userId?.name || "Ẩn danh"}</p>
+                                </div>
+                            ))}
+                        </div>
+                    </div> */}
                     <div className="fullcol border-b">
                         <GooeyNav
                             items={items}
@@ -491,13 +523,11 @@ export default function Chiendichdetail({ params }: Prop) {
                             timeVariance={300}
                         />
                     </div>
-                    
-                    
+
+
                     <div className={`${tab === 1 ? "" : "hidden"} fullcol`}><Blocknotereader content={chiendich?.desc} /></div>
                     <div className={`${tab === 2 ? "" : "hidden"} fullcol`}><DonationList id={id} /></div>
-
-
-
+                    <div className={`${tab === 3 ? "" : "hidden"} fullcol`}><VolunteerList id={id} volunteers={volunteers} /></div>
                     <Dialog
                         open={openDialog}
                         onClose={() => setOpenDialog(false)}
