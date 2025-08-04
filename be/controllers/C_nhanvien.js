@@ -120,6 +120,20 @@ const getNhanVien = async(req,res)=>{
         return res.status(200).json(newDM)
     }catch(error){return res.status(500).json({status:false, error})}
 }
+const changePassNhanVien = async(req,res)=>{
+    try{
+        const {oldpass, newpass} = req.body        
+        if(!oldpass || !newpass) return res.status(400).json({message:'vui lòng nhập đủ thông tin'})
+        if(!req.admin) return res.status(404).json({message:'Không tìm thấy nhân viên'})
+
+        const isPasswordValid = await bcrypt.compare(oldpass.trim(), req.admin.password);
+        console.log('123',isPasswordValid);
+        if(!isPasswordValid) return res.status(401).json({message:'Mật khẩu cũ không chính xác'})
+        req.admin.password = newpass
+        await req.admin.save()
+        return res.status(200).json(req.admin)
+    }catch(error){return res.status(500).json({status:false, error})}
+}
 
 
 module.exports = {
@@ -129,4 +143,5 @@ module.exports = {
 
     editNhanVien,
     delNhanVien,
+    changePassNhanVien,
 }

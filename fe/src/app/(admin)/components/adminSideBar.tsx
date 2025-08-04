@@ -34,7 +34,6 @@ const nhanvien: MenuItem[] = [
         title: "Quản lý nội dung",
         icon: <TableOfContents />,
         children: [
-            { name: "Danh mục", link: "/admin/danhmuc" },
             { name: "Tin tức", link: "/admin/tintuc" },
         ],
     },
@@ -51,10 +50,7 @@ const nhanvien: MenuItem[] = [
     {
         title: "Account",
         icon: <UserCog />,
-        children: [
-            { name: "Danh mục", link: "/admin/danhmuc" },
-            { name: "Chiến dịch", link: "/admin/chiendich" },
-        ],
+        link: "/admin/account",
     },
     {
         title: "Settings",
@@ -120,7 +116,6 @@ const Render = ({ items, hovered }: PROP) => {
     const toggle = (index: number) => {
         setOpenIndex(openIndex === index ? null : index);
     };
-
     const [openIndex, setOpenIndex] = useState<number | null>(null);
 
     return items.map((item, index) => (
@@ -200,6 +195,8 @@ interface Prop {
 
 export default function AdminSideBar({className , hovered , setHovered}:Prop) {
     const { admin, logout } = useAuth();
+    // console.log(admin!.role == "admin");
+
 
     return (
         <aside
