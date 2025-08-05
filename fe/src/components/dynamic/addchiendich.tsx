@@ -711,7 +711,6 @@ export default function AddCampaignPage() {
                     <h5>Mô tả / giới thiệu chiến dịch: </h5>
                     {editor && <BlockNoteView theme='dark' className='text-white' editor={editor} />}
                 </div>
-
                 
                 <Button
                     variant="contained"
