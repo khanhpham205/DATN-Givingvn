@@ -374,36 +374,33 @@ const checkIsOwnerOfChiendich = async( req, res )=>{
     // 200 Chiến dịch tồn tại và bạn có quyền truy cập
 
     const chiendichID = req.params.id;
-    const userid = req.user._id || req.admin._id
+    const userid = req.user ? req.user._id : req.admin._id
     const type = req.admin? 'local' : 'kol'
 
     if(!chiendichID) return res.status(404).json({Error:'Chiến dịch không tồn tại'})
-        const chiendich = await Chiendich.findById(chiendichID)
-    .populate('danhmuc')
-    .populate('tacGia', 'name avatar')
-    .populate('nhanVien', 'name avatar')
+    const chiendich = await Chiendich.findById(chiendichID) 
+        .populate('danhmuc')
+        .populate('tacGia', 'name avatar')
+        .populate('nhanVien', 'name avatar')
+
     chiendich.thumbnail = process.env.BASE_URL + chiendich.thumbnail
     chiendich.desc = getdesc(chiendich.desc)
     
     const volunteers = await Volunteer.find({chiendich: chiendichID})
     const donations = await Quyengop.find({chiendich: chiendichID})
-    // console.log(type, chiendich.tacGia, chiendich.nhanVien);
     if(!chiendich) return res.status(404).json({Error:'Chiến dịch không tồn tại'})
 
-    if(type == 'kol' && chiendich.tacGia && String(chiendich.tacGia._id) !=  String(userid) ){
-        
+    if(type == 'kol' && chiendich.tacGia && String(chiendich.tacGia._id) !=  String(userid)){
         return res.status(403).json({Error:'Bạn không có quyền truy cập chiến dịch này'})
     }else if(type == 'local' && chiendich.nhanVien && String(chiendich.nhanVien._id) != String(userid)){
         return res.status(403).json({Error:'Bạn không có quyền truy cập chiến dịch này'})
     }
-    
     try {
         return res.status(200).json({
             status: true, 
             chiendich, 
             volunteers ,
-            donations
-            
+            donations            
         });
     } catch (error) {return res.status(500).json({ status: false, error })}
 }
