@@ -1,3 +1,4 @@
+/* eslint-disable @next/next/no-img-element */
 /* eslint-disable @typescript-eslint/no-unused-vars */
 "use client";
 import Image from "next/image";
@@ -170,50 +171,49 @@ export default function Accountpage() {
                                     <Link
                                         href={`/chiendich/${item._id}`}
                                         key={index}
-                                        className="grid grid-cols-10 gap-1"
+                                        className="grid grid-cols-10 gap-2"
                                     >
-                                        <Image
+                                        <img
                                             src={item.thumbnail}
                                             alt={item.name}
-                                            width={100}
-                                            height={100}
-                                            className=" col-span-2 gap-0 row-span-3 h-full aspect-square object-cover rounded"
+                                            width={10}
+                                            height={10}
+                                            className="bg-gray-200 col-span-2 gap-0 w-full h-full aspect-square object-cover rounded"
                                         />
-                                        <h5 className="col-span-8 m-0">
+                                        <div className="col-span-7 gap-1 flex justify-between flex-col">
                                             {item.name}
-                                        </h5> 
-                                        <div className="col-span-8 flex gap-2 p-1 w-full bg-gray-700 rounded">
-                                            <Image
-                                                src={item.tacGia?.avatar || ""}
-                                                alt={item.name}
-                                                width={150}
-                                                height={150}
-                                                className="w-9 aspect-square object-cover rounded "
-                                            />
-                                            <h5 className="m-0">{item.tacGia?.name}</h5>
-                                        </div>
+                                            <div className="col-span-8 flex gap-2 p-1 w-full bg-gray-700 rounded">
+                                                <img
+                                                    src={item.tacGia?.avatar || "/user.png"}
+                                                    alt={item.name}
+                                                    width={150}
+                                                    height={150}
+                                                    className="w-9 aspect-square object-cover rounded "
+                                                />
+                                                <h5 className="m-0">{item.tacGia?.name}</h5>
+                                            </div>
+                                            <div className="col-span-8 w-full h-2 bg-gray-400 rounded-full flex flex-row items-center self-end">
+                                                <div
+                                                    style={{
+                                                        width: `${Math.round(
+                                                            (item.current /
+                                                                item.target) *
+                                                                100
+                                                        )}%`,
+                                                    }}
+                                                    className="h-full bg-blue-500 rounded-full "
+                                                ></div>
 
-
-                                        <div className="col-span-8 w-full h-2 bg-gray-400 rounded-full flex flex-row items-center self-end">
-                                            <div
-                                                style={{
-                                                    width: `${Math.round(
+                                                <p className=" m-0 pl-1 text-xs  text-white z-1">
+                                                    {Math.round(
                                                         (item.current /
                                                             item.target) *
                                                             100
-                                                    )}%`,
-                                                }}
-                                                className="h-full bg-blue-500 rounded-full "
-                                            ></div>
+                                                    )}
+                                                    %
+                                                </p>
+                                            </div>
 
-                                            <p className=" m-0 pl-1 text-xs  text-white z-1">
-                                                {Math.round(
-                                                    (item.current /
-                                                        item.target) *
-                                                        100
-                                                )}
-                                                %
-                                            </p>
                                         </div>
                                     </Link>
                                 );

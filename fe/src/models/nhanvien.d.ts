@@ -10,5 +10,7 @@ interface M_nhanvien {
     district: string;
     ward: string;
     detail: string;
+    region: string;
+    regionId: string;
   };
 }

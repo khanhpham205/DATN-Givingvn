@@ -12,6 +12,7 @@ const nextConfig: NextConfig = {
       "facebook.com",
       "anotherdomain.com",
       "scontent.fsgn8-4.fna.fbcdn.net",
+      "be.sunnyhill.io.vn",
       "localhost", // Cho phép lấy ảnh từ localhost
       "127.0.0.1", // Nếu BE chạy bằng IP
     ],

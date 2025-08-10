@@ -147,6 +147,8 @@
         font-weight: bold;
     }
 }
+
+
 .bn-button{
     margin:0;
 }
@@ -199,5 +201,27 @@ Button {
     }
     ol {
         list-style-type: decimal !important;
+    }
+}
+
+#adminchangepass{
+    input{
+        border-bottom: 2px solid rgba(0, 0, 0, 0);
+    }
+    input:focus{
+        border-bottom: 2px solid var(--invalid) ;
+    }
+    input.focused:invalid{
+        border-bottom: 2px solid var(--invalid);
+    }
+    input.focused:valid{
+        border-bottom: 2px solid var(--valid) ;
+    }
+    input:-webkit-autofill{
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: var(--foreground);
+        border-bottom: 2px #4CAF50 solid;
+        box-sizing: border-box;
+        box-shadow: inset 0 0 20px 20px var(--background);
     }
 }

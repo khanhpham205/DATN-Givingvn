@@ -4,12 +4,12 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { BlockNoteView } from "@blocknote/mantine";
-import { useCreateBlockNote } from "@blocknote/react";
 import { toast } from "react-toastify";
 import axios from "axios";
 import { mutate } from "swr";
 import { Drawer, TextField, Button, Box, Typography } from "@mui/material";
+import { BlockNoteView } from "@blocknote/mantine";
+import { useCreateBlockNote } from "@blocknote/react";
 import "@blocknote/mantine/style.css";
 import "@blocknote/core/fonts/inter.css";
 
@@ -55,7 +55,6 @@ const TinTucAddModal: React.FC<Props> = ({
             toast.warning("Vui lòng chọn ảnh bìa");
             return;
         }
-
         const formdata = new FormData();
         const fileIDs: string[] = [];
 

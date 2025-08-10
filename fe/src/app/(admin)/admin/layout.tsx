@@ -21,6 +21,7 @@ export default function AdminLayout({
         setTimeout(() => {
             setloading(false);
         }, 500);
+        console.log(admin)
     }, [admin]);
 
     if(loading) return <Loading />;

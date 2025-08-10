@@ -26,13 +26,12 @@ export default function RootLayout({children,}: Readonly<{children: React.ReactN
         <html lang="en">
             <body className={`${geistSans.variable} ${geistMono.variable} antialiased`} >
                 <AuthProvider>
-                    
-                {children}
-                <ToastContainer
-                    autoClose={3000}
-                    position="top-right"
-                    pauseOnHover
-                />
+                    {children}
+                    <ToastContainer
+                        autoClose={3000}
+                        position="top-right"
+                        pauseOnHover
+                    />
                 </AuthProvider>
             </body>
         </html>

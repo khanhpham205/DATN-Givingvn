@@ -11,6 +11,7 @@ import { Dialog } from "@mui/material";
 
 import HangmucCT from "./hangMucChiTieu";
 import GiaiNganmodal from "./giaiNgan.modal";
+import BaoCaomodal from "./baocao.add.modal";
 
 // import { useAuth } from "@/Authcontext";
 
@@ -22,16 +23,15 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/Authcontext";
 
 const formatVND = (value: number) => value.toLocaleString("vi-VN") + " VND";
-
 interface Prop {
     params: Promise<{ id: string }>;
 }
-
 export default function Chiendichdetail({ params }: Prop) {
     const router = useRouter();
     const { user, admin } = useAuth();
     const [tab, settab] = useState<number>(1);
     const [openModal, setOpenModal] = useState(false);
+    const [openBaoCaoModal, setOpenBaoCaoModal] = useState(false);
     const [openDialog, setOpenDialog] = useState(false);
 
     const items = [
@@ -69,105 +69,12 @@ export default function Chiendichdetail({ params }: Prop) {
     const [volunteers, setVolunteers] = useState<M_Volunteer[]>([]);
     const [loaded, setloaded] = useState<boolean>(false);
     const [chiendich, setChiendich] = useState<M_chiendich>();
+    const [baocao, setbaocao] = useState<string>('');
     const [owner, setowner] = useState<{
         _id: string;
         name: string;
         avatar: string;
     }>({ _id: "", name: "", avatar: "" });
-
-    const handleDisbursePhase = async (phase: number) => {
-        let amount = 0;
-        let title = "";
-        let note = "";
-        const token = localStorage.getItem("JWT");
-
-        if (!token) {
-            toast.error("Bạn chưa đăng nhập");
-            return;
-        }
-
-        if (phase === 1) {
-            try {
-                const res = await fetch(
-                    `${process.env.NEXT_PUBLIC_API_URL}/chiendich/hangmucchitieu/${id}`,
-                    {
-                        headers: {
-                            Authorization: `Bearer ${token}`,
-                            "Content-Type": "application/json",
-                        },
-                    }
-                );
-
-                const result = await res.json();
-                const items = result?.data || [];
-
-                if (!items || items.length === 0) {
-                    toast.warning("Chưa có hạng mục chi tiêu nào!");
-                    return;
-                }
-
-                amount = items.reduce((sum: number, item: any) => {
-                    const price = Number(item.price || 0);
-                    const quantity = Number(item.quantity || 0);
-                    return sum + price * quantity;
-                }, 0);
-
-                title = "Giải ngân hạng mục chi tiêu";
-                note = "Mua sắm, chuẩn bị vật phẩm từ thiện";
-            } catch (err) {
-                console.error("❌ Lỗi lấy hạng mục chi tiêu:", err);
-                toast.error("Không thể lấy dữ liệu hạng mục");
-                return;
-            }
-        } else if (phase === 2) {
-            amount = 2000000;
-            title = "Giải ngân chi phí thực hiện";
-            note = "Chi phí đi lại, vận chuyển, hỗ trợ nhân lực";
-        } else if (phase === 3) {
-            amount = 1000000;
-            title = "Giải ngân chi phí phát sinh";
-            note = "Chi phí ngoài dự kiến như hỏng xe, phát sinh thực địa";
-        }
-
-        // Validate trước khi gửi
-        if (!title || isNaN(amount) || amount <= 0) {
-            toast.error("Thiếu thông tin title hoặc amount không hợp lệ");
-            return;
-        }
-
-        // ✅ Gửi request giải ngân
-        try {
-            const res = await fetch(
-                `${process.env.NEXT_PUBLIC_API_URL}/chiendich/disburse`,
-                {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json",
-                        Authorization: `Bearer ${token}`,
-                    },
-                    body: JSON.stringify({
-                        chiendichId: id,
-                        phase,
-                        title,
-                        amount,
-                        note,
-                    }),
-                }
-            );
-
-            const result = await res.json();
-
-            if (res.ok) {
-                toast.success(`✅ Giải ngân giai đoạn ${phase} thành công!`);
-                setOpenDisbursement(false); // Đóng modal nếu có
-            } else {
-                toast.warning(result.message || "Có lỗi xảy ra khi giải ngân");
-            }
-        } catch (error) {
-            console.error("❌ Gửi yêu cầu giải ngân lỗi:", error);
-            toast.error("Lỗi server khi gửi yêu cầu");
-        }
-    };
 
     const payDepositMOMO = async () => {
         const response = await fetch(
@@ -240,10 +147,13 @@ export default function Chiendichdetail({ params }: Prop) {
                             },
                         }
                     );
-                    console.log(res);
+                    const resbaocao = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/chiendich/baocao/${id}`)
+                    const baocaodata = await resbaocao.json();
+                    setbaocao(baocaodata.content || '');
                     if (res.status != 200) {
                         // router.push(`/chiendich/${id}`);
                     }
+                    
                     const data = await res.json();
                     setChiendich(data.chiendich);
                     setowner(data.chiendich.tacGia || data.chiendich.nhanVien);
@@ -278,9 +188,10 @@ export default function Chiendichdetail({ params }: Prop) {
         }
     }, [id, router]);
 
+    if(!loaded) return  <Loading />
     return (
         <>
-            {loaded && chiendich ? (
+            {chiendich && 
                 <div className="gridsys mt-3">
                     <img
                         className=" col-span-5 border-1 border-gray-200 bg-gray-200 rounded w-full object-cover aspect-square"
@@ -315,6 +226,8 @@ export default function Chiendichdetail({ params }: Prop) {
                                             : chiendich.status ===
                                               "waitDisbursement3"
                                             ? "bg-blue-500"
+                                            : chiendich.status === "waitReport"
+                                            ? "bg-blue-500"
                                             : chiendich.status === "success"
                                             ? "bg-green-500"
                                             : chiendich.status === "fail"
@@ -337,6 +250,8 @@ export default function Chiendichdetail({ params }: Prop) {
                                     ? "Chờ giải ngân giai đoạn 2"
                                     : chiendich.status === "waitDisbursement3"
                                     ? "Chờ giải ngân giai đoạn 3"
+                                    : chiendich.status === "waitReport"
+                                    ? "Chờ báo cáo"
                                     : chiendich.status === "success"
                                     ? "Thành công"
                                     : chiendich.status === "fail"
@@ -362,7 +277,6 @@ export default function Chiendichdetail({ params }: Prop) {
                                         {formatVND(chiendich.target)}
                                     </h5>
                                 </div>
-
                                 <div className="flex justify-between w-full">
                                     <h5>Số tiền đã kêu gọi được: </h5>
                                     <h5 className="!text-red-500">
@@ -386,6 +300,24 @@ export default function Chiendichdetail({ params }: Prop) {
                                     </Button>
                                 </div>
                             )}
+                            {[
+                                "waitDisbursement3",
+                                "waitReport"
+                            ].includes(chiendich.status) && (
+                                <div className="flex flex-col gap-2 mt-2">
+                                    <Button
+                                        variant="contained"
+                                        onClick={() =>
+                                            setOpenBaoCaoModal(true)
+                                        }
+                                    >
+                                        Báo cáo & Kết thúc chiến dịch
+                                    </Button>
+                                </div>
+                            )}
+
+
+
                         </div>
 
                         {/* thong tin chi tiet du an */}
@@ -490,9 +422,13 @@ export default function Chiendichdetail({ params }: Prop) {
                         <DonationList id={id} />
                     </div>
                     <div className={`${tab === 3 ? "" : "hidden"} fullcol`}>
-                        <div className="fullcol" /> báo cáo
+                        {baocao?
+                            <Blocknotereader content={baocao} />:
+                            <p>Chưa có báo cáo</p>
+                        }
                     </div>
                     <div className={`${tab === 4 ? "" : "hidden"} fullcol`}>
+                        
                         <HangmucCT id={id} chiendichstatus={chiendich.status} />
                     </div>
 
@@ -503,9 +439,7 @@ export default function Chiendichdetail({ params }: Prop) {
                         {dialogContent}
                     </Dialog>
                 </div>
-            ) : (
-                <Loading />
-            )}
+            }
 
             {openModal && (
                 <div
@@ -554,6 +488,11 @@ export default function Chiendichdetail({ params }: Prop) {
                 id={id}
                 ShowModel={openDisbursement}
                 setShowModel={setOpenDisbursement}
+            />
+            <BaoCaomodal
+                id={id}
+                ShowModel={openBaoCaoModal}
+                setShowModel={setOpenBaoCaoModal}
             />
         </>
     );

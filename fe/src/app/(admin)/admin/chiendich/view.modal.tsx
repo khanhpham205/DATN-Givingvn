@@ -1,17 +1,20 @@
 /* eslint-disable @next/next/no-img-element */
 /* eslint-disable @typescript-eslint/no-unused-vars */
+
+import { useEffect, useState } from "react";
+import { mutate } from "swr";
+import { toast } from "react-toastify";
+
+import Image from "next/image";
 import Button from "react-bootstrap/Button";
 import Modal from "react-bootstrap/Modal";
-import { useEffect, useState } from "react";
-import { toast } from "react-toastify";
-import Image from "next/image";
 
-import dotenv from "dotenv";
-import { mutate } from "swr";
-import axios from "axios";
 import Blocknotereader from "@/components/blocknotereader";
 import GooeyNav from "@/components/ui/GooeyNav";
-dotenv.config();
+import DonationList from "@/components/DonateList";
+import HangmucCT from "@/components/HangMucChiTieu";
+
+
 interface Prop {
     ShowUpdateModel: boolean;
     setShowUpdateModel: (value: boolean) => void;
@@ -21,6 +24,7 @@ const formatVND = (value: number) => value.toLocaleString("vi-VN") + " VND";
 export default function ViewChiendich(props: Prop) {
     const { ShowUpdateModel, setShowUpdateModel, chiendich } = props;
     const [tab, settab] = useState<number>(1);
+    const [baocao, setbaocao] = useState<string>('');
 
     const handleClose = () => {
         setShowUpdateModel(false);
@@ -88,33 +92,26 @@ export default function ViewChiendich(props: Prop) {
                 break;
         }
     }
-
     useEffect(() => {
-        console.log(chiendich);
+        console.log(chiendich?.status);
+        if(chiendich?.status == 'success'){
+            (async()=>{
+                const resbaocao = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/chiendich/baocao/${chiendich._id}`)
+                const baocaodata = await resbaocao.json();
+                setbaocao(baocaodata.content || '');
+            })()
+        }else{
+            setbaocao('')
+        }
     }, [chiendich]);
 
     const items = [
         { label: "Mô tả chiến dịch" , func: ()=>{settab(1);} },
         { label: "Danh sách từ thiện"  , func: ()=>{settab(2);} },
         { label: "Báo cáo chiến dịch"  , func: ()=>{settab(3);} },
+        { label: "Hạng mục chi tiêu"  , func: ()=>{settab(4);} },
     ];
 
-    const Render= ()=>{
-        switch (tab) {
-            case 1:
-                return <Blocknotereader content={chiendich?.desc} /> ;
-            case 2:
-
-                
-                break;
-            case 3:
-                
-                break;
-        
-            default:
-                break;
-        }
-    }
 
     return (
         <Modal
@@ -166,7 +163,7 @@ export default function ViewChiendich(props: Prop) {
                             <h4 className="m-0">Đã có: {formatVND(chiendich.wallet)}</h4>
                         </div>
                     </div>
-
+                    <h5>Địa chỉ: {chiendich.location.detail}, {chiendich.location.ward}, {chiendich.location.district}, {chiendich.location.province}</h5>
 
                     <div className="">
                         <div className="fullcol border-b" >
@@ -180,7 +177,22 @@ export default function ViewChiendich(props: Prop) {
                                 timeVariance={300}
                             />
                         </div>
-                        {Render()}
+                        <div className={`${tab === 1 ? "" : "hidden"} fullcol`}>
+                            <Blocknotereader content={chiendich?.desc} />
+                        </div>
+                        <div className={`${tab === 2 ? "" : "hidden"} fullcol`}>
+                            <DonationList id={chiendich?._id || ''} />
+                        </div>
+                        <div className={`${tab === 3 ? "" : "hidden"} fullcol`}>
+                            {baocao?
+                                <Blocknotereader content={baocao} />:
+                                <p>Chưa có báo cáo</p>
+                            }
+                        </div>
+                        <div className={`${tab === 4 ? "" : "hidden"} fullcol`}>
+                            <HangmucCT id={chiendich?._id || ''} chiendichstatus={chiendich.status} />
+                        </div>
+
                     </div>
                     
                 </>}

@@ -26,7 +26,8 @@ const genToken = (user) => {
 const check = async (req, res) => {
     try {
         let data = req.user
-
+        // console.log(req.user);
+        // console.log(req.admin);
         if (req.admin) {
             return res.status(200).json(req.admin)
         }
