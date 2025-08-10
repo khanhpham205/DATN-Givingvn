@@ -212,9 +212,9 @@ export default function Header(){
                 !border-0
                 p-0 m-0
             ">
-                <Image 
+                <img 
                     className=' rounded-full h-10 w-10 '
-                    width={300} height={300} alt="avatar" 
+                    alt="avatar" 
                     src={
                     (user?.avatar?.startsWith('http') || admin?.avatar?.startsWith('http'))
                     ? (user?.avatar || admin?.avatar)!
