@@ -134,16 +134,21 @@ const ForgotPass=()=>{
             case 3:
                 // nhap new pass
                 return <>
+                <form onSubmit={handleChangePass}>
+                
                     <input 
                         className='' 
+                        pattern="(?=.*\d)(?=.*[a-z])(?=.*[A-Z]).{8,}" 
+                        title="Phải ít nhất 8 ký tự bao gồm: In thường, In Hoa, Số"
                         type="password" 
                         placeholder='Nhập mật khẩu mới' 
                         value={newpass} 
                         onChange={e=>{setnewpass(e.target.value)}} 
                         required
                     />
-                    <Button onClick={handleChangePass} > Đổi mật khẩu </Button>
+                    <input className='bg-blue-500 text-white px-45 py-2 rounded hover:bg-blue-600' type="submit" value="Đổi mật khẩu" />
                     <Link href='/account'> Về đăng nhập</Link>   
+                </form>
                 
                 
                 </>;
