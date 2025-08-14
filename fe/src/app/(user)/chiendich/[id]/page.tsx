@@ -22,6 +22,7 @@ import DonationList from "@/components/DonateList";
 import VolunteerList from "@/components/VolunteerList";
 import Blocknotereader from "@/components/blocknotereader";
 import GooeyNav from "@/components/ui/GooeyNav";
+import CampaignInProcessSection from "@/components/CampaignInProcessSection";
 
 const formatVND = (value: number) => value.toLocaleString("vi-VN") + " VND";
 interface Prop {
@@ -522,11 +523,13 @@ export default function Chiendichdetail({ params }: Prop) {
                             timeVariance={300}
                         />
                     </div>
+                    
 
 
                     <div className={`${tab === 1 ? "" : "hidden"} fullcol`}><Blocknotereader content={chiendich?.desc} /></div>
                     <div className={`${tab === 2 ? "" : "hidden"} fullcol`}><DonationList id={id} /></div>
                     <div className={`${tab === 3 ? "" : "hidden"} fullcol`}><VolunteerList id={id} volunteers={volunteers} /></div>
+                    <CampaignInProcessSection excludeId={id} />
                     <Dialog
                         open={openDialog}
                         onClose={() => setOpenDialog(false)}
