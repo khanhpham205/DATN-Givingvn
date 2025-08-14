@@ -43,20 +43,15 @@ const NhanvienSchema = new mongoose.Schema({
 },{ 
     timestamps: true, 
     collection: "nhanVien"
-}
-);
+});
 
-NhanvienSchema.pre("save", async function (next) { 
-
-    if (
-        !this.isModified("location") &&
-        !this.isModified("location.provinceId")
-    ) {
-        next();
-    } else {
+NhanvienSchema.pre("save", async function (next) {
+    if(
+        this.isModified("location") &&
+        this.isModified("location.provinceId")
+    ){
         const provinceId = this.location.provinceId;
         if (!provinceId) return next(new Error("provinceId is required"));
-
         if (MA_MIEN_TRUNG.includes(String(provinceId))) {
             this.location.region = "Trung";
         } else if (MA_MIEN_NAM.includes(String(provinceId))) {
@@ -65,21 +60,11 @@ NhanvienSchema.pre("save", async function (next) {
             this.location.region = "Bắc";
         }
     }
-
-    if (!this.isModified("password") || !this.password) {
-        return next()
-    } else{
-        try {
-            const salt = await bcrypt.genSalt(10);
-            this.password = await bcrypt.hash(this.password, salt);
-            next();
-        } catch (err) {
-            next(err);
-        }
+    if(this.isModified("password") || this.password) {
+        const salt = await bcrypt.genSalt(10);
+        this.password = await bcrypt.hash(this.password, salt);
     }
     next()
 });
 
-// const NhanVien = mongoose.model("nhanVien", NhanvienSchema);
-// module.exports = NhanVien;
 module.exports = mongoose.models.nhanVien || mongoose.model("nhanVien", NhanvienSchema);
