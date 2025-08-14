@@ -681,7 +681,6 @@ const preCreateGiaiNgan = async (req, res, next) => {
     // const userdt = String(req.user._id) || String(req.admin._id)
     const userdt = req.user ? String(req.user._id) : String(req.admin._id) || ''
     
-    
     try {
         
         const chiendich = await Chiendich.findById(chiendichId);
@@ -735,7 +734,8 @@ const createGiaiNgan = async (req, res) => {
     
     const {stk,amountinput} = req.body
     const chiendichId = req.params.id;
-    const userdt = String(req.user._id) || String(req.admin._id)
+    const userdt = req.user ? String(req.user._id) : String(req.admin._id) || ''
+    // const userdt = String(req.user._id) || String(req.admin._id)
     if( req.stage !=1 && !req.file ){
         return res.status(400).json({Error:'Vui lòng nhập thông tin đầy đủ, chính xác'})
     }
@@ -796,6 +796,7 @@ const getyeucauGiaiNgan = async (req, res) => {
     }
 }
 const tuchoiyeucauGiaiNgan = async (req, res) => {
+    if(!req.admin) return res.status(401).json({Error:'Bạn không có quyền truy cập'})
     // 400 Thiếu thông tin input
     // 401 Bạn không có quyền truy cập
     // 402 Yêu cầu giải ngân đã được duyệt hoặc từ chối
@@ -804,8 +805,7 @@ const tuchoiyeucauGiaiNgan = async (req, res) => {
     const { id } = req.params;
     const userdt = String(req.admin._id)
     if(!message || !id) return res.status(400).json({Error:'Vui lòng nhập thông tin đầy đủ, chính xác'})
-    if(!userdt) return res.status(401).json({Error:'Bạn không có quyền truy cập'})
-    
+            
     try {
         const yeucau = await YeuCauGiaNgan.findById(id).populate({ path: 'chienDich', populate: { path: 'tacGia' } })
         if(req.admin.role != 'admin' &&  yeucau.chienDich.location.region != req.admin.location.region) {
