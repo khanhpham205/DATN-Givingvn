@@ -637,7 +637,7 @@ const getQuyengopChiendichById = async( req, res )=>{
 // ________________GiaiNgan____________________
 const getGiaiNgan = async (req, res) => {
     const chiendichId = req.params.id;
-    const userdt = String(req.user._id) || String(req.admin._id)
+    const userdt = req.user ? String(req.user._id) : String(req.admin._id) || ''
 
     try {
         const chiendich = await Chiendich.findById(chiendichId);
