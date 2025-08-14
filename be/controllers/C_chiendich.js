@@ -678,7 +678,8 @@ const preCreateGiaiNgan = async (req, res, next) => {
     // 405 Bạn đã có yêu cầu giải ngân đang chờ xử lý, Vui lòng chờ xử lý
 
     const chiendichId = req.params.id;
-    const userdt = String(req.user._id) || String(req.admin._id)
+    // const userdt = String(req.user._id) || String(req.admin._id)
+    const userdt = req.user ? String(req.user._id) : String(req.admin._id) || ''
     
     
     try {
