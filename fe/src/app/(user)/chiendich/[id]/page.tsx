@@ -212,36 +212,9 @@ export default function Chiendichdetail({ params }: Prop) {
             );
         }
     };
-
-    const Render = () => {
-        switch (tab) {
-            case 1:
-                return <Blocknotereader content={chiendich?.desc} />;
-            case 2:
-                return <DonationList id={id} />;
-            case 3:
-                return <VolunteerList id={id} />;
-            case 4:
-                return <div className="fullcol">bao cao </div>
-            default:
-                return <Blocknotereader content={chiendich?.desc} />;
-        }
-    };
-
-
-
     useEffect(() => {
         Mount();
-        // (async () => {
-        //     try {
-        //         const res = await axios.get(
-        //             `${process.env.NEXT_PUBLIC_API_URL}/user/volunteer/${id}`
-        //         );
-        //         setVolunteers(res.data.slice(0, 4));
-        //     } catch (err) {
-        //         console.error("Lỗi khi lấy tình nguyện viên:", err);
-        //     }
-        // })();
+        
     }, []);
     useEffect(() => {
         const query = new URLSearchParams(window.location.search);
@@ -259,7 +232,6 @@ export default function Chiendichdetail({ params }: Prop) {
             case "17":
                 toast.warning("Số tiền không đủ để giao dịch!");
                 break;
-
             default:
                 toast.warning("không thành công!");
                 break;
@@ -476,9 +448,10 @@ export default function Chiendichdetail({ params }: Prop) {
                                 />
                                 <Button
                                     variant="contained"
-                                    onClick={() => {
-                                        setOpenModal(true);
-                                    }}
+                                    // onClick={() => {
+                                    //     setOpenModal(true);
+                                    // }}
+                                    onClick={donate}
                                 >
                                     Ủng hộ
                                 </Button>

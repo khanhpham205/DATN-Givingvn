@@ -122,13 +122,17 @@ const getNhanVien = async(req,res)=>{
 }
 const changePassNhanVien = async(req,res)=>{
     try{
-        const {oldpass, newpass} = req.body        
+        const {oldpass, newpass} = req.body   
+        console.log(newpass);
         if(!oldpass || !newpass) return res.status(400).json({message:'vui lòng nhập đủ thông tin'})
         if(!req.admin) return res.status(404).json({message:'Không tìm thấy nhân viên'})
 
         const isPasswordValid = await bcrypt.compare(oldpass.trim(), req.admin.password);
         console.log('123',isPasswordValid);
         if(!isPasswordValid) return res.status(401).json({message:'Mật khẩu cũ không chính xác'})
+        // const a = await Nhanvien.findById('6867ba6b167e3dd5ea438d43')
+        // a.password=newpass
+        // await a.save()
         req.admin.password = newpass
         await req.admin.save()
         return res.status(200).json(req.admin)
