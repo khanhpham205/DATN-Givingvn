@@ -69,7 +69,7 @@ export default function Home() {
                 "
             >
                 <img
-                    src="https://cdn.baobackan.vn/images/80a3c4d980de92543dc8bfc068791e2033dea1b12533763926781815c5a5d283dd807c7291a391f6c89adcf47b898a69/h7a0190.jpg"
+                    src="https://scontent.fsgn8-3.fna.fbcdn.net/v/t39.30808-6/480325738_1012565020906246_6857827630468779905_n.jpg?_nc_cat=104&ccb=1-7&_nc_sid=833d8c&_nc_ohc=zKvXVYGQQoQQ7kNvwHuUfv8&_nc_oc=AdnnbtJUF6TLaTwuqVjUiZBx69J826MfRBs0ENohS7YtYFfxWCVm4o9GCHYS4CLZjsxaC_0iY2bZoz4AoIuGXFPN&_nc_zt=23&_nc_ht=scontent.fsgn8-3.fna&_nc_gid=WyjF1m_1sDh3Ehza6JONyQ&oh=00_AfVuPTEC4OMMBh6roQQ3ktZvgeNW54MguRAp51BQV9qFfw&oe=68A46FAF"
                     alt="Giới thiệu"
                     width={500}
                     height={300}
