@@ -128,12 +128,12 @@ export default function Header(){
                 </div>
             </Dropdown.Menu>
         </Dropdown>
-        <Link href='/About' className="overflow-hidden col-span-1 !text-black" 
+        <Link href='/About' className="overflow-hidden col-span-1 !text-black whitespace-nowrap"
         >
             Về chúng tôi
         </Link>
 
-        
+
         <div
             className={`
                 relative flex gap-2 items-center justify-center
