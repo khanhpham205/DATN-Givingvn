@@ -67,6 +67,8 @@ export default function Header(){
             " >
             <img src="/GivingVn1.png" alt="Home" />
         </Link>
+
+        
     
         <Dropdown
             onMouseEnter={() => setShow(true)}
@@ -126,7 +128,12 @@ export default function Header(){
                 </div>
             </Dropdown.Menu>
         </Dropdown>
-    
+        <Link href='/About' className="overflow-hidden col-span-1 !text-black" 
+        >
+            Về chúng tôi
+        </Link>
+
+        
         <div
             className={`
                 relative flex gap-2 items-center justify-center
@@ -184,10 +191,7 @@ export default function Header(){
             }
         </div>
 
-        <Link href='/About' className=" overflow-hidden col-span-1" 
-        >
-            Về chúng tôi
-        </Link>
+        
 
 
         {/* user btn */}
