@@ -125,8 +125,6 @@ export default function Header(){
                     </div>
                 </div>
             </Dropdown.Menu>
-
-
         </Dropdown>
     
         <div
@@ -185,6 +183,11 @@ export default function Header(){
             </div>
             }
         </div>
+
+        <Link href='/About' className=" overflow-hidden col-span-1" 
+        >
+            Về chúng tôi
+        </Link>
 
 
         {/* user btn */}
