@@ -128,7 +128,9 @@ export default function Header(){
                 </div>
             </Dropdown.Menu>
         </Dropdown>
-        <Link href='/About' className="overflow-hidden col-span-1 !text-black whitespace-nowrap"
+        <Link href='/About' className="col-span-1 !text-black whitespace-nowrap
+        hidden lg:block md:block
+        "
         >
             Về chúng tôi
         </Link>
