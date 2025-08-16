@@ -444,7 +444,10 @@ export default function Chiendichdetail({ params }: Prop) {
                                             : ""
                                     }
                                     min={10000}
-                                    max={chiendich.target - chiendich.current}
+                                    max={
+                                        (chiendich.target - chiendich.current) < 50000000 ? 
+                                        (chiendich.target - chiendich.current) : 50000000
+                                    }
                                 />
                                 <Button
                                     variant="contained"
@@ -452,6 +455,7 @@ export default function Chiendichdetail({ params }: Prop) {
                                     //     setOpenModal(true);
                                     // }}
                                     onClick={donate}
+                                    disabled={chiendich.target - chiendich.current <= 0}
                                 >
                                     Ủng hộ
                                 </Button>

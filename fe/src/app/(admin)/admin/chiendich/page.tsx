@@ -100,6 +100,7 @@ const ChiendichPage = () => {
 
     const totalPage = Math.ceil(data.length / pageSize);
     const paginatedData = data.slice((page - 1) * pageSize, page * pageSize);
+    data.sort((a, b) => -1)
 
     return (
         <>

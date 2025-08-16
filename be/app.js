@@ -32,7 +32,7 @@ cron.schedule('0 */12 * * *', async () => {
 
     console.log('Đang kiểm tra các chiến dịch ...');
     try {
-        moduleRefundMOMO('688b1f10607fc5170ec46c73')
+        // moduleRefundMOMO('688b1f10607fc5170ec46c73')
         // demo tạm refund quyên góp vừa tạo 
 
         const M_chiendich = require('./models/M_chiendich');
@@ -55,7 +55,7 @@ cron.schedule('0 */12 * * *', async () => {
                 if (quyengop.length > 0) {
                     quyengop.forEach((quyengop) => {
                         // refund cho quyên góp đó 
-                        moduleRefundMOMO(quyengop._id);
+                        moduleRefundMOMO(quyengop._id, quyengop.amount);
                     });
                 }
             });

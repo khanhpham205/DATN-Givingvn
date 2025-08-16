@@ -50,9 +50,31 @@ const delDanhMuc = async(req,res)=>{
 
 const getDanhMuc = async(req,res)=>{
     try{
-        const newDM = await Danhmuc.find({})
+        // const newDM = await Danhmuc.find({})
+        const data = await Danhmuc.aggregate([
+            {
+                $lookup: {
+                    from: "chienDich", // tên collection của chiến dịch
+                    localField: "_id",
+                    foreignField: "danhmuc", // field lưu id danh mục trong chiến dịch
+                    as: "chiendich_list"
+                }
+            },
+            {
+                $addFields: {
+                    count: { $size: "$chiendich_list" }
+                }
+            },
+            {
+                $project: {
+                    chiendich_list: 0 // ẩn danh sách, chỉ lấy số lượng
+                }
+            }
+        ]);
+        // console.log(data);
+        
 
-        return res.status(200).json(newDM)
+        return res.status(200).json(data)
     }catch(error){return res.status(500).json({status:false, error})}
 }
 

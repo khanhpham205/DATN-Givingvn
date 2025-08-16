@@ -19,6 +19,7 @@ export default function GiaiNgan({ ShowModel, setShowModel, id }: Prop) {
     const [stage, setStage] = useState<number>(1);
     const [amount, setamount] = useState<number>();
     const [file, setfile] = useState<File | null>(null);
+    const [files, setfiles] = useState<File[] >([]);
     const [stk, setstk] = useState<string>("");
 
     const [amountin, setamountin] = useState<string>("100.000");
@@ -73,11 +74,14 @@ export default function GiaiNgan({ ShowModel, setShowModel, id }: Prop) {
     };
 
     const callgiaingan23 = async () => {
-        if(!file) return toast.error("Vui lòng chọn ảnh minh chứng sử dụng số tiền đã giải ngân");
+        if(!files || files.length == 0 ) return toast.error("Vui lòng chọn ảnh minh chứng sử dụng số tiền đã giải ngân");
         const formData = new FormData();
         formData.append("stk", stk);
         formData.append("amountinput", String(parseInt(amountin.replace(/\./g, ""), 10)));
-        formData.append("filesudung", file);
+        // formData.append("filesudung", JSON.stringify(files));
+        files.forEach((file) => {
+            formData.append("filesudung", file);
+        });
         const res = await fetch(`${apiurl}/chiendich/giaingan/${id}`, {
             method: "POST",
             headers: {
@@ -120,6 +124,10 @@ export default function GiaiNgan({ ShowModel, setShowModel, id }: Prop) {
     const handleChangeImg = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
         if (!!file) setfile(file);
+    };
+    const handleChangeImgs = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files;
+        if (!!file) setfiles(file ? Array.from(file) : []);
     };
 
     const handleSubmit = async () => {
@@ -198,8 +206,7 @@ export default function GiaiNgan({ ShowModel, setShowModel, id }: Prop) {
                                 {formatVND(depositholding)}
                             </p>
 
-                            <div className="">
-                                {/* img preview */}
+                            {/* <div className="">
                                 <label
                                     className=" relative w-full h-full flex justify-center items-center"
                                     htmlFor="img"
@@ -229,6 +236,43 @@ export default function GiaiNgan({ ShowModel, setShowModel, id }: Prop) {
                                     type="file"
                                     accept="image/png,image/jpeg,image/jpg,image/webp"
                                     id="img"
+                                    hidden
+                                    required
+                                />
+                            </div> */}
+                            <div className=" bg-gray-200 px-2 py-2 rounded-lg">
+                                <h5>Ảnh minh chứng sử dụng số tiền đã giải ngân:</h5>
+                                <ul className="flex  items-center gap-2 p-0">
+                                    {
+                                        files.map((file, index) => (
+                                            <li
+                                                key={index}
+                                                
+                                            >
+                                                <img
+                                                    className=" bg-gray-300 w-30 aspect-square object-cover rounded-lg"
+                                                    src={URL.createObjectURL(file)}
+                                                    alt={`file-${index}`}
+                                                    title={file.name}
+                                                />
+                                            </li>
+                                        ))
+                                    }
+                                </ul>
+                                <label
+                                    className=" 
+                                        relative h-full flex justify-center items-center bg-blue-500 px-3 py-2 rounded text-white cursor-pointer 
+                                        hover:bg-blue-600 transition-colors duration-200
+                                        w-fit
+                                    "
+                                    htmlFor="imgs"
+                                >Thêm / đổi ảnh minh chứng</label>
+
+                                <input type="file"
+                                    accept="image/png,image/jpeg,image/jpg,image/webp"
+                                    onChange={handleChangeImgs}
+                                    multiple
+                                    id="imgs"
                                     hidden
                                     required
                                 />

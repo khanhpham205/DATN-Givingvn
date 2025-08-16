@@ -67,8 +67,6 @@ export default function Header(){
             " >
             <img src="/GivingVn1.png" alt="Home" />
         </Link>
-
-        
     
         <Dropdown
             onMouseEnter={() => setShow(true)}
@@ -128,29 +126,25 @@ export default function Header(){
                 </div>
             </Dropdown.Menu>
         </Dropdown>
-        <Link href='/About' className="col-span-1 !text-black whitespace-nowrap
-        hidden lg:block md:block
-        "
-        >
-            Về chúng tôi
-        </Link>
+
+        <Link 
+            href='/About' 
+            className="
+                col-span-1 !text-black whitespace-nowrap
+                hidden lg:block md:block
+            "
+        >Về chúng tôi</Link>
 
 
         <div
             className={`
                 relative flex gap-2 items-center justify-center
                 col-start-4 col-span-2
-                lg:col-end-11 lg:col-span-3
+                lg:col-end-12 lg:col-span-3
                 md:col-start-4 md:col-span-2
                 sm:col-start-4 sm:col-span-2
-
-                ${
-                    (Number(user?.appBalance) > 0 || 
-                    Number(user?.availableBalance)>0 )
-                    && 'lg:!col-end-10 lg:col-span-2'
-                }
-
-
+                ${!user && 'lg:!col-end-11'}
+                ${ Number(user?.availableBalance)>0 && 'lg:!col-end-10 lg:col-span-2'}
             `}
             onFocus={() => setfocus(true)}
             onBlur={() => setTimeout(() => setfocus(false), 150)}
@@ -200,59 +194,37 @@ export default function Header(){
         {(!!user || !!admin)?
         <Dropdown 
             className={`
-                lg:col-end-13 lg:col-span-2
-                justify-center items-center
-                flex
-                ${
-                    Number(user?.appBalance) > 0 || 
-                    Number(user?.availableBalance)>0 
-                    ? 'lg:col-span-3':''
-                }
-                
+                flex justify-center items-center
+                lg:col-end-13 lg:col-span-1
+                ${Number(user?.availableBalance) > 0 ? 'lg:col-span-3':''}
             `}
         >
-            <Dropdown.Toggle className="
-                relative !flex justify-center items-center w-fit h-[70%] col-start-5 
+            <Dropdown.Toggle className={`
+                relative !flex justify-center items-end w-fit h-[90%] col-start-5 
                 px-2 text-xs
                 rounded cursor-pointer
-                hover:!bg-gray-200
                 lg:col-start-10 lg:col-span-3
                 !bg-transparent
                 !border-0
                 p-0 m-0
-            ">
-                <img 
+                `}
+            >
+                <Image 
                     className=' rounded-full h-10 w-10 '
+                    width={100}
+                    height={100}
                     alt="avatar" 
                     src={
-                    (user?.avatar?.startsWith('http') || admin?.avatar?.startsWith('http'))
-                    ? (user?.avatar || admin?.avatar)!
-                    : `http://localhost:9000${user?.avatar || admin?.avatar || '/images/user.png'}`
+                        (user?.avatar || '/images/user.png')
                     }
                 />
-                
-                {!!admin ? 
-                <div 
-                    className="w-full text-black hidden lg:block md:block"
-                >
-                    <h4 className="m-0">{admin.name}</h4>
-                    <p>You are an Admin</p>
-                </div>
-                :
-                <div 
-                    className="w-full flex-col justify-center items-start ml-1 hidden lg:flex md:flex"
-                >
-                    <p className=" select-text whitespace-nowrap text-green-700 flex justify-center items-center">
+                {(user?.availableBalance && user?.availableBalance > 0) ?
+                    <p className="select-text whitespace-nowrap text-green-700 flex gap-1 ">
                         <Wallet /> {user?.availableBalance.toLocaleString('vi', {style : 'currency', currency : 'VND'}).replace('₫', 'VND')}
-                    </p>
-                    <p className='text-gray-500 select-text flex justify-center items-center'>
-                        <Dock /> {user?.appBalance.toLocaleString('vi', {style : 'currency', currency : 'VND'}).replace('₫', 'VND')}
-                    </p>
-                </div>
+                    </p>:''
                 }
 
             </Dropdown.Toggle >
-
 
             <Dropdown.Menu >
 
@@ -296,16 +268,17 @@ export default function Header(){
                         active:!bg-red-200 " 
                 > Log out</Dropdown.Item>
             </Dropdown.Menu>
-        </Dropdown>
-        :
+        </Dropdown>:
+
         <Link href='/account'
             className='
                 text-black flex justify-center items-center w-full h-full
                 col-start-6 
                 lg:col-start-11 lg:col-end-13
             '
-        > <h5 className='m-0 text-center italic '>Tham gia với chúng tôi</h5></Link>
-        }     
-
+        > 
+            <h5 className='m-0 text-center italic '>Tham gia với chúng tôi</h5>
+        </Link>
+        }
     </nav>
 }

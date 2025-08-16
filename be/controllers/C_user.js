@@ -32,9 +32,9 @@ const check = async (req, res) => {
             return res.status(200).json(req.admin)
         }
         if (req.user) {
-            const user = await User.findById(req.user.userId)
-                .select('_id name email avatar role flag appBalance availableBalance verification_status phone dob address')
-
+            if (data.avatar && !data.avatar.startsWith('http')) {
+                data.avatar = process.env.BASE_URL + data.avatar
+            }
             return res.status(200).json(req.user)
         }
         return res.status(400).json()

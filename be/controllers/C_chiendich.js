@@ -4,7 +4,6 @@ const mongoose = require('mongoose')
 const XLSX = require('xlsx');
 const nodemailer = require('nodemailer')
 
-
 const Chiendich = require('../models/M_chiendich')
 const HangMucChiTieu = require('../models/M_HangMucChiTieu')
 const Deposit = require('../models/M_depositPayment')
@@ -113,7 +112,6 @@ const addChienDich = async( req, res )=>{
 
     const uploadedFiles = {
         thumbnail: getFilePath(req.files.thumbnail?.[0]),
-        fileVolunteer: getFilePath(req.files.fileVolunteer?.[0]),
         fileRecipient: getFilePath(req.files.fileRecipient?.[0]),
         filePlan: getFilePath(req.files.filePlan?.[0]),
         file: req.files.file?.map(getFilePath) || []
@@ -151,7 +149,6 @@ const addChienDich = async( req, res )=>{
     if(!name || !desc || !target || !danhmuc || !location || !endDate) return res.status(401).json({Error:'Vui lòng nhập đủ thông tin'})
 
     try {
-
         const check = await Chiendich.findOne({name})
         if(check) return res.status(402).json({Error:'Tên chiến dịch đã tồn tại'})
         // console.log(req.user?._id || req.admin?._id);
@@ -190,8 +187,7 @@ const addChienDich = async( req, res )=>{
             wallet: wallet ,
             deposit: deposit ,
 
-            file_Recipient: uploadedFiles.fileVolunteer,
-            file_Volunteer: uploadedFiles.fileRecipient,
+            file_Recipient: uploadedFiles.fileRecipient,
             file_Plan: uploadedFiles.filePlan,
             thumbnail : uploadedFiles.thumbnail,
 
@@ -635,6 +631,31 @@ const getQuyengopChiendichById = async( req, res )=>{
 
 
 // ________________GiaiNgan____________________
+const getyeucauGiaiNgan = async (req, res) => {
+    const admin = req.admin
+    if(!admin) return res.status(401).json({Error:'Bạn không có quyền truy cập'})
+
+    try {
+        
+        const yeucau = await YeuCauGiaNgan.find()
+        .populate('chienDich', 'name location')
+        .populate('user', 'name')
+        
+        yeucau.map(e=>{
+            if(e.UsedFilePath==[]) return e
+            const data = e.UsedFilePath.map((file) => String(process.env.BASE_URL + file))
+            e.UsedFilePath = data
+            // console.log(e.UsedFilePath);
+            
+            return e
+        })
+        
+        return res.status(200).json({yeucau})
+
+    } catch (error) {
+        return res.status(500).json({ status: false, error })
+    }
+}
 const getGiaiNgan = async (req, res) => {
     const chiendichId = req.params.id;
     const userdt = req.user ? String(req.user._id) : String(req.admin._id) || ''
@@ -718,8 +739,8 @@ const preCreateGiaiNgan = async (req, res, next) => {
         (chiendich.status == 'waitDisbursement3') ? 'thuchien': 
         null
         // đặt tên file xác thực sử dụng số tiền cho lần giải ngân trước 
+        
         next()
-
     } catch (error) {
         return res.status(500).json({ status: false, error })
     }
@@ -732,14 +753,19 @@ const createGiaiNgan = async (req, res) => {
     // 403 Số tiền giải ngân không hợp lệ
     // 405 Bạn đã có yêu cầu giải ngân đang chờ xử lý, Vui lòng chờ xử lý
     
-    const {stk,amountinput} = req.body
+    const {amountinput} = req.body
+    const stk = req.body.stk
     const chiendichId = req.params.id;
     const userdt = req.user ? String(req.user._id) : String(req.admin._id) || ''
     // const userdt = String(req.user._id) || String(req.admin._id)
-    if( req.stage !=1 && !req.file ){
+    // console.log( !req.body.stk || (req.stage !=1 && !req.files))
+    if(  !req.body.stk || (req.stage !=1 && !req.files)){
         return res.status(400).json({Error:'Vui lòng nhập thông tin đầy đủ, chính xác'})
     }
-    if(!stk) return res.status(400).json({Error:'Vui lòng nhập thông tin đầy đủ, chính xác'})
+    // if(!req.body.stk) return res.status(400).json({Error:'Vui lòng nhập thông tin đầy đủ, chính xác'})
+
+        
+        
         if( 
             !!amountinput && amountinput < 0 ||
             amountinput > (req.chiendich.current + req.chiendich.wallet + req.chiendich.deposit)
@@ -749,7 +775,7 @@ const createGiaiNgan = async (req, res) => {
 
     
         let amount = amountinput || 0
-        let filesudung = req.file ? getFilePath(req.file) : null
+        let filesudung = req.files.filesudung?.map(getFilePath) || []
 
         if(req.stage==1){
             const hangMuc = await HangMucChiTieu.find({chienDich: chiendichId})
@@ -757,7 +783,9 @@ const createGiaiNgan = async (req, res) => {
             console.log(amount);
             if(amount == 0) return res.status(406).json({Error:'Vui lòng nhập các hạng mục chi tiêu trước'})
         }
-
+    
+    
+        // console.log(typeof filesudung);
         const newGiaiNgan = new YeuCauGiaNgan({
             chienDich: chiendichId,
             user: userdt,
@@ -765,7 +793,7 @@ const createGiaiNgan = async (req, res) => {
             status: 'pending',
             amount: amount,
             type: req.giaingantype,
-            UsedFilePath: filesudung,
+            UsedFilePath: filesudung.map(String),
         })
 
         await newGiaiNgan.save()
@@ -780,21 +808,7 @@ const createGiaiNgan = async (req, res) => {
         return res.status(500).json({ status: false, error })
     }
 }
-const getyeucauGiaiNgan = async (req, res) => {
-    const admin = req.admin
-    if(!admin) return res.status(401).json({Error:'Bạn không có quyền truy cập'})
 
-    try {
-        
-        const yeucau = await YeuCauGiaNgan.find()
-        .populate('chienDich', 'name location')
-        .populate('user', 'name')
-        return res.status(200).json({yeucau})
-
-    } catch (error) {
-        return res.status(500).json({ status: false, error })
-    }
-}
 const tuchoiyeucauGiaiNgan = async (req, res) => {
     if(!req.admin) return res.status(401).json({Error:'Bạn không có quyền truy cập'})
     // 400 Thiếu thông tin input

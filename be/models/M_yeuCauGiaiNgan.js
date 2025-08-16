@@ -39,12 +39,12 @@ const disbursementSchema = new mongoose.Schema({
         type: String,
         required: true,
     },
-    VefiryFilePath:{
-        type:String
+    VerifyFilePath: {
+        type: String
     },
-    UsedFilePath:{
-        type:String
-    }
+    UsedFilePath:[{
+        type: String
+    }]
 },
 {
     timestamps: true,

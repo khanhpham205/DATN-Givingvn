@@ -6,8 +6,6 @@
 // import dotenv from "dotenv";
 // dotenv.config();
 const apiurl = process.env.NEXT_PUBLIC_API_URL;
-// ...existing code...
-
 import { useAuth } from "@/Authcontext";
 import { Button } from "@mui/material";
 import { Dock, SendHorizontal, Wallet } from "lucide-react";
@@ -72,7 +70,6 @@ export default function AddCampaignPage() {
     const [danhmuc, setdanhmuc] = useState<string>("");
     const [endDate, setendDate] = useState<string>("");
 
-    const [fileVolunteer, setfileVolunteer] = useState<File | null>(null);
     const [fileRecipient, setfileRecipient] = useState<File | null>(null);
     const [filePlan, setfilePlan] = useState<File | null>(null);
 
@@ -145,7 +142,6 @@ export default function AddCampaignPage() {
         formdata.append("ward", ward!);
         formdata.append("detail", detail!);
 
-        formdata.append("fileVolunteer", fileVolunteer!);
         formdata.append("fileRecipient", fileRecipient!);
         formdata.append("filePlan", filePlan!);
         formdata.append("thumbnail", img!);
@@ -198,10 +194,6 @@ export default function AddCampaignPage() {
         if (file) {
             setimg(file);
         }
-    };
-    const changefilevolunteer = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const file = e.target.files?.[0];
-        if (!!file) setfileVolunteer(file);
     };
     const changefilevrecipient = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
@@ -408,44 +400,9 @@ export default function AddCampaignPage() {
                     />
                 </div>
 
-                {/* file người tham gia */}
-                <div className="col-span-3 flex flex-col">
-                    <label htmlFor="file_volunteer">
-                        Danh sách người tham gia:
-                    </label>
-
-                    <label
-                        htmlFor="file_volunteer"
-                        className="!flex gap-2 overflow-hidden bg-gray-200 px-3 py-1 rounded cursor-pointer"
-                    >
-                        <Image
-                            height="25"
-                            width="25"
-                            alt=""
-                            src={getfileicon(fileVolunteer!)}
-                        />
-
-                        <p className="!line-clamp-1 text-start">
-                            {!!fileVolunteer
-                                ? fileVolunteer.name
-                                : "Chưa chọn file"}
-                        </p>
-                    </label>
-
-                    <input
-                        type="file"
-                        hidden
-                        required
-                        id="file_volunteer"
-                        onChange={changefilevolunteer}
-                        accept=".xlsx,.xls,.doc,.docx,.pdf"
-                    />
-                </div>
-
                 {/* file danh sách thụ hưởng */}
                 <div className="col-span-3 flex flex-col">
                     <label htmlFor="file_recipient">Danh sách thụ hưởng:</label>
-
                     <label
                         htmlFor="file_recipient"
                         className="!flex gap-2 overflow-hidden bg-gray-200 px-3 py-1 rounded cursor-pointer"

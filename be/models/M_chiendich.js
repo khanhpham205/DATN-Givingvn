@@ -115,7 +115,6 @@ const ChiendichSchema = new mongoose.Schema(
         endDate: { type: Date },
 
         file_Recipient: { type: String, requiref: true },
-        file_Volunteer: { type: String, requiref: true },
         file_Plan: { type: String, requiref: true },
 
         location: {

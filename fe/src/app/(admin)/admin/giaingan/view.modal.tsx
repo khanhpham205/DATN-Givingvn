@@ -33,6 +33,7 @@ export default function ViewChiendich(props: Prop) {
     const [message, setmessage] = useState<string>("");
     const [img, setimg] = useState<File | null>(null);
 
+    const [tabyeucau, settabyeucau] = useState<number>(1);
     const [tab, settab] = useState<number>(1);
 
 
@@ -145,6 +146,20 @@ export default function ViewChiendich(props: Prop) {
             },
         },
     ];
+    const itemsyeucau = [
+        {
+            label: "Minh chứng sử dụng tiền",
+            func: () => {
+                settabyeucau(1);
+            },
+        },
+        {
+            label: "Thông tin yêu cầu",
+            func: () => {
+                settabyeucau(2);
+            },
+        }
+    ];
 
     return (
         <>
@@ -162,44 +177,78 @@ export default function ViewChiendich(props: Prop) {
                     </Modal.Title>
                 </Modal.Header>
 
-                <Modal.Body>
+                <Modal.Body className="">
                     <div className=" border-gray-300 pb-2">
-                        <div
-                            className={` flex justify-center text-white rounded-lg p-1
-                        ${
-                            yeucau?.status == "pending"
-                                ? "bg-yellow-500"
-                                : yeucau?.status == "success"
-                                ? "bg-green-500"
-                                : "bg-red-500"
-                        }
-                        `}
-                        >
-                            {yeucau?.status == "pending"
-                                ? "Chờ duyệt"
-                                : yeucau?.status == "success"
-                                ? "Đã duyệt"
-                                : "Từ chối"}
+                        <div className="mb-1  rounded px-3">
+                            <GooeyNav
+                                items={itemsyeucau}
+                                particleCount={8}
+                                particleDistances={[50, 10]}
+                                particleR={100}
+                                initialActiveIndex={0}
+                                animationTime={600}
+                                timeVariance={300}
+                            />
                         </div>
 
-                        <div className="flex justify-between ">
-                            <h5>Giai đoạn:</h5>
-                            <p >
-                                {yeucau?.type == "hienvat" ? "Giai đoạn 1 (Hiện vật)" 
-                                : yeucau?.type == "thuchien" ? "Giai đoạn 2 (Thực hiện)" 
-                                : "Giai đoạn 3 (Phát sinh)"}
-                            </p>
+                        {
+                            tabyeucau == 1 && <div className="bg-gray-300 px-2 py-1 rounded mb-2">
+                                <h5>Ảnh minh chứng sử dụng số tiền đã giải ngân:</h5>
+                                {
+                                    yeucau?.UsedFilePath && yeucau?.UsedFilePath.length > 0 ? 
+                                    <div className="">
+                                        <ul className="flex gap-2 p-0">
+                                            {yeucau.UsedFilePath.map((file) => <li>
+                                                <img src={file} alt='anh minh chung' className="w-30 aspect-square object-cover rounded-lg bg-gray-200"/>
+                                            </li> )}
+                                        </ul>
+                                    </div>:
+                                    <p> Không có ảnh minh chứng nào</p>
+                                }
+                            </div>
+                        }
+                        {
+                            tabyeucau == 2 && <div className="">
+                            <div
+                                className={` flex justify-center text-white rounded-lg p-1
+                            ${
+                                yeucau?.status == "pending"
+                                    ? "bg-yellow-500"
+                                    : yeucau?.status == "success"
+                                    ? "bg-green-500"
+                                    : "bg-red-500"
+                            }
+                            `}
+                            >
+                                {yeucau?.status == "pending"
+                                    ? "Chờ duyệt"
+                                    : yeucau?.status == "success"
+                                    ? "Đã duyệt"
+                                    : "Từ chối"}
+                            </div>
+
+                            <div className="flex justify-between ">
+                                <h5>Giai đoạn:</h5>
+                                <p >
+                                    {yeucau?.type == "hienvat" ? "Giai đoạn 1 (Hiện vật)" 
+                                    : yeucau?.type == "thuchien" ? "Giai đoạn 2 (Thực hiện)" 
+                                    : "Giai đoạn 3 (Phát sinh)"}
+                                </p>
+                            </div>
+                            <div className="flex justify-between ">
+                                <h5>Số tài khoản MoMo:</h5>
+                                <p >{yeucau?.STKUser}</p>
+                            </div>
+                            <div className="flex justify-between">
+                                <h5>Số tiền:</h5>
+                                <p className="text-red-500">
+                                    {formatVND(yeucau?.amount || 0)}
+                                </p>
+                            </div>
                         </div>
-                        <div className="flex justify-between ">
-                            <h5>Số tài khoản MoMo:</h5>
-                            <p >{yeucau?.STKUser}</p>
-                        </div>
-                        <div className="flex justify-between">
-                            <h5>Số tiền:</h5>
-                            <p className="text-red-500">
-                                {formatVND(yeucau?.amount || 0)}
-                            </p>
-                        </div>
+                        }
+                        
+                        
 
 
 
@@ -224,9 +273,6 @@ export default function ViewChiendich(props: Prop) {
                                     </Button>
                                 </>
                             )}
-                            <Button variant="secondary" onClick={handleClose} className='m-0'>
-                                Close
-                            </Button>
                         </div>
                     </div>
                 
@@ -343,7 +389,7 @@ export default function ViewChiendich(props: Prop) {
                 onHide={()=>setShowModeltuchoi(false)}
                 centered
                 keyboard={true}
-                size="sm"
+                size='lg'
             >
                 <Modal.Header> Từ chối yêu cầu </Modal.Header>
                 <Modal.Body>
@@ -368,9 +414,7 @@ export default function ViewChiendich(props: Prop) {
                 show={ShowModelduyet}
                 onHide={()=>setShowModelduyet(false)}
                 centered
-                
                 keyboard={true}
-                size="sm"
             >
                 <Modal.Header> Duyệt yêu cầu </Modal.Header>
                 <Modal.Body>

@@ -2,8 +2,8 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 
 import Image from 'next/image';
-import './style/Card.css';
 import Link from 'next/link';
+import './style/Card.css';
 
 export default function Card( {item} : {item:M_chiendich}) {    
     const current = item.current.toLocaleString('vi', {style : 'currency', currency : 'VND'});
@@ -11,11 +11,21 @@ export default function Card( {item} : {item:M_chiendich}) {
     const bar = Math.round((item.current / item.target)*100);
     return (
         // card cho gridsystem 12cols trong global.css
-        <Link href={`/chiendich/${item._id}`}  className="card relative overflow-hidden border-0">
-            <img className='rounded-lg aspect-square object-cover bg-gray-400' src={item.thumbnail} alt="thumnailcard" />
+        <Link 
+            href={`/chiendich/${item._id}`}  
+            className="card relative overflow-hidden border-0"
+        >
+            <img 
+                className='rounded-lg aspect-square object-cover bg-gray-400 hover:scale-0.95 transition-all duration-300 ease-in-out' 
+                alt="thumnailcard" 
+                src={item.thumbnail} 
+            />
+
+
             <div className=" bg-red-100 absolute top-0 right-0 px-3 py-1 text-nowrap rounded m-1.5">
                 {item.danhmuc.name}
             </div>
+
             {/* thong tin nha tu thien */}
             <div className="relative flex items-end ">
 
@@ -37,14 +47,19 @@ export default function Card( {item} : {item:M_chiendich}) {
 
                 {/* process */}
                 <div className="relative h-4 bg-gray-200 rounded-full flex overflow-hidden">
-                    <div 
-                        className={`h-full min-w-1 bg-blue-500 rounded-full z-0`}
-                        style={{ width: `${bar}%` }}
-                    >
-                    </div>
-                    <p className=' pl-1 items-center text-xs z-1 '>{bar}%</p>
+                    {bar==100 ? 
+                    <div className="h-full w-full text-xs flex justify-center text-white bg-blue-500 rounded-full z-0"> 100% </div>:
+                    <>
+                        <div 
+                            className="h-full min-w-1 bg-blue-500 rounded-full z-0 "
+                            style={{ width: `${bar}%`}}
+                        />
+                        <p className=' pl-1 items-center text-xs z-1 '>{bar}%</p>
+                    </>
+                    }
 
                 </div>
+
                 <div className="info flex justify-between">
                     {/* current */}
                     <p>{current}</p>

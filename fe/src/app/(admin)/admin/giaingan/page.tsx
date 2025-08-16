@@ -32,6 +32,7 @@ const ChiendichPage = () => {
             revalidateOnReconnect: false,
         }
     );
+    const tmpdata = data.reverse()
 
     const [showviewmodal, setshowviewmodal] = useState(false);
     const [yeucau, setyeucau] = useState<M_YeuCauGiaiNgan | undefined>();
@@ -90,7 +91,8 @@ const ChiendichPage = () => {
 
     const totalPage = Math.ceil(data.length / pageSize);
     const paginatedData = data.slice((page - 1) * pageSize, page * pageSize);
-
+    data.sort((a, b) => -1)
+    
     return (
         <>
             <h2 className="text-center">Các yêu cầu giải ngân</h2>

@@ -79,6 +79,7 @@ interface M_YeuCauGiaiNgan {
     amount: number;
     status: string;
     createdAt: string;
+    UsedFilePath?: string[];
     updatedAt: string;
 }
 

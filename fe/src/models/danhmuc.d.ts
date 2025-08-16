@@ -4,6 +4,7 @@ interface M_danhmuc{
     desc:  string | undefined;
     value: string | undefined;
     label: string | undefined;
+    count?: number | undefined;
 }
 
 interface M_danhmucOptions{

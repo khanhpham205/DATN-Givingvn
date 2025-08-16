@@ -1,6 +1,8 @@
 require("dotenv").config();
 const M_baocao = require("../models/M_baocao");
 const M_chiendich = require("../models/M_chiendich");
+const M_quyenGop = require("../models/M_quyenGop");
+const { moduleRefundMOMO } = require('./C_thanhtoan');
 
 const getFilePath = (file) => {
     if (!file?.path) return null;
@@ -84,20 +86,54 @@ const hoanThanhChienDich = async (req, res) => {
     // 404 Không tìm thấy chiến dịch
     // 500 Lỗi server
     const chiendich = req.chienDich;
-    if(chiendich.currentMO + chiendich.wallet + chiendich.deposit > 0){
-        console.log(chiendich.currentMO + chiendich.wallet + chiendich.deposit);
-        // cộng lại tiền cho kol nếu dư
-        chiendich.tacGia.appBalance += chiendich.currentMO + chiendich.wallet
-        chiendich.tacGia.availableBalance += chiendich.deposit
-        chiendich.currentMO = 0 ;
-        chiendich.wallet = 0 ;
-        chiendich.deposit = 0 ;
-        await chiendich.tacGia.save()
+    if(chiendich.currentMO > 0){
+        // moduleRefundMOMO
+        const refundPercent = chiendich.currentMO / chiendich.target * 100;
+        refundSauHoanThanh(chiendich._id, refundPercent);
     }
+    if(chiendich.deposit > 0){
+        // cộng lại tiền cho kol nếu dư
+        chiendich.tacGia.availableBalance += chiendich.deposit;
+        chiendich.deposit = 0;
+        await chiendich.tacGia.save();
+    }
+    // if(chiendich.currentMO + chiendich.deposit > 0){
+    //     console.log(chiendich.currentMO + chiendich.wallet + chiendich.deposit);
+    //     // cộng lại tiền cho kol nếu dư
+    //     chiendich.tacGia.appBalance += chiendich.currentMO + chiendich.wallet
+    //     // chiendich.tacGia.availableBalance += chiendich.deposit
+    //     chiendich.currentMO = 0 ;
+    //     chiendich.wallet = 0 ;
+    //     chiendich.deposit = 0 ;
+    //     await chiendich.tacGia.save()
+    // }
     chiendich.status = 'success'
     await chiendich.save()
     res.status(200).json({ success: true });
 }
+
+const refundSauHoanThanh = (id , percent) => {
+    // sau khi hoafn thanh chiến dịch nếu dư thì refund lại cho các quyên góp thành công
+    // id cua chien dich
+    // sau khi thành công
+    // chiến dịch kêu gọi 100tr sau chiến dịch dư 10tr => 10% 
+    // refund lại cho các quyên góp 10% số tiền đã quyên góp
+    M_quyenGop.find({
+        chiendich: id,
+        status: 'success'
+    }).then(quyengops => {
+        if (quyengops.length > 0) {
+            quyengops.forEach((quyengop) => {
+                const refundAmount = quyengop.amount * (percent / 100);
+                moduleRefundMOMO(quyengop._id, refundAmount);
+            });
+        }
+    }).catch(err => {
+        console.error('Lỗi khi lấy quyên góp:', err);
+    });
+}
+
+
 module.exports = {
     getBaoCaoChienDichById,
     addBaoCao,

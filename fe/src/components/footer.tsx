@@ -67,7 +67,7 @@ export default function Footer(){
         </div>
         <div className="fullcol">
             <hr className='m-0 mb-1' />
-            <h5 className=" text-center m-0" >CopyRight By Sunnyhill</h5>
+            <h5 className=" text-center m-0" >Copyright © Sunnyhill</h5>
         </div>
         
     </footer>

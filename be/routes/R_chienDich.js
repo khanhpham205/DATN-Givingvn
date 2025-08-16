@@ -98,7 +98,6 @@ const uploadfilebaocao = multer({
 router.post('/add',auth,
     upload.fields([
     { name: 'thumbnail', maxCount: 1 },
-    { name: 'fileVolunteer', maxCount: 1 },
     { name: 'fileRecipient', maxCount: 1 }, 
     { name: 'filePlan', maxCount: 1 }, 
     { name: 'file'} 
@@ -137,7 +136,7 @@ router.post("/giaingan/duyet/:id", auth,
 );
 router.post("/giaingan/:id", auth, 
     C_chiendich.preCreateGiaiNgan,
-    uploadfilesudungtien.single('filesudung'), 
+    uploadfilesudungtien.fields([{ name: "filesudung"}]), 
     C_chiendich.createGiaiNgan
 );
 

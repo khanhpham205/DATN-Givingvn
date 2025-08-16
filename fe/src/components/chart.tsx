@@ -45,7 +45,7 @@ const LineChart = ({data}:Prop) => {
         elements: { point: { hoverRadius: 10 } },
     };
     return (
-        <div className="w-full h-full !h-[400px]">
+        <div className="w-full !h-[400px]">
             <Line data={data} options={options} />
         </div>
     );

@@ -731,15 +731,16 @@ const PayDopositVNPAYReturn = async (req, res) => {
 //     extraData: 'eyJjYW1wYWlnbklkIjoiNjg4OWIxNjFkMDhlNjc2YWUxODY0NGE2IiwidXNlcklkIjoiNjg2ZmM0MDc4N2RjNmEyYmY0N2I2MzY1In0=',
 //     signature: 'a11e6eb5d8ec40e6e4010f4fbfa28986312f88277bfcabc085055e53c320094c'
 //   }
-const moduleRefundMOMO = async (id) => {
+const moduleRefundMOMO = async (id,amount) => {
     // id : _id của bản ghi quyên góp (được lưu thay thế vnp_TmnCode(VNPAY)
     // return false;
     const quyengop = await Quyengop.findById(id).populate('chiendich').populate('user');
     if (!quyengop) return false;
+    else if(!amount) return false;
     else if (quyengop.paymentGateway != "momo") return false;
     else if(quyengop.status == "refunded") return false
 
-    const amount = Number(quyengop.amount);
+    // const amount = Number(quyengop.amount);
     // accessKey=***
     // amount=500000
     // description=
@@ -775,7 +776,7 @@ const moduleRefundMOMO = async (id) => {
             orderInfo: "Refund",
             signature: signature,
         });
-        console.log(response.data);
+        // console.log(response.data);
         if (response.status == 200) {
             quyengop.status = "refunded";
             await quyengop.save();
@@ -798,6 +799,74 @@ const moduleRefundMOMO = async (id) => {
         console.log(error);
     }
 };
+// const moduleRefundMOMO = async (id) => {
+//     // id : _id của bản ghi quyên góp (được lưu thay thế vnp_TmnCode(VNPAY)
+//     // return false;
+//     const quyengop = await Quyengop.findById(id).populate('chiendich').populate('user');
+//     if (!quyengop) return false;
+//     else if (quyengop.paymentGateway != "momo") return false;
+//     else if(quyengop.status == "refunded") return false
+
+//     const amount = Number(quyengop.amount);
+//     // accessKey=***
+//     // amount=500000
+//     // description=
+//     // orderId=688a1c8ee6ca11afda21b205
+//     // partnerCode=MOMO
+//     // requestId=688a1c8ee6ca11afda21b205
+//     // transId=4554549180.
+
+//     const rawSignature = [
+//         `accessKey=${momoConfig.accessKey}`,
+//         `amount=${String(amount)}`,
+//         `description=`,
+//         `orderId=${quyengop._id + String(new Date().getTime())}`,
+//         `partnerCode=${momoConfig.partnerCode}`,
+//         `requestId=${quyengop._id}`,
+//         `transId=${quyengop.transactionId}`,
+//     ].join("&");
+//     // console.log(rawSignature);
+
+//     const signature = crypto
+//         .createHmac("sha256", momoConfig.secretKey)
+//         .update(rawSignature)
+//         .digest("hex");
+
+//     try {
+//         const response = await axios.post(momoConfig.refundUrl, {
+//             partnerCode: momoConfig.partnerCode,
+//             accessKey: momoConfig.accessKey,
+//             amount: amount,
+//             requestId: String(quyengop._id),
+//             orderId: String(quyengop._id + new Date().getTime()),
+//             transId: String(quyengop.transactionId),
+//             orderInfo: "Refund",
+//             signature: signature,
+//         });
+//         console.log(response.data);
+//         if (response.status == 200) {
+//             quyengop.status = "refunded";
+//             await quyengop.save();
+//             const chiendich = await Chiendich.findById(quyengop.chiendich);
+//             chiendich.current -= amount;
+//             await chiendich.save();
+            
+//             transporter.sendMail({
+//                 from: process.env.EMAIL_USER,
+//                 to: quyengop.user.email,
+//                 subject: `Hoàn tiền từ chiến dịch ${quyengop.chiendich.name}`,
+//                 text: `Hoàn tiền từ chiến dịch ${quyengop.chiendich.name}\nSố tiền: ${quyengop.amount} VNĐ\nMã truy cứu: ${response.data.transId}\nNgày: ${new Date().toLocaleDateString()}\nThời gian: ${new Date().toLocaleTimeString()}
+//                 `,
+//             });
+
+            
+//             return true;
+//         } else return false;
+//     } catch (error) {
+//         console.log(error);
+//     }
+// };
+
 
 module.exports = {
     DonateMOMO,

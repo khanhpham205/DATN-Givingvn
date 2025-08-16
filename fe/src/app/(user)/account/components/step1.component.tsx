@@ -53,7 +53,6 @@ export default function KYC_Step1(prop:KYC_Step_Props) {
         <div className="KYC_tab KYC_f_img fullcol" style={{ textAlign: "center", padding: "20px" }}>
             <h2>Ảnh mặt trước CCCD</h2>
             <div className="f_img">
-
                 <input id='f_img_input' capture="environment" 
                     type="file" accept="image/*" hidden
                     onChange={(e)=>{changeImg(e.currentTarget)}} 
@@ -62,14 +61,15 @@ export default function KYC_Step1(prop:KYC_Step_Props) {
                 <label  id='f_img_label' htmlFor="f_img_input">
                     <img id='f_img_preview'  ref={imgRef} 
                         src="/images/KYC_f_imgholder_dark.png" 
-                        alt="Front cccd Img" 
+                        alt="Front cccd Img"
+                        className='!object-cover' 
                     />
                     <div id="f_img_input_fakeBt">Ảnh CCCD mặt trước</div>
                 </label>
             </div>
-            <Button onClick={handleSubmit}
+            <Button 
+                onClick={handleSubmit}
                 disabled={(!file)}
-
             >Xác nhận</Button>
             {(prop.done >=1) && <Button variant="secondary" onClick={()=>{prop.move(1)}}>Tiếp theo</Button>}
         </div>
