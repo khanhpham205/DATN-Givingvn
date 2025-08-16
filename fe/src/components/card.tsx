@@ -15,12 +15,14 @@ export default function Card( {item} : {item:M_chiendich}) {
             href={`/chiendich/${item._id}`}  
             className="card relative overflow-hidden border-0"
         >
-            <img 
-                className='rounded-lg aspect-square object-cover bg-gray-400 hover:scale-0.95 transition-all duration-300 ease-in-out' 
-                alt="thumnailcard" 
-                src={item.thumbnail} 
-            />
+            <div className="rounded-lg w-full  !aspect-square overflow-hidden">
 
+                <img 
+                    className=' object-cover bg-gray-400 hover:scale-[1.1] transition-all duration-200 ease-in-out' 
+                    alt="thumnailcard" 
+                    src={item.thumbnail} 
+                />
+            </div>
 
             <div className=" bg-red-100 absolute top-0 right-0 px-3 py-1 text-nowrap rounded m-1.5">
                 {item.danhmuc.name}
