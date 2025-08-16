@@ -38,8 +38,8 @@ export default function Accountpage() {
     const [soluotquyengop, setsoluotquyengop] = useState<number>(0);
 
 
-    const labels = dataThongke.map((item) => item.label);
-    const values = dataThongke.map((item) => item.value);
+    const labels = dataThongke?.map((item) => item.label);
+    const values = dataThongke?.map((item) => item.value);
 
     const getThongKe = async (type?: string , typecd?:string) => {
         const fe = await fetch(
