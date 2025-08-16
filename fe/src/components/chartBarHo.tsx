@@ -35,11 +35,11 @@ interface HorizontalBarChartProps {
 }
 
 const HorizontalBarChart: React.FC<HorizontalBarChartProps> = ({ data1 }) => {
-    const labels = data1.map((item) => {
+    const labels = data1?.map((item) => {
         const name = item._id.name;
         return name.length > 15 ? name.slice(0, 15) + "…" : name;
     });
-    const values = data1.map((item) => item.totalAmount);
+    const values = data1?.map((item) => item.totalAmount);
 
     const data = {
         labels,
