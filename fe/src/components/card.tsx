@@ -18,7 +18,7 @@ export default function Card( {item} : {item:M_chiendich}) {
             <div className="rounded-lg w-full bg-gray-400 !aspect-square overflow-hidden">
 
                 <img 
-                    className='object-cover hover:scale-[1.1] transition-all duration-200 ease-in-out' 
+                    className='w-full h-full !aspect-square object-cover hover:scale-[1.1] transition-all duration-200 ease-in-out' 
                     alt="thumnailcard" 
                     src={item.thumbnail} 
                 />
