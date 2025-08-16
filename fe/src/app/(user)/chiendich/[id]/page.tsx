@@ -29,32 +29,7 @@ interface Prop {
     params: Promise<{ id: string }>;
 }
 export default function Chiendichdetail({ params }: Prop) {
-    const items = [
-        {
-            label: "Mô tả chiến dịch",
-            func: () => {
-                settab(1);
-            },
-        },
-        {
-            label: "Danh sách từ thiện",
-            func: () => {
-                settab(2);
-            },
-        },
-        {
-            label: "Tình nguyện viên đã tham gia",
-            func: () => {
-                settab(3);
-            },
-        },
-        {
-            label: "Báo cáo chiến dịch",
-            func: () => {
-                settab(4);
-            },
-        },
-    ];
+    
     const router = useRouter();
     const [openModal, setOpenModal] = useState(false);
     const { id } = use(params);
@@ -73,7 +48,6 @@ export default function Chiendichdetail({ params }: Prop) {
         name: string;
         avatar: string;
     }>({ _id: "", name: "", avatar: "" });
-
 
 
     const Mount = async () => {
@@ -118,9 +92,6 @@ export default function Chiendichdetail({ params }: Prop) {
         );
         setVolunteers(res.data.slice(0, 4));
     }
-
-
-
     const donate = async () => {
         // 401 Chiến dịch đã đủ tiền quyên góp
         // 402 Chiến dịch không hợp lệ hoặc đã kết thúc
@@ -288,6 +259,34 @@ export default function Chiendichdetail({ params }: Prop) {
         setDialogContent(<VolunteerForm campaignId={id} onClose={() => setOpenDialog(false)} />);
         setOpenDialog(true);
     };
+
+
+    const items = [
+        {
+            label: "Mô tả chiến dịch",
+            func: () => {
+                settab(1);
+            },
+        },
+        {
+            label: "Danh sách từ thiện",
+            func: () => {
+                settab(2);
+            },
+        },
+        {
+            label: "Tình nguyện viên đã tham gia",
+            func: () => {
+                settab(3);
+            },
+        },
+    ];
+    chiendich?.status === "success" && items.push({
+        label: "Báo cáo chiến dịch",
+        func: () => {
+            settab(4);
+        },
+    })
     return (
         <>
             {openModal && (
