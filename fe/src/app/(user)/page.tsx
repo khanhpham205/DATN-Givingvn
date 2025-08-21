@@ -11,7 +11,7 @@ export default function Home() {
     const [data, setData] = useState<M_chiendich[]>([]);
     const Mount = async () => {
         const a = await axios.get(
-            `${process.env.NEXT_PUBLIC_API_URL}/chiendich/inprocess`
+            `${process.env.NEXT_PUBLIC_API_URL}/chiendich/inprocess?limit=4`
         );
         setData(a.data);
     };
@@ -34,9 +34,8 @@ export default function Home() {
                     </Link>
                 </div>
 
-                {data.map((item, index) => {
-                    if (index >= 4) return;
-                    return <Card key={index} item={item}></Card>;
+                {data.map((item) => {
+                    return <Card key={item._id} item={item}></Card>;
                 })}
             </div>
             <section className="gridsys bg-[#E43359] text-white p-5 mt-3 text-center">

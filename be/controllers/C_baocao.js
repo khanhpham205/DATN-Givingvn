@@ -2,7 +2,8 @@ require("dotenv").config();
 const M_baocao = require("../models/M_baocao");
 const M_chiendich = require("../models/M_chiendich");
 const M_quyenGop = require("../models/M_quyenGop");
-const { moduleRefundMOMO } = require('./C_thanhtoan');
+const M_depositPayment = require("../models/M_depositPayment");
+const { moduleRefundMOMO, moduleRefundDepositMoMo  } = require('./C_thanhtoan');
 
 const getFilePath = (file) => {
     if (!file?.path) return null;
@@ -93,8 +94,8 @@ const hoanThanhChienDich = async (req, res) => {
     }
     if(chiendich.deposit > 0){
         // cộng lại tiền cho kol nếu dư
-        chiendich.tacGia.availableBalance += chiendich.deposit;
-        chiendich.deposit = 0;
+        // chiendich.tacGia.availableBalance += chiendich.deposit;
+        moduleRefundDepositMoMo(chiendich._id, chiendich.deposit)
         await chiendich.tacGia.save();
     }
     // if(chiendich.currentMO + chiendich.deposit > 0){
@@ -128,14 +129,12 @@ const refundSauHoanThanh = (id , percent) => {
                 moduleRefundMOMO(quyengop._id, refundAmount);
             });
         }
-    }).catch(err => {
-        console.error('Lỗi khi lấy quyên góp:', err);
-    });
+    }).catch(err => { console.error('Lỗi khi lấy quyên góp:', err)});    
 }
-
 
 module.exports = {
     getBaoCaoChienDichById,
     addBaoCao,
-    hoanThanhChienDich
+    hoanThanhChienDich,
+
 };

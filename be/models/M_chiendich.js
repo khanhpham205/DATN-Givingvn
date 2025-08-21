@@ -103,6 +103,7 @@ const ChiendichSchema = new mongoose.Schema(
                 "canceled",
                 "depositWaiting",
                 "inProcess",
+                "pausing",
                 "waitDisbursement1",
                 "waitDisbursement2",
                 "waitDisbursement3",
