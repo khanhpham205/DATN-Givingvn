@@ -101,7 +101,6 @@
 /* MOBILE */
 @media only screen and (max-width: 768px) {
     :root {
-
         --paddingColsSystem: 5px;
 
         --minWidthColsSystem: 100%;

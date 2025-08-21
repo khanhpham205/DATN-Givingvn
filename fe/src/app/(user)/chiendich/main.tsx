@@ -227,7 +227,7 @@ export default function Chiendich() {
 
                 </motion.div>
             </div>
-
+            
             {chiendichshow.map((item, index) => (
                 <Card item={item} key={index} />
             ))}

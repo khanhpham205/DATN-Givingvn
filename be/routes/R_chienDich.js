@@ -148,4 +148,14 @@ router.post("/baocao/:id", auth,
 );
 router.get("/baocao/:id", C_baocao.getBaoCaoChienDichById);
 
+// ╔════PAUSE/RESUME/BAN═══════════════════════════════════════════╗
+router.post("/pause/:id", auth, C_chiendich.pauseChienDich);
+router.post("/resume/:id", auth, C_chiendich.resumeChienDich);
+router.post("/ban/:id", auth, C_chiendich.banChienDich);
+
+
+
+
+
+
 module.exports = router;
