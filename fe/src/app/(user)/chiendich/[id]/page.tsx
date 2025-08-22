@@ -461,7 +461,7 @@ export default function Chiendichdetail({ params }: Prop) {
                                 <Button variant="outlined" onClick={volunteer}>
                                     Tình nguyện viên CD
                                 </Button>
-                            </div>
+                             </div>
                         </div>
                     </div>
                     {/* <div className="fullcol mt-4">
