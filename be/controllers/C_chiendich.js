@@ -3,6 +3,7 @@ const {removeVietnameseTones} = require('../utils/string')
 const mongoose = require('mongoose')
 const XLSX = require('xlsx');
 const nodemailer = require('nodemailer')
+const { moduleRefundMOMO, moduleRefundDepositMoMo } = require('./C_thanhtoan');
 
 const Chiendich = require('../models/M_chiendich')
 const HangMucChiTieu = require('../models/M_HangMucChiTieu')
@@ -184,8 +185,8 @@ const addChienDich = async( req, res )=>{
             desc: JSON.stringify(desctmp),
             target,
 
-            wallet: wallet ,
-            deposit: deposit ,
+            // wallet: wallet ,
+            // deposit: deposit ,
 
             file_Recipient: uploadedFiles.fileRecipient,
             file_Plan: uploadedFiles.filePlan,
@@ -202,37 +203,37 @@ const addChienDich = async( req, res )=>{
             newChiendich.startDate = new Date()
         }
         
-        if((wallet || deposit)){
-            const userdt = await User.findById(req.user._id);
-            if(
-                (wallet > 0 && wallet > userdt.appBalance) ||
-                (deposit > 0 && deposit > userdt.availableBalance)
-            ){
-                return res.status(403).json({Error:'Số dư tài khoản không đủ'})
-            }
-            if( wallet > 0 ){
-                if(wallet > userdt.appBalance){
-                    return res.status()
-                }
-                userdt.appBalance -= wallet;
-                newChiendich.wallet = wallet;
-            }
-            if(deposit > 0){
-                userdt.availableBalance -= deposit;
-                newChiendich.deposit = deposit;
-                const newDeposit = new Deposit({
-                    user: req.user._id,
-                    chiendich: newChiendich._id,
-                    amount: deposit,
-                    isAnonymous: false,
-                    status: 'success',
-                    paymentGateway: 'local',
-                    transactionDate: new Date(),
-                });
-                await newDeposit.save()
-            }
-            await userdt.save()
-        }
+        // if((wallet || deposit)){
+        //     const userdt = await User.findById(req.user._id);
+        //     if(
+        //         (wallet > 0 && wallet > userdt.appBalance) ||
+        //         (deposit > 0 && deposit > userdt.availableBalance)
+        //     ){
+        //         return res.status(403).json({Error:'Số dư tài khoản không đủ'})
+        //     }
+        //     if( wallet > 0 ){
+        //         if(wallet > userdt.appBalance){
+        //             return res.status()
+        //         }
+        //         userdt.appBalance -= wallet;
+        //         newChiendich.wallet = wallet;
+        //     }
+        //     if(deposit > 0){
+        //         userdt.availableBalance -= deposit;
+        //         newChiendich.deposit = deposit;
+        //         const newDeposit = new Deposit({
+        //             user: req.user._id,
+        //             chiendich: newChiendich._id,
+        //             amount: deposit,
+        //             isAnonymous: false,
+        //             status: 'success',
+        //             paymentGateway: 'local',
+        //             transactionDate: new Date(),
+        //         });
+        //         await newDeposit.save()
+        //     }
+        //     await userdt.save()
+        // } // ko dùng số dư local nữa
         await newChiendich.save();
         return res.status(200).json({})
     } catch (error) {return res.status(500).json({ status: false, error })}
@@ -325,6 +326,88 @@ const ignoreChienDich = async( req, res )=>{
         return res.status(403).json({Error:'Bạn không có quyền duyệt chiến dịch này'});
     } catch (error) {return res.status(500).json({ status: false, error })}
 }
+
+const pauseChienDich = async( req, res )=>{
+    if(!req.admin) return res.status(400).json({Error:'Bạn không có quyền sử dụng chức năng này'}) 
+    const chiendichID = req.params.id;
+    const message = req.body.message;
+    const chiendich = await Chiendich.findById(chiendichID).populate('tacGia');
+    if(chiendich.status == 'inProcess'){
+        // pause chiến dịch 
+        chiendich.status='pausing'
+        await chiendich.save()
+        // gửi mail cho chủ chiến dịch
+        transporter.sendMail({
+            from: process.env.EMAIL_USER,
+            to: chiendich.tacGia.email,
+            subject: 'Tạm dừng chiến dịch',
+            text: `Chiến dịch ${chiendich.name} của bạn đã bị tạm dừng.\nLý do: ${message}`,
+        });  
+        return res.status(200).json({})
+    }else{
+        return res.status(401).json({Error:'Chiến dịch không thể tạm dừng'})
+    }
+    try {
+    } catch (error) {return res.status(500).json({ status: false, error })}
+}
+const resumeChienDich = async( req, res )=>{
+    if(!req.admin) return res.status(400).json({Error:'Bạn không có quyền sử dụng chức năng này'}) 
+
+    const chiendichID = req.params.id;
+    const chiendich = await Chiendich.findById(chiendichID).populate('tacGia');
+    try {
+        if(chiendich.status== 'pausing') {
+            chiendich.status='inProcess'
+            await chiendich.save()
+            // resume chiến dịch 
+            // gửi mail cho chủ chiến dịch
+            transporter.sendMail({
+                from: process.env.EMAIL_USER,
+                to: chiendich.tacGia.email,
+                subject: 'Tiếp tục diễn ra chiến dịch',
+                text: `Chiến dịch ${chiendich.name} của bạn đã được tiếp tục diễn ra.`,
+            });  
+            return res.status(200).json({})
+        }
+        return res.status(401).json({Error:'Chiến dịch đang hoạt động'})
+        
+    } catch (error) {return res.status(500).json({ status: false, error })}
+}
+const banChienDich = async( req, res )=>{
+    if(!req.admin) return res.status(400).json({Error:'Bạn không có quyền sử dụng chức năng này'})
+    const chiendichID = req.params.id;
+    const message = req.body.message;
+    try {
+        const chiendich = await Chiendich.findById(chiendichID).populate('tacGia');
+        if(chiendich.status == 'pausing') {
+            // ban chiến dịch 
+            chiendich.status='canceled'
+            await chiendich.save()
+            
+            // gửi mail cho chủ chiến dịch
+            transporter.sendMail({
+                from: process.env.EMAIL_USER,
+                to: chiendich.tacGia.email,
+                subject: 'Hủy chiến dịch',
+                text: `Chiến dịch ${chiendich.name} của bạn đã bị hủy.\nLý do: ${message}\n Số tiền của chiến dịch sẽ được hoàn trả.
+                `,
+            });
+            // refund cho mọi donation của chiến dịch
+            Quyengop.find({chiendich:chiendichID})
+            .then((quyengop)=>{
+                quyengop.forEach((e,i)=>{
+                    moduleRefundMOMO(e._id, e.amount)
+                })
+            })
+            // refund cho khoản tiền deposit của chủ chiến dịch 
+            moduleRefundDepositMoMo(chiendichID, chiendich.deposit)
+            return res.status(200).json({})
+        }
+        return res.status(401).json({Error:'Chiến dịch đang hoạt động'})
+    } catch (error) {return res.status(500).json({ status: false, error })}
+}
+
+
 
 
 
@@ -945,7 +1028,11 @@ module.exports ={
     
     acceptChienDich,
     ignoreChienDich,
-    
+    pauseChienDich,
+    resumeChienDich,
+    banChienDich,
+
+
     getQuyengopChiendichById,
     
     addHangMucChiTieu,

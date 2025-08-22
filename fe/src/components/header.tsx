@@ -98,16 +98,16 @@ export default function Header(){
             "/>
             <Dropdown.Toggle 
                 as="div"
-                className={``}
+                className="w-fit"
             >
                 <Link href="/chiendich" className="text-nowrap font-semibold text-black hover:text-blue-600 transition">Chiến dịch</Link>
                 <span
                     className={`
                         absolute bottom-0 left-0 h-[1px] bg-black
                         duration-200 
-                        ${show ? 'w-full' : 'w-0'}
-                    `}
-                />
+                        ${show ? 'w-100' : 'w-0'}
+                    `} />
+                </Link>
             </Dropdown.Toggle>
 
             <Dropdown.Menu
@@ -153,7 +153,6 @@ export default function Header(){
                 md:col-start-4 md:col-span-2
                 sm:col-start-4 sm:col-span-2
                 ${!user && 'lg:!col-end-11'}
-                ${ Number(user?.availableBalance)>0 && 'lg:!col-end-10 lg:col-span-2'}
             `}
             onFocus={() => setfocus(true)}
             onBlur={() => setTimeout(() => setfocus(false), 150)}
@@ -279,16 +278,12 @@ export default function Header(){
        
         
 
-        
-
-
         {/* user btn */}
         {(!!user || !!admin)?
         <Dropdown 
             className={`
                 flex justify-center items-center
                 lg:col-end-13 lg:col-span-1
-                ${Number(user?.availableBalance) > 0 ? 'lg:col-span-3':''}
             `}
         >
             <Dropdown.Toggle className={`
@@ -310,11 +305,6 @@ export default function Header(){
                         (user?.avatar || '/images/user.png')
                     }
                 />
-                {(user?.availableBalance && user?.availableBalance > 0) ?
-                    <p className="select-text whitespace-nowrap text-green-700 flex gap-1 ">
-                        <Wallet /> {user?.availableBalance.toLocaleString('vi', {style : 'currency', currency : 'VND'}).replace('₫', 'VND')}
-                    </p>:''
-                }
 
             </Dropdown.Toggle >
 
