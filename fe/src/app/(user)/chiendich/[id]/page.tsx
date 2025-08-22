@@ -23,18 +23,21 @@ import VolunteerList from "@/components/VolunteerList";
 import Blocknotereader from "@/components/blocknotereader";
 import GooeyNav from "@/components/ui/GooeyNav";
 import CampaignInProcessSection from "@/components/CampaignInProcessSection";
+import { motion } from "framer-motion";
 
 const formatVND = (value: number) => value.toLocaleString("vi-VN") + " VND";
 interface Prop {
     params: Promise<{ id: string }>;
 }
-export default function Chiendichdetail({ params }: Prop) {
-    
+export default function Chiendichdetail({ params }: Prop) {    
     const router = useRouter();
     const [openModal, setOpenModal] = useState(false);
     const { id } = use(params);
     const { user } = useAuth();
     const [tab, settab] = useState<number>(1);
+
+    // State variables
+    const [toggletax, settoggletax] = useState<boolean>(false);
 
     const [openDialog, setOpenDialog] = useState(false);
     const [dialogContent, setDialogContent] = useState<React.ReactNode>(null);
@@ -65,7 +68,8 @@ export default function Chiendichdetail({ params }: Prop) {
             return;
         }
 
-        setChiendich(data.data);
+        
+        setTimeout(()=>{setChiendich(data.data)},1000); // Giả lập thời gian tải dữ liệu
         setloaded(true);
         setowner(data.data.tacGia || data.data.nhanVien);
         const token = localStorage.getItem("JWT");
@@ -97,7 +101,7 @@ export default function Chiendichdetail({ params }: Prop) {
         // 402 Chiến dịch không hợp lệ hoặc đã kết thúc
         // 400 Thiếu amount hoặc campaignId
         // 404 Chiến dịch không tồn tại
-        if (!localStorage.getItem("JWT")) {
+        if (!user) {
             toast.warning("Bạn cần đăng nhập để ủng hộ.");
             return;
         } else if (!amount || amount < 10000) {
@@ -112,9 +116,11 @@ export default function Chiendichdetail({ params }: Prop) {
                 "Content-Type": "application/json",
             },
             body: JSON.stringify({
-                amount,
+                amount: toggletax ? Math.ceil(Number(amount / 0.95)) : amount,
+                cd: toggletax ? amount : (amount * 0.95),
+                tax: toggletax ?  Math.ceil(Number((amount / 0.95) * 0.05)) : (amount * 0.05),
                 campaignId: id,
-            }),
+            })
         });
         switch (fe.status) {
             case 200:
@@ -260,7 +266,6 @@ export default function Chiendichdetail({ params }: Prop) {
         setOpenDialog(true);
     };
 
-
     const items = [
         {
             label: "Mô tả chiến dịch",
@@ -289,60 +294,107 @@ export default function Chiendichdetail({ params }: Prop) {
     })
     return (
         <>
-            {openModal && (
+            {openModal && <div
+                className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50"
+                onClick={() => setOpenModal(false)}
+            >
                 <div
-                    className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50"
-                    onClick={() => setOpenModal(false)}
+                    className="bg-white rounded-lg p-6 w-[90%] max-w-md shadow-lg"
+                    onClick={(e) => e.stopPropagation()}
                 >
-                    <div
-                        className="bg-white rounded-lg p-6 w-[90%] max-w-md shadow-lg"
-                        onClick={(e) => e.stopPropagation()}
-                    >
-                        <h3 className="text-lg font-semibold mb-4">
-                            Chọn phương thức thanh toán
-                        </h3>
-                        <div className="flex flex-col gap-2">
-                            <Button
-                                variant="outlined"
-                                onClick={async () => {
-                                    setOpenModal(false);
-                                    donateVNPAY();
-                                }}
+                    <h3 className="text-lg font-semibold mb-4">
+                        Xác nhận thanh toán
+                    </h3>
+                    
+                    <div className="">
+                        <p className="mb-2 border-b">
+                            Bạn đang ủng hộ chiến dịch{" "}
+                            <span className="font-bold">
+                                {chiendich?.name}
+                            </span>
+                        </p>
+                        <p className="mb-2 flex justify-between">
+                            Số tiền ủng hộ:
+                            <span className=" text-red-500 self-end">
+                                {formatVND(
+                                    toggletax ? amount : (amount * 0.95)
+                                )}
+                            </span>
+                        </p>
+                        <p className="mb-2 flex justify-between">
+                            Phí dịch vụ (5%):
+                            <span className=" text-red-500 self-end">
+                                {formatVND( toggletax ?  Math.ceil(Number((amount / 0.95) * 0.05)) : (amount * 0.05))}
+                            </span> 
+                        </p>
+                        <p className="mb-2 flex justify-between border-t">
+                            Tổng số tiền cần thanh toán:
+                            <span className="font-bold text-red-500 self-end">
+                                {formatVND(
+                                    toggletax ? Math.ceil(Number(amount / 0.95)) : amount 
+                                )}
+                            </span>
+                        </p>
+                        <div className="flex items-center ">
+                        <button
+                            onClick={() => settoggletax(!toggletax)}
+                            className={`w-10 h-5 !rounded-full flex items-center px-1 ${
+                                toggletax ? "bg-blue-600" : "bg-gray-300"
+                            }`}
                             >
-                                Thanh toán qua VNPAY
-                            </Button>
-                            <Button
-                                variant="outlined"
-                                onClick={() => {
-                                    setOpenModal(false);
-                                    donate();
-                                }}
-                            >
-                                Thanh toán qua MOMO
-                            </Button>
-                            <Button
-                                variant="text"
-                                color="error"
-                                onClick={() => setOpenModal(false)}
-                            >
-                                Hủy
-                            </Button>
-                        </div>
+                            <motion.span
+                                layout
+                                transition={{ type: "spring", stiffness: 500, damping: 30 }}
+                                className="h-3 aspect-square rounded-full bg-white shadow"
+                                animate={{ x: toggletax ? 19 : 0 }}
+                            /> 
+                        </button>
+                        <span>
+                        Tôi chịu thuế nền tảng 5%
+                        </span>
+                    </div>
+
+                    </div>
+                    <div className="flex gap-2 justify-end">
+                        <Button
+                            variant="outlined"
+                            onClick={() => {
+                                setOpenModal(false);
+                                donate();
+                            }}
+                        > Xác nhận thanh toán </Button>
+
+                        <Button
+                            variant="text"
+                            color="error"
+                            onClick={() => setOpenModal(false)}
+                        > Hủy </Button>
                     </div>
                 </div>
-            )}
-
-            {loaded && chiendich ? (
-                <div className="gridsys mt-3">
+            </div>}
+            <div className="gridsys mt-3">
+                {!chiendich ? 
+                    <>
+                        <div className="col-span-6 w-full aspect-square animate-pulse bg-gray-400 rounded"></div>
+                        <div className="col-span-6 h-full flex flex-col items-start justify-between p-0">
+                            <div className="h-10 w-full animate-pulse bg-gray-400 rounded"></div>
+                            <div className="w-full gap-2 flex flex-col" >
+                                <div className="h-30 w-full animate-pulse bg-gray-400 rounded float-end"></div>
+                                <div className="h-10 w-full animate-pulse bg-gray-400 rounded float-end"></div>
+                            </div>
+                        </div>
+                    </>:
+                    <>                    
                     <img
-                        className=" col-span-6 border-1 border-gray-200 bg-gray-200 rounded w-full object-cover aspect-square"
+                        className=" col-span-6 bg-gray-200  rounded w-full object-cover aspect-square "
                         src={chiendich.thumbnail}
-                        alt="asd"
+                        alt="ảnh chiến dịch"
                     />
+                
                     <div className="h-full col-span-6 flex flex-col items-start justify-between">
                         {/* thong tin chung */}
                         <div className="flex items-center justify-between w-full">
-                            <h3 className="text-xl font-bold">
+                            <h3 className="text-xl font-bold ">
                                 {chiendich.name}
                             </h3>
 
@@ -363,28 +415,27 @@ export default function Chiendichdetail({ params }: Prop) {
                             </div>
                         </div>
 
+
                         {/* thong tin chi tiet du an */}
                         <div className="w-full flex flex-col gap-2">
                             <div className="w-full flex flex-col p-6 gap-2 items-center rounded bg-gray-200 ">
                                 {/* thong tin nha tu thien */}
-                                <div className="flex w-full flex-row items-center gap-3">
+                                <div className="flex w-full flex-row items-center gap-3 ">
                                     <Image
                                         className="rounded-full w-15 border "
                                         width={300}
                                         height={300}
                                         src={
-                                            owner.avatar
-                                                ? owner.avatar
-                                                : "/user.png"
+                                            owner.avatar ? owner.avatar : "/user.png"
                                         }
                                         alt="anh"
                                     />
-                                    <h5>{owner.name}</h5>
+                                    <h5 >{owner.name}</h5>
                                 </div>
 
-                                <div className=" w-full flex justify-between">
+                                <div className=" w-full flex justify-between font-semibold">
                                     <p>Mục tiêu chiến dịch: </p>
-                                    <p className="text-red-400 underline-offset-1">
+                                    <p className="text-[#FF0000] underline-offset-1">
                                         {formatVND(chiendich.target)}
                                     </p>
                                 </div>
@@ -404,7 +455,7 @@ export default function Chiendichdetail({ params }: Prop) {
                                     ></div>
                                     {/* main bar */}
                                     <div
-                                        className="h-full bg-blue-500 rounded-full z-1"
+                                        className="h-full bg-blue-500 rounded-full z-1 "
                                         style={{
                                             width: `${Math.round(
                                                 (chiendich.current /
@@ -413,23 +464,23 @@ export default function Chiendichdetail({ params }: Prop) {
                                             )}%`,
                                         }}
                                     ></div>
-                                    <p className="pl-1 text-xs  text-white z-1">
-                                        {Math.round(
-                                            (chiendich.current /
-                                                chiendich.target) *
-                                            100
-                                        )}
-                                        %
-                                    </p>
+                                    <p 
+                                        className={`
+                                        pl-1 text-xs text-white z-1
+                                        ${chiendich.current /chiendich.target==1 ? 'absolute w-full text-center':''}
+                                    `}
+                                    > {Math.round( (chiendich.current /chiendich.target) *100)} % </p>
                                 </div>
 
-                                <div className=" w-full flex justify-between">
+                                <div className=" w-full flex justify-between font-semibold">
                                     <p>Đã đạt được: </p>
-                                    <p className="text-red-400 underline-offset-1">
+                                    <p className="text-[#FF0000] underline-offset-1">
                                         {formatVND(chiendich.current)}
                                     </p>
                                 </div>
+
                             </div>
+                            
 
                             {/* chuc nang tu thien */}
                             <div className="w-full flex flex-row items-start gap-2">
@@ -480,42 +531,49 @@ export default function Chiendichdetail({ params }: Prop) {
                                                     : `${process.env.NEXT_PUBLIC_API_URL}${vol.userId.avatar}`
                                                 : "/user.png"
                                         }
-                                        alt="avatar"
-                                        className="w-16 h-16 rounded-full object-cover mb-2"
                                     />
-                                    <p className="font-medium">{vol.userId?.name || "Ẩn danh"}</p>
+                                    <Button
+                                        variant="contained"
+                                        onClick={() => {
+                                            setOpenModal(true);
+                                        }}
+                                        // onClick={donate}
+                                        disabled={chiendich.target - chiendich.current <= 0}
+                                    >
+                                        Ủng hộ
+                                    </Button>
+                                    <Button variant="outlined" onClick={volunteer}>
+                                        Tình nguyện viên CD
+                                    </Button>
                                 </div>
-                            ))}
+                            }
                         </div>
-                    </div> */}
-                    <div className="fullcol border-b">
-                        <GooeyNav
-                            items={items}
-                            particleCount={8}
-                            particleDistances={[50, 10]}
-                            particleR={100}
-                            initialActiveIndex={0}
-                            animationTime={600}
-                            timeVariance={300}
-                        />
-                    </div>
-                    
+                    </div>  
+                </>}
 
-
-                    <div className={`${tab === 1 ? "" : "hidden"} fullcol`}><Blocknotereader content={chiendich?.desc} /></div>
-                    <div className={`${tab === 2 ? "" : "hidden"} fullcol`}><DonationList id={id} /></div>
-                    <div className={`${tab === 3 ? "" : "hidden"} fullcol`}><VolunteerList id={id} volunteers={volunteers} /></div>
-                    <CampaignInProcessSection excludeId={id} />
-                    <Dialog
-                        open={openDialog}
-                        onClose={() => setOpenDialog(false)}
-                    >
-                        {dialogContent}
-                    </Dialog>
+                <div className="fullcol border-b">
+                    <GooeyNav
+                        items={items}
+                        particleCount={8}
+                        particleDistances={[50, 10]}
+                        particleR={100}
+                        initialActiveIndex={0}
+                        animationTime={600}
+                        timeVariance={300}
+                    />
                 </div>
-            ) : (
-                <Loading />
-            )}
+
+                <div className={`${tab === 1 ? "" : "hidden"} fullcol`}><Blocknotereader content={chiendich?.desc} /></div>
+                <div className={`${tab === 2 ? "" : "hidden"} fullcol`}><DonationList id={id} /></div>
+                <div className={`${tab === 3 ? "" : "hidden"} fullcol`}><VolunteerList id={id} volunteers={volunteers} /></div>
+                <CampaignInProcessSection excludeId={id} />
+                <Dialog
+                    open={openDialog}
+                    onClose={() => setOpenDialog(false)}
+                >
+                    {dialogContent}
+                </Dialog>
+            </div>
         </>
     );
 }

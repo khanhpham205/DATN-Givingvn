@@ -35,7 +35,7 @@ const UserSchema = new mongoose.Schema(
         dt_front_cccd:          { type: String },
         dt_vid:                 { type: String },
 
-        availableBalance:       { type: Number, default: 0 },
+        // availableBalance:       { type: Number, default: 0 }, 
 
         info_cccdId:            { type: String },
         info_DateOfExpire:      { type: String },

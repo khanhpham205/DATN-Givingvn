@@ -1,6 +1,7 @@
 @import "bootstrap/dist/css/bootstrap.min.css";
 @import "tailwindcss";
 
+
 @custom-variant dark (&:is(.dark *));
 
 
@@ -101,7 +102,6 @@
 /* MOBILE */
 @media only screen and (max-width: 768px) {
     :root {
-
         --paddingColsSystem: 5px;
 
         --minWidthColsSystem: 100%;
@@ -191,6 +191,8 @@ Button {
     padding-top: 20px;
 }
 
+
+
 .blocknote{
     input{
         display:none;
@@ -223,5 +225,10 @@ Button {
         border-bottom: 2px #4CAF50 solid;
         box-sizing: border-box;
         box-shadow: inset 0 0 20px 20px var(--background);
+    }
+}
+@media (max-width: 640px) {
+    .info p {
+        font-size: 14px; /* Hoặc nhỏ hơn chút */
     }
 }
