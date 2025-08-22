@@ -73,29 +73,19 @@ export default function Header(){
 
     const role = user?.role || admin?.role
 
-    return <nav id='usernav' className=" p-0 h-20 bg-gray-100 gridsys select-text">
-         <Link href='/' className="overflow-hidden lg:col-span-2 sm:col-span-1" >
-            <img src="/GivingVn.png" alt="Home" />
-            </Link>
-             {/* Menu PC */}
-            <div className="hidden lg:flex items-center gap-x-5">
-                {/* <Link href="/" className="text-nowrap font-semibold text-black hover:text-blue-600 transition">Trang chủ</Link> */}
+    return (
+    <nav id='usernav' className=" p-0 h-20 bg-gray-100 gridsys select-text">
+        <Link href='/' className="overflow-hidden lg:col-span-2 sm:col-span-1" > <img src="/GivingVn.png" alt="Home" /> </Link>
 
-               <Dropdown
+        {/* Menu PC */}
+        <Dropdown
             onMouseEnter={() => setShow(true)}
             onMouseLeave={() => setShow(false)}
             show={show}
-            className='
-                col-span-2 
-                lg:col-span-2
-                md:grid-cols-1
-                sm:col-span-1
-                
-            '
+            className=" col-span-2  lg:col-span-2 md:grid-cols-1 sm:col-span-1"
         >
-            <div className="
-                absolute bottom-0 translate-y-full  w-full h-4                
-            "/>
+
+            <div className=" absolute bottom-0 translate-y-full  w-full h-4"/>
             <Dropdown.Toggle 
                 as="div"
                 className="w-fit"
@@ -106,8 +96,9 @@ export default function Header(){
                         absolute bottom-0 left-0 h-[1px] bg-black
                         duration-200 
                         ${show ? 'w-100' : 'w-0'}
-                    `} />
-                </Link>
+                    `}
+                />
+                
             </Dropdown.Toggle>
 
             <Dropdown.Menu
@@ -139,12 +130,12 @@ export default function Header(){
                         </Dropdown.Item>
                     </div>
                 </div>
+
             </Dropdown.Menu>
         </Dropdown>
-            <Link href="/About" className="text-nowrap font-semibold text-black hover:text-blue-600 transition">Về chúng tôi</Link>
-            <Link href="/chiendich" className="btn-donate">Ủng hộ ngay</Link>
-        </div>
-         <div
+        <Link href="/About" className="text-nowrap font-semibold text-black hover:text-blue-600 transition">Về chúng tôi</Link>
+        <Link href="/chiendich" className="btn-donate">Ủng hộ ngay</Link>
+        <div
             className={`
                 relative flex gap-2 items-center justify-center
                 
@@ -157,20 +148,17 @@ export default function Header(){
             onFocus={() => setfocus(true)}
             onBlur={() => setTimeout(() => setfocus(false), 150)}
         >
-           <div className="flex items-center border rounded w-full px-2 ml-4">
-  <input
-    type="text"
-    className="flex-2 px-2 py-2 outline-none font-semibold "
-    value={search}
-    placeholder="Tìm kiếm chiến dịch"
-    onChange={(e) => setsearch(e.target.value)}
-    autoComplete="off"
-  />
-  <Search className="text-gray-500 " />
-</div>
-
-            {focus && 
-            <div
+            <div className="flex items-center border rounded w-full px-2 ml-4"/>
+            <input
+                type="text"
+                className="flex-2 px-2 py-2 outline-none font-semibold "
+                value={search}
+                placeholder="Tìm kiếm chiến dịch"
+                onChange={(e) => setsearch(e.target.value)}
+                autoComplete="off"
+            />
+            <Search className="text-gray-500 " />
+            {focus && <div
                 className="absolute rounded top-13 px-2 py-1 border bg-gray-200 w-full flex flex-column gap-1 z-999 ml-4"
                 onMouseEnter={() => setfocus(true)}
             >
@@ -194,91 +182,81 @@ export default function Header(){
             ))}
             </div>
             }
-        </div>  
+        </div>
 
-         {/* Mobile actions: Search + Menu */}
-            <div className="lg:hidden flex items-center gap-3 mobile-actions ml-auto ">
-            <button onClick={() => setOpenMenu(!openMenu)} className="p-2 text-500 ">
-                {openMenu ? <X size={28}/> : <Menu size={28}/>}
-            </button>
-            </div>
-                 {/* Search box Mobile */}
+        {/* Mobile actions: Search + Menu */}
+        <div className="lg:hidden flex items-center gap-3 mobile-actions ml-auto ">
+        <button onClick={() => setOpenMenu(!openMenu)} className="p-2 text-500 ">
+            {openMenu ? <X size={28}/> : <Menu size={28}/>}
+        </button>
+        </div>
+        {/* Search box Mobile */}
        
 
         {/* Overlay menu Mobile */}
         <div
-  className={`lg:hidden fixed top-0 left-0 w-full h-full bg-white z-50 transform transition-transform duration-300 ${
-    openMenu ? "translate-x-0" : "-translate-x-full"
-  }`}
->
-  <div className="flex justify-between items-center p-4 border-b">
-    <img src="/GivingVn.png" alt="logo" className="h-10" />
-    <button onClick={() => setOpenMenu(false)} className="text-500">
-      <X size={28} />
-    </button>
-  </div>
+            className={`lg:hidden fixed top-0 left-0 w-full h-full bg-white z-50 transform transition-transform duration-300 ${
+                openMenu ? "translate-x-0" : "-translate-x-full"}
+            `}
+        >
+            <div className="flex justify-between items-center p-4 border-b">
+                <img src="/GivingVn.png" alt="logo" className="h-10" />
+                <button onClick={() => setOpenMenu(false)} className="text-500">
+                <X size={28} />
+                </button>
+            </div>
 
-  <div className="flex flex-col text-lg p-4 gap-4 font-semibold">
-    <Link
-      href="/"
-      onClick={() => setOpenMenu(false)}
-      className="text-black hover:text-blue-600 transition"
-    >
-      Trang chủ
-    </Link>
-    <Link
-      href="/duan"
-      onClick={() => setOpenMenu(false)}
-      className="text-black hover:text-blue-600 transition"
-    >
-      Dự án
-    </Link>
-    <Link
-      href="/about"
-      onClick={() => setOpenMenu(false)}
-      className="text-black hover:text-blue-600 transition"
-    >
-      Về chúng tôi
-    </Link>
-    <Link
-      href="/huongdan"
-      onClick={() => setOpenMenu(false)}
-      className="text-black hover:text-blue-600 transition"
-    >
-      Hướng dẫn
-    </Link>
+            <div className="flex flex-col text-lg p-4 gap-4 font-semibold">
+                <Link
+                href="/"
+                onClick={() => setOpenMenu(false)}
+                className="text-black hover:text-blue-600 transition"
+                >
+                Trang chủ
+                </Link>
+                <Link
+                href="/duan"
+                onClick={() => setOpenMenu(false)}
+                className="text-black hover:text-blue-600 transition"
+                >
+                Dự án
+                </Link>
+                <Link
+                href="/about"
+                onClick={() => setOpenMenu(false)}
+                className="text-black hover:text-blue-600 transition"
+                >
+                Về chúng tôi
+                </Link>
+                <Link
+                href="/huongdan"
+                onClick={() => setOpenMenu(false)}
+                className="text-black hover:text-blue-600 transition"
+                >
+                Hướng dẫn
+                </Link>
 
-    {/* Nút ủng hộ ngay */}
-    <Link
-      href="/donate"
-      onClick={() => setOpenMenu(false)}
-      className="bg-blue-600 text-white font-bold px-4 py-2 rounded-full text-center transition-all duration-300 text-[16px] relative z-60 hover:bg-white hover:text-blue-600 hover:border-2 hover:border-blue-600"
-    >
-      Ủng hộ ngay
-    </Link>
+                {/* Nút ủng hộ ngay */}
+                <Link
+                href="/donate"
+                onClick={() => setOpenMenu(false)}
+                className="bg-blue-600 text-white font-bold px-4 py-2 rounded-full text-center transition-all duration-300 text-[16px] relative z-60 hover:bg-white hover:text-blue-600 hover:border-2 hover:border-blue-600"
+                >
+                Ủng hộ ngay
+                </Link>
 
-    {/* Tham gia với chúng tôi */}
-    {(!user && !admin) && (
-      <Link
-        href="/account"
-        onClick={() => setOpenMenu(false)}
-        className="text-center text-black-600 font-semibold hover:text-black-800 transition "
-      >
-        Tham gia với chúng tôi
-      </Link>
-    )}
-  </div>
-</div>
-
-        
-        
-
-
-
-       
-        
-
-        {/* user btn */}
+                {/* Tham gia với chúng tôi */}
+                {(!user && !admin) && (
+                <Link
+                    href="/account"
+                    onClick={() => setOpenMenu(false)}
+                    className="text-center text-black-600 font-semibold hover:text-black-800 transition "
+                >
+                    Tham gia với chúng tôi
+                </Link>
+                )}
+            </div>
+        </div>
         {(!!user || !!admin)?
         <Dropdown 
             className={`
@@ -363,8 +341,7 @@ export default function Header(){
         </Link>
         
         }
-        
-    </nav>
-    
-    
+
+
+    </nav>)
 }
