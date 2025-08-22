@@ -6,8 +6,8 @@ import Link from "next/link"
 import { useAuth } from "@/Authcontext";
 import Image from "next/image";
 import './style/header.css'
-import { useEffect, useState } from "react";
-import { Dock, Search, SendIcon, Wallet } from "lucide-react";
+import { useEffect, useState, useRef } from "react";
+ import { Dock, Search, Wallet, Menu, X } from "lucide-react";
 import Dropdown from 'react-bootstrap/Dropdown';
 import CardSearch from '@/components/cardforsearch';
 
@@ -22,9 +22,14 @@ export default function Header(){
     const [show, setShow] = useState(false);
     
     const [search,setsearch] = useState<string>('')
+    const [showSearch, setShowSearch] = useState<boolean>(false)
     const [focus,setfocus] = useState<boolean>(false)
     const [searchitem,setsearchitem] = useState<M_chiendich[]>([])
     const [debouncedQuery, setDebouncedQuery] = useState('');
+
+    const mobileSearchRef = useRef<HTMLDivElement>(null);
+
+    const [openMenu, setOpenMenu] = useState(false)
     
     const [danhmucs, setdanhmucs] = useState<M_danhmuc[]>([]);
     useEffect(()=>{
@@ -55,20 +60,28 @@ export default function Header(){
     
         fetchSuggestions();
     }, [debouncedQuery]);
+     useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+        // Mobile search
+        if (mobileSearchRef.current && !mobileSearchRef.current.contains(event.target as Node)) {
+        setShowSearch(false);
+        }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+    }, []);
 
     const role = user?.role || admin?.role
 
     return <nav id='usernav' className=" p-0 h-20 bg-gray-100 gridsys select-text">
-        <Link href='/' className="
-            overflow-hidden
-            lg:col-span-2 
-            md-col-span-1 
-            sm:col-span-1 
-            " >
-            <img src="/GivingVn1.png" alt="Home" />
-        </Link>
-    
-        <Dropdown
+         <Link href='/' className="overflow-hidden lg:col-span-2 sm:col-span-1" >
+            <img src="/GivingVn.png" alt="Home" />
+            </Link>
+             {/* Menu PC */}
+            <div className="hidden lg:flex items-center gap-x-5">
+                {/* <Link href="/" className="text-nowrap font-semibold text-black hover:text-blue-600 transition">Trang chủ</Link> */}
+
+               <Dropdown
             onMouseEnter={() => setShow(true)}
             onMouseLeave={() => setShow(false)}
             show={show}
@@ -77,6 +90,7 @@ export default function Header(){
                 lg:col-span-2
                 md:grid-cols-1
                 sm:col-span-1
+                
             '
         >
             <div className="
@@ -86,7 +100,7 @@ export default function Header(){
                 as="div"
                 className={``}
             >
-                <Link href="/chiendich" className="text-black text-lg">Chiến dịch</Link>
+                <Link href="/chiendich" className="text-nowrap font-semibold text-black hover:text-blue-600 transition">Chiến dịch</Link>
                 <span
                     className={`
                         absolute bottom-0 left-0 h-[1px] bg-black
@@ -101,11 +115,12 @@ export default function Header(){
                     !border-none rounded
                     absolute bg-white shadow-lg mt-1 text-gray-800
                     w-[400px]
+                    mt-2
                 "
             >
-                <div className="grid grid-cols-2 gap-1 ">
-                    <div className="w-full px-2 border-r-1 border-black">
-                        <h5> Danh mục </h5>
+                <div className="grid grid-cols-2 gap-1    ">
+                    <div className="w-full px-2 border-r-1 border-black ">
+                        <h5 > Danh mục </h5>
                         {danhmucs?.map((e,i)=>{
                             if(i>=5) return;
                             return <Dropdown.Item key={i} as={Link} href={`/chiendich?danhmuc=${e._id}`} >
@@ -126,21 +141,15 @@ export default function Header(){
                 </div>
             </Dropdown.Menu>
         </Dropdown>
-
-        <Link 
-            href='/About' 
-            className="
-                col-span-1 !text-black whitespace-nowrap
-                hidden lg:block md:block
-            "
-        >Về chúng tôi</Link>
-
-
-        <div
+            <Link href="/About" className="text-nowrap font-semibold text-black hover:text-blue-600 transition">Về chúng tôi</Link>
+            <Link href="/chiendich" className="btn-donate">Ủng hộ ngay</Link>
+        </div>
+         <div
             className={`
                 relative flex gap-2 items-center justify-center
+                
                 col-start-4 col-span-2
-                lg:col-end-12 lg:col-span-3
+                lg:col-end-12 lg:col-span-3 
                 md:col-start-4 md:col-span-2
                 sm:col-start-4 sm:col-span-2
                 ${!user && 'lg:!col-end-11'}
@@ -149,20 +158,21 @@ export default function Header(){
             onFocus={() => setfocus(true)}
             onBlur={() => setTimeout(() => setfocus(false), 150)}
         >
-            <input
-                type="text"
-                className='border'
-                value={search}
-                placeholder="Tìm kiếm chiến dịch"
-                onChange={(e) => setsearch(e.target.value)}
-                autoComplete="off"
-            />
-
-            <Search className='absolute right-2' />
+           <div className="flex items-center border rounded w-full px-2 ml-4">
+  <input
+    type="text"
+    className="flex-2 px-2 py-2 outline-none font-semibold "
+    value={search}
+    placeholder="Tìm kiếm chiến dịch"
+    onChange={(e) => setsearch(e.target.value)}
+    autoComplete="off"
+  />
+  <Search className="text-gray-500 " />
+</div>
 
             {focus && 
             <div
-                className="absolute rounded top-13 px-2 py-1 border bg-gray-200 w-full flex flex-column gap-1 z-999"
+                className="absolute rounded top-13 px-2 py-1 border bg-gray-200 w-full flex flex-column gap-1 z-999 ml-4"
                 onMouseEnter={() => setfocus(true)}
             >
                 {searchitem.length >0 ? 
@@ -185,7 +195,89 @@ export default function Header(){
             ))}
             </div>
             }
-        </div>
+        </div>  
+
+         {/* Mobile actions: Search + Menu */}
+            <div className="lg:hidden flex items-center gap-3 mobile-actions ml-auto ">
+            <button onClick={() => setOpenMenu(!openMenu)} className="p-2 text-500 ">
+                {openMenu ? <X size={28}/> : <Menu size={28}/>}
+            </button>
+            </div>
+                 {/* Search box Mobile */}
+       
+
+        {/* Overlay menu Mobile */}
+        <div
+  className={`lg:hidden fixed top-0 left-0 w-full h-full bg-white z-50 transform transition-transform duration-300 ${
+    openMenu ? "translate-x-0" : "-translate-x-full"
+  }`}
+>
+  <div className="flex justify-between items-center p-4 border-b">
+    <img src="/GivingVn.png" alt="logo" className="h-10" />
+    <button onClick={() => setOpenMenu(false)} className="text-500">
+      <X size={28} />
+    </button>
+  </div>
+
+  <div className="flex flex-col text-lg p-4 gap-4 font-semibold">
+    <Link
+      href="/"
+      onClick={() => setOpenMenu(false)}
+      className="text-black hover:text-blue-600 transition"
+    >
+      Trang chủ
+    </Link>
+    <Link
+      href="/duan"
+      onClick={() => setOpenMenu(false)}
+      className="text-black hover:text-blue-600 transition"
+    >
+      Dự án
+    </Link>
+    <Link
+      href="/about"
+      onClick={() => setOpenMenu(false)}
+      className="text-black hover:text-blue-600 transition"
+    >
+      Về chúng tôi
+    </Link>
+    <Link
+      href="/huongdan"
+      onClick={() => setOpenMenu(false)}
+      className="text-black hover:text-blue-600 transition"
+    >
+      Hướng dẫn
+    </Link>
+
+    {/* Nút ủng hộ ngay */}
+    <Link
+      href="/donate"
+      onClick={() => setOpenMenu(false)}
+      className="bg-blue-600 text-white font-bold px-4 py-2 rounded-full text-center transition-all duration-300 text-[16px] relative z-60 hover:bg-white hover:text-blue-600 hover:border-2 hover:border-blue-600"
+    >
+      Ủng hộ ngay
+    </Link>
+
+    {/* Tham gia với chúng tôi */}
+    {(!user && !admin) && (
+      <Link
+        href="/account"
+        onClick={() => setOpenMenu(false)}
+        className="text-center text-black-600 font-semibold hover:text-black-800 transition "
+      >
+        Tham gia với chúng tôi
+      </Link>
+    )}
+  </div>
+</div>
+
+        
+        
+
+
+
+       
+        
 
         
 
@@ -271,7 +363,7 @@ export default function Header(){
         </Dropdown>:
 
         <Link href='/account'
-            className='
+            className=' hidden lg:flex
                 text-black flex justify-center items-center w-full h-full
                 col-start-6 
                 lg:col-start-11 lg:col-end-13
@@ -279,6 +371,10 @@ export default function Header(){
         > 
             <h5 className='m-0 text-center italic '>Tham gia với chúng tôi</h5>
         </Link>
+        
         }
+        
     </nav>
+    
+    
 }

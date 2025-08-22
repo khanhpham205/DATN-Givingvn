@@ -1,3 +1,8 @@
+html, body {
+  overflow-x: hidden;
+  
+}
+
 nav#usernav{
     /* background: #F2F2F2; */
     /* height: 100px; */
@@ -18,23 +23,105 @@ nav#usernav{
         border: 2px solid var(--secondary);
     }
 }
+#usernav a:hover {
+  color: #2563eb !important; /* ép buộc theo Tailwind blue-600 */
+}
+#usernav {
+    position: fixed; /* luôn nằm trên cùng */
+    top: 0;
+    left: 0;
+    width: 100%;
+    z-index: 1000; /* nổi trên các phần tử khác */
+    background-color: #f3f4f6; /* giữ màu nền header */
+    
+}
+
+
+.btn-donate {
+  background-color: #007bff; /* xanh logo */
+  color: #fff;
+  padding: 8px 16px;
+  border-radius: 25px;
+  font-weight: bold;
+  white-space: nowrap;
+  display: inline-block;
+  text-decoration: none;
+  transition: all 0.3s ease;
+  font-size: 16px; /* mặc định PC */
+   z-index: 60;
+  position: relative;
+
+}
+
+.btn-donate:hover {
+  background-color: #fff;
+  color: #007bff; /* đổi màu chữ xanh */
+  border: 2px solid #007bff;
+}
 
 
 /* PC */
 @media only screen and (min-width: 1180px) {
-
+  .btn-donate {
+    font-size: 16px;
+    padding: 8px 20px;
+  }
+  body {
+  padding-top: 80px;
 }
+}
+
 /* TABLET */
 @media only screen and (max-width: 1180px) and (min-width: 721px) {
-    /* #nav_register{
-        grid-column: 6/7;
-    } */
-    
-    
+  .btn-donate {
+    font-size: 15px;
+    padding: 7px 18px;
+  }
 }
-/* MOBILE */
-@media only screen and (max-width: 720px) {
-    /* #nav_register{
-        grid-column: 6/7;
-    } */
+/* ------------------ MOBILE HEADER FIX ------------------ */
+@media (max-width: 768px) {
+  nav#usernav {
+    display: flex;
+    justify-content: space-between; /* logo trái, actions phải */
+    align-items: center;            /* căn giữa dọc */
+    padding: 0 12px;
+    height: 64px;                   /* gọn gàng */
+    position: relative;
+  }
+
+  /* Logo */
+  nav#usernav img {
+    max-height: 80px;  /* logo đủ to */
+    width: auto;
+    height: auto;
+  }
+
+  /* Ẩn menu PC */
+  nav#usernav > .hidden.lg\:flex {
+    display: none !important;
+  }
+
+  
+  /* Search + menu icons */
+  #usernav .mobile-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px; /* khoảng cách giữa icon */
+  }
+
+  #usernav .mobile-actions svg {
+    width: 28px;
+    height: 28px;
+    color: #444;
+  }
+
+  /* User login text (Tham gia...) */
+  #usernav .join-text {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
 }

@@ -367,7 +367,7 @@ export default function Chiendichdetail({ params }: Prop) {
                         <div className="w-full flex flex-col gap-2">
                             <div className="w-full flex flex-col p-6 gap-2 items-center rounded bg-gray-200 ">
                                 {/* thong tin nha tu thien */}
-                                <div className="flex w-full flex-row items-center gap-3">
+                                <div className="flex w-full flex-row items-center gap-3 ">
                                     <Image
                                         className="rounded-full w-15 border "
                                         width={300}
@@ -379,12 +379,12 @@ export default function Chiendichdetail({ params }: Prop) {
                                         }
                                         alt="anh"
                                     />
-                                    <h5>{owner.name}</h5>
+                                    <h5 >{owner.name}</h5>
                                 </div>
 
-                                <div className=" w-full flex justify-between">
+                                <div className=" w-full flex justify-between font-semibold">
                                     <p>Mục tiêu chiến dịch: </p>
-                                    <p className="text-red-400 underline-offset-1">
+                                    <p className="text-[#FF0000] underline-offset-1">
                                         {formatVND(chiendich.target)}
                                     </p>
                                 </div>
@@ -404,7 +404,7 @@ export default function Chiendichdetail({ params }: Prop) {
                                     ></div>
                                     {/* main bar */}
                                     <div
-                                        className="h-full bg-blue-500 rounded-full z-1"
+                                        className="h-full bg-blue-500 rounded-full z-1 "
                                         style={{
                                             width: `${Math.round(
                                                 (chiendich.current /
@@ -423,16 +423,16 @@ export default function Chiendichdetail({ params }: Prop) {
                                     </p>
                                 </div>
 
-                                <div className=" w-full flex justify-between">
+                                <div className=" w-full flex justify-between font-semibold">
                                     <p>Đã đạt được: </p>
-                                    <p className="text-red-400 underline-offset-1">
+                                    <p className="text-[#FF0000] underline-offset-1">
                                         {formatVND(chiendich.current)}
                                     </p>
                                 </div>
                             </div>
 
                             {/* chuc nang tu thien */}
-                            <div className="w-full flex flex-row items-start gap-2">
+                            <div className="w-full flex flex-row items-start gap-2 ">
                                 <VNInput
                                     onChange={(_: string, num: number) =>
                                         setAmount(num)

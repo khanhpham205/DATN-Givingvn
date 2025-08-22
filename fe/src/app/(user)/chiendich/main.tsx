@@ -140,8 +140,8 @@ export default function Chiendich() {
         <div className="gridsys">
             <div className="fullcol mt-2 gap-2 bg-gray-200 p-1 rounded duration-200 transition-all ease-in-out">
 
-                <div className="flex justify-between items-cente px-2 py-2">
-                    <h5 className="m-0">Bộ lọc chiến dịch: </h5>
+                <div className="flex justify-between items-cente px-2 py-2 ">
+                    <h5 className="m-0 !font-semibold">Bộ lọc chiến dịch: </h5>
                     <button
                         className={` m-0 p-0`}
                         onClick={() => settoggleFilter(!toggleFilter)}
