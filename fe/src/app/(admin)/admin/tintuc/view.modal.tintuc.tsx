@@ -1,154 +1,93 @@
+/* eslint-disable @next/next/no-img-element */
 "use client";
 
-import React, { useState } from "react";
-import { BlockNoteView } from "@blocknote/mantine";
-import { useCreateBlockNote } from "@blocknote/react";
 import {
-  Drawer,
-  TextField,
-  Button,
-  Box,
-  Typography,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  IconButton,
 } from "@mui/material";
-import { toast } from "react-toastify";
+import { X } from "lucide-react";
+import { useEffect, useState } from "react";
 import axios from "axios";
-import { mutate } from "swr";
-import "@blocknote/mantine/style.css";
-import "@blocknote/core/fonts/inter.css";
-
-interface descfile {
-  id: string;
-  file: File;
-}
-
-interface Props {
-  ShowUpdateModel: boolean;
-  setShowUpdateModel: (val: boolean) => void;
-}
+import Blocknotereader from "@/components/blocknotereader";
+import Loading from "@/components/loadingPage";
+import Link from "next/link";
 
 const apiurl = process.env.NEXT_PUBLIC_API_URL;
 
-const TinTucAddModal: React.FC<Props> = ({ ShowUpdateModel, setShowUpdateModel }) => {
-  const [title, setTitle] = useState("");
-  const [thumbnail, setThumbnail] = useState<File | null>(null);
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
-  const [descFiles, setDescFiles] = useState<descfile[]>([]);
+interface ViewModalProps {
+  open: boolean;
+  onClose: () => void;
+  id?: string;
+}
 
-  const editor = useCreateBlockNote({
-    uploadFile: async (file) => {
-      const url = URL.createObjectURL(file);
-      setDescFiles((prev) => [...prev, { id: url, file }]);
-      return url;
-    },
-  });
+const ViewModalTinTuc = ({ open, onClose, id }: ViewModalProps) => {
+  const [tinTuc, setTinTuc] = useState<M_tintuc | null>(null);
+  const [loading, setLoading] = useState<boolean>(true);
 
-  const handleSubmit = async () => {
-    if (!title) {
-      toast.warning("Vui lòng nhập tiêu đề");
-      return;
+  useEffect(() => {
+    if (id && open) {
+      setLoading(true);
+      axios
+        .get(`${apiurl}/tintuc/byid/${id}`)
+        .then((res) => {
+          setTinTuc(res.data);
+          setLoading(false);
+        })
+        .catch((err) => {
+          console.error("Lỗi tải tin tức:", err);
+          setLoading(false);
+        });
     }
-    if (!thumbnail) {
-    toast.warning("Vui lòng chọn ảnh bìa");
-    return;
+  }, [id, open]);
+
+  if (!tinTuc && !loading) {
+    return (
+      <Dialog open={open} onClose={onClose} maxWidth="md" fullWidth>
+        <DialogTitle>
+          <span className="font-bold text-lg">Không tìm thấy bài viết</span>
+        </DialogTitle>
+      </Dialog>
+    );
   }
 
-    const formdata = new FormData();
-    const fileIDs: string[] = [];
-
-    const content = editor.document;
-    formdata.append("title", title);
-    formdata.append("desc", JSON.stringify(content));
-
-    content
-      .filter((e) => ["image", "file", "audio", "video"].includes(e.type))
-      .map((e) => {
-        const url = (e as any).props?.url;
-        const index = descFiles.findIndex((f) => f.id === url);
-        if (index >= 0) {
-          formdata.append("file", descFiles[index].file);
-          fileIDs.push(url);
-        }
-      });
-
-    formdata.append("fileID", JSON.stringify(fileIDs));
-    if (thumbnail) formdata.append("thumbnail", thumbnail);
-
-    const jwt = localStorage.getItem("JWT");
-
-    try {
-      const res = await axios.post(`${apiurl}/tintuc/add`, formdata, {
-        headers: {
-          "Content-Type": "multipart/form-data",
-          Authorization: `Bearer ${jwt}`,
-        },
-      });
-
-      if (res.status === 200) {
-        toast.success("Thêm tin tức thành công");
-        mutate(`${apiurl}/tintuc/`);
-        setShowUpdateModel(false);
-        setTitle("");
-        setDescFiles([]);
-        setThumbnail(null);
-        setPreviewUrl(null);
-      }
-    } catch (err) {
-      toast.error("Lỗi khi thêm tin tức");
-    }
-  };
-
-
   return (
-    <Drawer
-      anchor="right"
-      open={ShowUpdateModel}
-      onClose={() => setShowUpdateModel(false)}
-    >
-      <Box sx={{ width: 600, p: 3 }}>
-        <Typography variant="h6" mb={2}>Thêm Tin Tức</Typography>
+    <Dialog open={open} onClose={onClose} maxWidth="md" fullWidth>
+      {loading ? (
+        <div className="p-6">
+          <Loading />
+        </div>
+      ) : (
+        <>
+          <DialogTitle className="flex justify-between items-center">
+            <span className="font-bold text-lg">{tinTuc?.title}</span>
+            <IconButton onClick={onClose}>
+              <X />
+            </IconButton>
+          </DialogTitle>
 
-        <TextField
-          fullWidth
-          label="Tiêu đề"
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          margin="normal"
-        />
+          <DialogContent dividers>
+            {/* Ảnh đại diện */}
+            {tinTuc?.image && (
+              <img
+                src={`${apiurl}/${tinTuc.image}`}
+                alt={tinTuc.title}
+                className="w-full h-64 object-cover rounded mb-4"
+              />
+            )}
 
-        <Button variant="outlined" component="label" sx={{ mt: 2 }}>
-          Tải ảnh bìa
-          <input
-            type="file"
-            hidden
-            accept="image/*"
-            onChange={(e) => {
-              const file = e.target.files?.[0];
-              if (file) {
-                setThumbnail(file);
-                setPreviewUrl(URL.createObjectURL(file));
-              }
-            }}
-          />
-        </Button>
-
-        {previewUrl && (
-          <Box mt={2}>
-            <Typography fontSize={14}>Xem trước ảnh bìa:</Typography>
-            <img src={previewUrl} alt="preview" style={{ maxWidth: "100%", borderRadius: 8 }} />
-          </Box>
-        )}
-
-        <Box mt={3}>
-          <Typography fontSize={14}>Nội dung:</Typography>
-          <BlockNoteView editor={editor} />
-        </Box>
-
-        <Button variant="contained" fullWidth sx={{ mt: 4 }} onClick={handleSubmit}>
-          Thêm mới
-        </Button>
-      </Box>
-    </Drawer>
+            {/* Nội dung bài viết */}
+            {tinTuc && (
+              <div className="prose max-w-none">
+                <Blocknotereader content={tinTuc.content} />
+              </div>
+            )}
+          </DialogContent>
+        </>
+      )}
+    </Dialog>
   );
 };
 
-export default TinTucAddModal;
+export default ViewModalTinTuc;

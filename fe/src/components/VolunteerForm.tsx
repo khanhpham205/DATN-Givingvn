@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { Button, TextField, MenuItem } from "@mui/material";
+import { useState } from "react";
+import { Button, TextField } from "@mui/material";
 import axios from "axios";
 import { toast } from "react-toastify";
 
@@ -16,45 +16,9 @@ export default function VolunteerForm({
     name: "",
     email: "",
     phone: "",
-    province: "",
-    district: "",
-    ward: "",
-    detail: "",
   });
 
-  const [provinces, setProvinces] = useState<any[]>([]);
-  const [districts, setDistricts] = useState<any[]>([]);
-  const [wards, setWards] = useState<any[]>([]);
-
-  // Load Tỉnh/TP
-  useEffect(() => {
-    axios
-      .get("https://provinces.open-api.vn/api/p/")
-      .then((res) => setProvinces(res.data))
-      .catch((err) => console.error("Lỗi load tỉnh/thành:", err));
-  }, []);
-
-  // Load Quận/Huyện khi chọn Tỉnh/TP
-  useEffect(() => {
-    if (!form.province) return;
-    axios
-      .get(`https://provinces.open-api.vn/api/p/${form.province}?depth=2`)
-      .then((res) => setDistricts(res.data.districts))
-      .catch((err) => console.error("Lỗi load quận/huyện:", err));
-  }, [form.province]);
-
-  // Load Phường/Xã khi chọn Quận/Huyện
-  useEffect(() => {
-    if (!form.district) return;
-    axios
-      .get(`https://provinces.open-api.vn/api/d/${form.district}?depth=2`)
-      .then((res) => setWards(res.data.wards))
-      .catch((err) => console.error("Lỗi load phường/xã:", err));
-  }, [form.district]);
-
-  const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
-  ) => {
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
@@ -65,18 +29,6 @@ export default function VolunteerForm({
       return;
     }
 
-    const provinceObj = provinces.find((p) => p.code == form.province);
-    const districtObj = districts.find((d) => d.code == form.district);
-    const wardObj = wards.find((w) => w.code == form.ward);
-
-    const location = {
-      provinceId: form.province,
-      province: provinceObj?.name || "",
-      district: districtObj?.name || "",
-      ward: wardObj?.name || "",
-      detail: form.detail,
-    };
-
     try {
       await axios.post(
         `${process.env.NEXT_PUBLIC_API_URL}/user/volunteer/register`,
@@ -85,7 +37,6 @@ export default function VolunteerForm({
           name: form.name,
           email: form.email,
           phone: form.phone,
-          location,
         },
         {
           headers: {
@@ -126,61 +77,6 @@ export default function VolunteerForm({
         label="Số điện thoại"
         fullWidth
         value={form.phone}
-        onChange={handleChange}
-      />
-
-      <TextField
-        select
-        label="Tỉnh/Thành phố"
-        name="province"
-        fullWidth
-        value={form.province}
-        onChange={handleChange}
-      >
-        {provinces.map((p) => (
-          <MenuItem key={p.code} value={p.code}>
-            {p.name}
-          </MenuItem>
-        ))}
-      </TextField>
-
-      <TextField
-        select
-        label="Quận/Huyện"
-        name="district"
-        fullWidth
-        value={form.district}
-        onChange={handleChange}
-        disabled={!form.province}
-      >
-        {districts.map((d) => (
-          <MenuItem key={d.code} value={d.code}>
-            {d.name}
-          </MenuItem>
-        ))}
-      </TextField>
-
-      <TextField
-        select
-        label="Phường/Xã"
-        name="ward"
-        fullWidth
-        value={form.ward}
-        onChange={handleChange}
-        disabled={!form.district}
-      >
-        {wards.map((w) => (
-          <MenuItem key={w.code} value={w.code}>
-            {w.name}
-          </MenuItem>
-        ))}
-      </TextField>
-
-      <TextField
-        name="detail"
-        label="Số nhà, tên đường..."
-        fullWidth
-        value={form.detail}
         onChange={handleChange}
       />
 

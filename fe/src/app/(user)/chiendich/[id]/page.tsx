@@ -420,7 +420,7 @@ export default function Chiendichdetail({ params }: Prop) {
                         <div className="w-full flex flex-col gap-2">
                             <div className="w-full flex flex-col p-6 gap-2 items-center rounded bg-gray-200 ">
                                 {/* thong tin nha tu thien */}
-                                <div className="flex w-full flex-row items-center gap-3">
+                                <div className="flex w-full flex-row items-center gap-3 ">
                                     <Image
                                         className="rounded-full w-15 border "
                                         width={300}
@@ -430,11 +430,12 @@ export default function Chiendichdetail({ params }: Prop) {
                                         }
                                         alt="anh"
                                     />
-                                    <h5>{owner.name}</h5>
+                                    <h5 >{owner.name}</h5>
                                 </div>
-                                <div className=" w-full flex justify-between">
+
+                                <div className=" w-full flex justify-between font-semibold">
                                     <p>Mục tiêu chiến dịch: </p>
-                                    <p className="text-red-400 underline-offset-1">
+                                    <p className="text-[#FF0000] underline-offset-1">
                                         {formatVND(chiendich.target)}
                                     </p>
                                 </div>
@@ -454,7 +455,7 @@ export default function Chiendichdetail({ params }: Prop) {
                                     ></div>
                                     {/* main bar */}
                                     <div
-                                        className="h-full bg-blue-500 rounded-full z-1"
+                                        className="h-full bg-blue-500 rounded-full z-1 "
                                         style={{
                                             width: `${Math.round(
                                                 (chiendich.current /
@@ -471,9 +472,9 @@ export default function Chiendichdetail({ params }: Prop) {
                                     > {Math.round( (chiendich.current /chiendich.target) *100)} % </p>
                                 </div>
 
-                                <div className=" w-full flex justify-between">
+                                <div className=" w-full flex justify-between font-semibold">
                                     <p>Đã đạt được: </p>
-                                    <p className="text-red-400 underline-offset-1">
+                                    <p className="text-[#FF0000] underline-offset-1">
                                         {formatVND(chiendich.current)}
                                     </p>
                                 </div>
@@ -482,21 +483,53 @@ export default function Chiendichdetail({ params }: Prop) {
                             
 
                             {/* chuc nang tu thien */}
-                            {!chiendich ? <div className="animate-pulse bg-gray-400"/>:
-                                <div className="w-full flex flex-row items-start gap-2">
-                                    <VNInput
-                                        onChange={(_: string, num: number) =>
-                                            setAmount(num)
-                                        }
-                                        value={
-                                            amount
-                                                ? amount.toLocaleString("vi-VN")
-                                                : ""
-                                        }
-                                        min={10000}
-                                        max={
-                                            (chiendich.target - chiendich.current) < 50000000 ? 
-                                            (chiendich.target - chiendich.current) : 50000000
+                            <div className="w-full flex flex-row items-start gap-2">
+                                <VNInput
+                                    onChange={(_: string, num: number) =>
+                                        setAmount(num)
+                                    }
+                                    value={
+                                        amount
+                                            ? amount.toLocaleString("vi-VN")
+                                            : ""
+                                    }
+                                    min={10000}
+                                    max={
+                                        (chiendich.target - chiendich.current) < 50000000 ? 
+                                        (chiendich.target - chiendich.current) : 50000000
+                                    }
+                                />
+                                <Button
+                                    variant="contained"
+                                    // onClick={() => {
+                                    //     setOpenModal(true);
+                                    // }}
+                                    onClick={donate}
+                                    disabled={chiendich.target - chiendich.current <= 0}
+                                >
+                                    Ủng hộ
+                                </Button>
+                                <Button variant="outlined" onClick={volunteer}>
+                                    Tình nguyện viên CD
+                                </Button>
+                             </div>
+                        </div>
+                    </div>
+                    {/* <div className="fullcol mt-4">
+                        <h3 className="text-lg font-semibold mb-2">Tình nguyện viên tham gia</h3>
+                        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                            {volunteers.length === 0 && (
+                                <p className="col-span-full text-gray-500 italic">Chưa có tình nguyện viên nào.</p>
+                            )}
+                            {volunteers.map((vol) => (
+                                <div key={vol._id} className="flex flex-col items-center bg-white rounded shadow p-3">
+                                    <img
+                                        src={
+                                            vol.userId?.avatar
+                                                ? vol.userId.avatar.startsWith("http")
+                                                    ? vol.userId.avatar
+                                                    : `${process.env.NEXT_PUBLIC_API_URL}${vol.userId.avatar}`
+                                                : "/user.png"
                                         }
                                     />
                                     <Button

@@ -45,15 +45,15 @@ export default function Card( {item} : {item:M_chiendich}) {
 
             {/* process bar & info */}
             <div className=" mt-1 flex flex-col pb-3 ">
-                <h5 className="mt-2 line-clamp-1">{item.name}</h5> 
+                <h5 className="mt-2 line-clamp-1 !font-semibold">{item.name}</h5> 
 
                 {/* process */}
-                <div className="relative h-4 bg-gray-200 rounded-full flex overflow-hidden">
+                <div className="relative h-4 bg-gray-200 rounded-full flex overflow-hidden font-semibold">
                     {bar==100 ? 
-                    <div className="h-full w-full text-xs flex justify-center text-white bg-blue-500 rounded-full z-0"> 100% </div>:
+                    <div className="h-full w-full text-xs flex justify-center text-white bg-blue-500 rounded-full z-0 "> 100% </div>:
                     <>
                         <div 
-                            className="h-full min-w-1 bg-blue-500 rounded-full z-0 "
+                            className="h-full min-w-1 bg-blue-500 rounded-full z-0  "
                             style={{ width: `${bar}%`}}
                         />
                         <p className=' pl-1 items-center text-xs z-1 '>{bar}%</p>
@@ -62,7 +62,7 @@ export default function Card( {item} : {item:M_chiendich}) {
 
                 </div>
 
-                <div className="info flex justify-between">
+                <div className="info flex justify-between font-semibold">
                     {/* current */}
                     <p>{current}</p>
                     {/* target */}

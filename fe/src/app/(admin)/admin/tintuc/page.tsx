@@ -9,7 +9,7 @@ import Pagination from "@mui/material/Pagination";
 import ButtonMUI from "@mui/material/Button";
 import Select from "@mui/material/Select";
 import MenuItem from "@mui/material/MenuItem";
-import { EditIcon, SquarePlus, Delete } from "lucide-react";
+import { EditIcon, SquarePlus, Delete, View } from "lucide-react";
 import { toast } from "react-toastify";
 import { PaginationItem } from "@mui/material";
 import axios from "axios";
@@ -22,6 +22,7 @@ import {
 } from "@mui/material";
 import TinTucEditModal from "./edit.modal.tintuc";
 import TinTucAddModal from "./add.modal.tintuc";
+import TinTucViewModal from "./view.modal.tintuc";
 
 const apiurl = process.env.NEXT_PUBLIC_API_URL;
 
@@ -44,6 +45,13 @@ const TinTucPage = () => {
   const [pageSize, setPageSize] = useState(10);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [selectedDelete, setSelectedDelete] = useState<M_tintuc | null>(null);
+  const [viewOpen, setViewOpen] = useState(false);
+  const [viewId, setViewId] = useState<string | undefined>();
+
+  const handleViewClick = (item: M_tintuc) => {
+    setViewId(item._id);
+    setViewOpen(true);
+  };
 
   const handleEditClick = (item: M_tintuc) => {
     settintuc(item);
@@ -100,6 +108,19 @@ const TinTucPage = () => {
     { field: "title", headerName: "Tiêu đề", flex: 3 },
     { field: "content", headerName: "Nội dung", flex: 3 },
     { field: "_id", headerName: "ID", flex: 2 },
+    {
+      field: "action_view",
+      headerName: "Xem",
+      type: "actions",
+      getActions: (params) => [
+        <GridActionsCellItem
+          icon={<View />}
+          label="Xem"
+          onClick={() => handleViewClick(params.row)}
+          showInMenu={false}
+        />,
+      ],
+    },
     {
       field: "action_edit",
       headerName: "Sửa",
@@ -197,6 +218,11 @@ const TinTucPage = () => {
       </div>
 
       {/* MODALS */}
+      <TinTucViewModal
+        open={viewOpen}
+        onClose={() => setViewOpen(false)}
+        id={viewId}
+      />
       <TinTucEditModal
         ShowUpdateModel={showeditmodal}
         setShowUpdateModel={setshoweditmodal}
@@ -216,7 +242,7 @@ const TinTucPage = () => {
         <DialogTitle id="confirm-delete-title">Xác nhận xóa</DialogTitle>
         <DialogContent>
           <Typography>
-            Bạn có chắc chắn muốn xóa tin tức 
+            Bạn có chắc chắn muốn xóa tin tức
             <strong> {selectedDelete?.title}</strong> không?
           </Typography>
         </DialogContent>
