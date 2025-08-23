@@ -11,10 +11,12 @@ export default function Sidebar() {
     fetch(`${process.env.NEXT_PUBLIC_API_URL}/tintuc`)
       .then((res) => res.json())
       .then((data) => {
-        const sorted = data.data.sort(
-          (a: M_tintuc, b: M_tintuc) =>
-            new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-        );
+        const sorted = data.data.sort((a: M_tintuc, b: M_tintuc) => {
+          const dateA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+          const dateB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+          return dateB - dateA;
+        });
+
         setAllNews(sorted);
         setFilteredNews(sorted.slice(0, 5));
       });
@@ -28,7 +30,7 @@ export default function Sidebar() {
   }, [search, allNews]);
 
   return (
-    <aside className="col-span-4 self-start rounded-xl shadow-lg overflow-hidden">
+    <aside className="w-80 self-start rounded-xl shadow-lg overflow-hidden">
       {/* Ô tìm kiếm (màu #E43359) */}
       <div className="bg-[#E43359] text-white p-4">
         <h3 className="font-semibold text-lg mb-1">Tìm kiếm</h3>
