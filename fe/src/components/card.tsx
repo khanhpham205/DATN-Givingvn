@@ -28,20 +28,16 @@ export default function Card( {item} : {item:M_chiendich}) {
                 {item.danhmuc.name}
             </div>
 
-            {/* thong tin nha tu thien */}
-            <div className="relative flex items-end ">
-
-                <div className="w-15 absolute top-0 -translate-y-1/2 left-4  flex items-end gap-2 ">
-                    <Image 
-                        className="rounded-full w-15 border bg-gray-400"
-                        width={300} height={300} 
-                        src={item.tacGia?.avatar || item.nhanVien?.avatar ||'/user.png'} alt="anh"
-                    /> 
-                    
+           {/* thông tin nhà từ thiện */}
+                <div className="flex items-center gap-2 mt-2 px-4">
+                    <Image
+                        className="rounded-full w-12 h-12 border bg-gray-400"
+                        width={48} height={48}
+                        src={item.tacGia?.avatar || item.nhanVien?.avatar || '/user.png'}
+                        alt="avatar"
+                    />
+                    <p className="font-bold">{item.tacGia?.name || item.nhanVien?.name}</p>
                 </div>
-                <div className="w-20 "></div>
-                <p className='font-bold '>{item.tacGia?.name || item.nhanVien?.name}</p>
-            </div>
 
             {/* process bar & info */}
             <div className=" mt-1 flex flex-col pb-3 ">
