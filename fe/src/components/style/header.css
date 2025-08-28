@@ -37,29 +37,6 @@ nav#usernav{
 }
 
 
-.btn-donate {
-  background-color: #007bff; /* xanh logo */
-  color: #fff;
-  padding: 8px 16px;
-  border-radius: 25px;
-  font-weight: bold;
-  white-space: nowrap;
-  display: inline-block;
-  text-decoration: none;
-  transition: all 0.3s ease;
-  font-size: 16px; /* mặc định PC */
-   z-index: 60;
-  position: relative;
-
-}
-
-.btn-donate:hover {
-  background-color: #fff;
-  color: #007bff; /* đổi màu chữ xanh */
-  border: 2px solid #007bff;
-}
-
-
 /* PC */
 @media only screen and (min-width: 1180px) {
   .btn-donate {

@@ -57,23 +57,23 @@ export default function Home() {
 
   <div className="fullcol grid grid-cols-2 md:grid-cols-4 gap-6 text-lg font-medium">
     <div>
-      <p>Dự án</p>
-      <strong className="text-2xl font-semibold">113</strong>
+    <p>Dự án</p>
+      <strong className="text-2xl font-semibold">20</strong>
     </div>
 
     <div>
-      <p>Tổ chức</p>
-      <strong className="text-2xl font-semibold">152</strong>
+      <p>Người dùng</p>
+      <strong className="text-2xl font-semibold">25</strong>
     </div>
 
     <div>
       <p>Lượt ủng hộ</p>
-      <strong className="text-2xl font-semibold">29,613</strong>
+      <strong className="text-2xl font-semibold">26</strong>
     </div>
 
     <div>
       <p>Tiền ủng hộ</p>
-      <strong className="text-2xl font-semibold">2.7 tỷ</strong>
+      <strong className="text-2xl font-semibold">600 triệu</strong>
     </div>
   </div>
 </div>
