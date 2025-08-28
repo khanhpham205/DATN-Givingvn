@@ -52,14 +52,14 @@ const nhanvien: MenuItem[] = [
         icon: <UserCog />,
         link: "/admin/account",
     },
-    {
-        title: "Settings",
-        icon: <Settings />,
-        children: [
-            { name: "Profile", link: "/admin" },
-            { name: "Account", link: "/admin" },
-        ],
-    },
+    // {
+    //     title: "Settings",
+    //     icon: <Settings />,
+    //     children: [
+    //         { name: "Profile", link: "/admin" },
+    //         { name: "Account", link: "/admin" },
+    //     ],
+    // },
 ];
 const Admin: MenuItem[] = [
     {
@@ -98,14 +98,14 @@ const Admin: MenuItem[] = [
             { name: "Duyệt KOL", link: "/admin/kolrequest" },
         ],
     },
-    {
-        title: "Settings",
-        icon: <Settings />,
-        children: [
-            { name: "Profile", link: "/admin" },
-            { name: "Account", link: "/admin" },
-        ],
-    },
+    // {
+    //     title: "Settings",
+    //     icon: <Settings />,
+    //     children: [
+    //         { name: "Profile", link: "/admin" },
+    //         { name: "Account", link: "/admin" },
+    //     ],
+    // },
 ];
 
 interface PROP {
