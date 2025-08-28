@@ -297,7 +297,7 @@ const KYC_step3 = async (req, res) => {
 
         const result = a.data.liveness
         // console.log(req.user);
-        // console.log(result);
+        console.log(result);
 
         if (Boolean(result.is_live) && result.code == 200) {
             const checkisset = await User.find({ flag: true, info_cccdId: req.user.info_cccdId })
@@ -312,8 +312,8 @@ const KYC_step3 = async (req, res) => {
             req.user.verification_status = 3
             await req.user.save()
 
-            fs.unlink(fullPath_img)
-            fs.unlink(path.join(__dirname, '../upload', req.user._id.toString()))
+            // fs.unlink(fullPath_img)
+            // fs.unlink(path.join(__dirname, '../upload', req.user._id.toString()))
 
 
             return res.status(200).json({})
