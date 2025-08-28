@@ -87,7 +87,7 @@ export default function Home() {
     {/* Ảnh */}
     <div className="md:col-span-6">
       <img
-        src="https://scontent.fsgn8-3.fna.fbcdn.net/v/t39.30808-6/480325738_1012565020906246_6857827630468779905_n.jpg?_nc_cat=104&ccb=1-7&_nc_sid=833d8c&_nc_ohc=zKvXVYGQQoQQ7kNvwHuUfv8&_nc_oc=AdnnbtJUF6TLaTwuqVjUiZBx69J826MfRBs0ENohS7YtYFfxWCVm4o9GCHYS4CLZjsxaC_0iY2bZoz4AoIuGXFPN&_nc_zt=23&_nc_ht=scontent.fsgn8-3.fna&_nc_gid=WyjF1m_1sDh3Ehza6JONyQ&oh=00_AfVuPTEC4OMMBh6roQQ3ktZvgeNW54MguRAp51BQV9qFfw&oe=68A46FAF"
+        src="/OIP.webp"
         alt="Giới thiệu"
         width={500}
         height={300}
