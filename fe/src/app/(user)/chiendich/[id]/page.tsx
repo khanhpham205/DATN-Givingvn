@@ -556,7 +556,7 @@ export default function Chiendichdetail({ params }: Prop) {
 
                                         <Button
                                             variant="contained"
-                                            onClick={donate}
+                                            onClick={()=>{setOpenModal(true)}}
                                             disabled={
                                                 chiendich.target -
                                                     chiendich.current <=
