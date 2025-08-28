@@ -30,7 +30,7 @@ export default function CampaignInProcessSection({ excludeId }: Props) {
   if (!data.length) return null;
 
   return (
-    <div className="gridsys mt-8 md:p-12">
+    <div className=" gridsys fullcol mt-8 md:p-12">
       <div className="fullcol border-b flex justify-between items-center">
         <h3>Chiến dịch đang hoạt động</h3>
         <Link

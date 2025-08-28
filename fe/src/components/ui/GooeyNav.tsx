@@ -179,7 +179,7 @@ const GooeyNav: React.FC<GooeyNavProps> = ({
                     {items.map((item, index) => (
                         <li
                             key={index}
-                            className={activeIndex === index ? "active" : ""}
+                            className={`flex justify-center items-center px-3 py-2 ${activeIndex === index ? "active" : ""}`}
                             onClick={(e) => {
                                 handleClick(e, index);
                                 item.func();
@@ -196,7 +196,7 @@ const GooeyNav: React.FC<GooeyNavProps> = ({
                 </ul>
             </nav>
             <span className="effect filter" ref={filterRef} />
-            <span className="effect text" ref={textRef} />
+            <span className="effect text flex justify-center items-center px-3 py-2" ref={textRef} />
         </div>
     );
 };
