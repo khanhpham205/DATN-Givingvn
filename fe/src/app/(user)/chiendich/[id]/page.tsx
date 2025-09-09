@@ -1,31 +1,31 @@
 /* eslint-disable @next/next/no-img-element */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 /* eslint-disable @typescript-eslint/no-unused-vars */
-"use client";
+'use client';
 
-import { Dialog } from "@mui/material";
-import { use, useEffect, useState } from "react";
-import { useAuth } from "@/Authcontext";
-import { useRouter } from "next/navigation";
+import { Dialog } from '@mui/material';
+import { use, useEffect, useState } from 'react';
+import { useAuth } from '@/Authcontext';
+import { useRouter } from 'next/navigation';
 
-import axios from "axios";
-import Image from "next/image";
+import axios from 'axios';
+import Image from 'next/image';
 
-import { Button } from "@mui/material";
-import { Bookmark } from "lucide-react";
-import { toast } from "react-toastify";
+import { Button } from '@mui/material';
+import { Bookmark } from 'lucide-react';
+import { toast } from 'react-toastify';
 
-import VolunteerForm from "@/components/VolunteerForm";
-import Loading from "@/components/loadingPage";
-import VNInput from "@/components/VNCurrencyInput";
-import DonationList from "@/components/DonateList";
-import VolunteerList from "@/components/VolunteerList";
-import Blocknotereader from "@/components/blocknotereader";
-import GooeyNav from "@/components/ui/GooeyNav";
-import CampaignInProcessSection from "@/components/CampaignInProcessSection";
-import { motion } from "framer-motion";
+import VolunteerForm from '@/components/VolunteerForm';
+import Loading from '@/components/loadingPage';
+import VNInput from '@/components/VNCurrencyInput';
+import DonationList from '@/components/DonateList';
+import VolunteerList from '@/components/VolunteerList';
+import Blocknotereader from '@/components/blocknotereader';
+import GooeyNav from '@/components/ui/GooeyNav';
+import CampaignInProcessSection from '@/components/CampaignInProcessSection';
+import { motion } from 'framer-motion';
 
-const formatVND = (value: number) => value.toLocaleString("vi-VN") + " VND";
+const formatVND = (value: number) => value.toLocaleString('vi-VN') + ' VND';
 interface Prop {
     params: Promise<{ id: string }>;
 }
@@ -50,18 +50,22 @@ export default function Chiendichdetail({ params }: Prop) {
         _id: string;
         name: string;
         avatar: string;
-    }>({ _id: "", name: "", avatar: "" });
+    }>({ _id: '', name: '', avatar: '' });
+
+    const recd = Math.ceil(toggletax ? amount : amount * 0.98);
+    const reamount = Math.ceil(toggletax ? amount / 0.98 : amount);
+    const retax = Math.ceil(reamount * 0.02);
 
     const Mount = async () => {
         const data = await axios.get(
-            `${process.env.NEXT_PUBLIC_API_URL}/chiendich/${id}`
+            `${process.env.NEXT_PUBLIC_API_URL}/chiendich/${id}`,
         );
 
         if (
             !!data.data.status &&
-            ["pending", "depositWaiting", "canceled"].includes(data.data.status)
+            ['pending', 'depositWaiting', 'canceled'].includes(data.data.status)
         ) {
-            router.push("/chiendich");
+            router.push('/chiendich');
             return;
         }
 
@@ -70,7 +74,7 @@ export default function Chiendichdetail({ params }: Prop) {
         }, 1000); // Giả lập thời gian tải dữ liệu
         setloaded(true);
         setowner(data.data.tacGia || data.data.nhanVien);
-        const token = localStorage.getItem("JWT");
+        const token = localStorage.getItem('JWT');
 
         if (token) {
             try {
@@ -78,19 +82,19 @@ export default function Chiendichdetail({ params }: Prop) {
                     `${process.env.NEXT_PUBLIC_API_URL}/user/favorite`,
                     {
                         headers: { Authorization: `Bearer ${token}` },
-                    }
+                    },
                 );
                 const exists = res.data.some(
-                    (f: any) => f._id === data.data._id
+                    (f: any) => f._id === data.data._id,
                 );
                 setIsFavorite(exists);
             } catch (err) {
-                console.error("Lỗi khi kiểm tra yêu thích:", err);
+                console.error('Lỗi khi kiểm tra yêu thích:', err);
             }
         }
 
         const res = await axios.get(
-            `${process.env.NEXT_PUBLIC_API_URL}/user/volunteer/${id}`
+            `${process.env.NEXT_PUBLIC_API_URL}/user/volunteer/${id}`,
         );
         setVolunteers(res.data.slice(0, 4));
     };
@@ -100,135 +104,87 @@ export default function Chiendichdetail({ params }: Prop) {
         // 400 Thiếu amount hoặc campaignId
         // 404 Chiến dịch không tồn tại
         if (!user) {
-            toast.warning("Bạn cần đăng nhập để ủng hộ.");
+            toast.warning('Bạn cần đăng nhập để ủng hộ.');
             return;
         } else if (!amount || amount < 10000) {
-            toast.warning("Số tiền không hợp lệ");
+            toast.warning('Số tiền không hợp lệ');
             return;
         }
 
         const fe = await fetch(
             `${process.env.NEXT_PUBLIC_API_URL}/MOMO/donate`,
             {
-                method: "POST",
+                method: 'POST',
                 headers: {
-                    Authorization: `Bearer ${localStorage.getItem("JWT")}`,
-                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${localStorage.getItem('JWT')}`,
+                    'Content-Type': 'application/json',
                 },
                 body: JSON.stringify({
-                    amount: toggletax
-                        ? Math.ceil(Number(amount / 0.95))
-                        : amount,
-                    cd: toggletax ? amount : amount * 0.95,
-                    tax: toggletax
-                        ? Math.ceil(Number((amount / 0.95) * 0.05))
-                        : amount * 0.05,
+                    cd: recd,
+                    tax: retax,
+                    amount: reamount,
                     campaignId: id,
                 }),
-            }
+            },
         );
+
         switch (fe.status) {
             case 200:
                 const dt = await fe.json();
                 window.location.href = dt.payUrl;
                 break;
             case 400:
-                toast.warning("Thiếu thông tin cần thiết");
+                toast.warning('Thiếu thông tin cần thiết');
                 break;
             case 401:
-                toast.warning("Chiến dịch đã đủ tiền quyên góp");
+                toast.warning('Chiến dịch đã đủ tiền quyên góp');
                 break;
             case 402:
-                toast.warning("Chiến dịch không hợp lệ hoặc đã kết thúc.");
+                toast.warning('Chiến dịch không hợp lệ hoặc đã kết thúc.');
                 break;
             case 404:
-                toast.warning("Chiến dịch không tồn tại.");
+                toast.warning('Chiến dịch không tồn tại.');
                 break;
             default:
-                toast.warning("Không thể tạo yêu cầu thanh toán MoMo.");
+                toast.warning('Không thể tạo yêu cầu thanh toán MoMo.');
                 break;
         }
     };
 
-    const donateVNPAY = async () => {
-        const jwt = localStorage.getItem("JWT");
-        if (!jwt) {
-            alert("Bạn cần đăng nhập để ủng hộ.");
-            return;
-        }
-
-        if (!amount || amount < 10000) {
-            alert("Số tiền không hợp lệ");
-            return;
-        }
-
-        try {
-            const res = await axios.post(
-                `${process.env.NEXT_PUBLIC_API_URL}/VNPAY/donate`,
-                {
-                    amount,
-                    chiendichId: id,
-                    content: "Ủng hộ qua VNPAY",
-                },
-                {
-                    headers: {
-                        Authorization: `Bearer ${jwt}`,
-                    },
-                }
-            );
-
-            const { paymentUrl } = res.data;
-            if (paymentUrl) {
-                window.location.href = paymentUrl; // chuyển hướng sang VNPAY
-            } else {
-                alert("Không thể tạo yêu cầu thanh toán VNPAY.");
-            }
-        } catch (err: any) {
-            console.error(
-                "❌ Lỗi khi gọi API VNPAY:",
-                err?.response?.data || err?.message
-            );
-            alert(
-                "Lỗi tạo thanh toán: " +
-                    (err?.response?.data?.message || "Không rõ")
-            );
-        }
-    };
     useEffect(() => {
         Mount();
     }, []);
     useEffect(() => {
         const query = new URLSearchParams(window.location.search);
-        const success = query.get("success");
+        const success = query.get('success');
         if (!success) return;
         switch (success) {
-            case "0":
-                toast.success("Ủng hộ thành công!");
+            case '0':
+                toast.success('Ủng hộ thành công!');
                 setAmount(0);
                 Mount();
                 break;
-            case "3":
-                toast.warning("Thông tin tài khoản không tồn tại!");
+            case '3':
+                toast.warning('Thông tin tài khoản không tồn tại!');
                 break;
-            case "17":
-                toast.warning("Số tiền không đủ để giao dịch!");
+            case '17':
+                toast.warning('Số tiền không đủ để giao dịch!');
                 break;
             default:
-                toast.warning("không thành công!");
+                toast.warning('không thành công!');
                 break;
         }
         if (!!success && success?.length > 0 && id) {
             const url = new URL(window.location.href);
-            url.searchParams.delete("success");
+            url.searchParams.delete('success');
             window.history.replaceState({}, document.title, url.toString());
         }
     }, [id, router]);
 
-    // return <div className="">{chiendich?._id}</div>
     const toggleFavorite = async () => {
-        const token = localStorage.getItem("JWT");
+        const token = localStorage.getItem('JWT');
         if (!token)
-            return toast.error("Vui lòng đăng nhập để sử dụng tính năng này");
+            return toast.error('Vui lòng đăng nhập để sử dụng tính năng này');
 
         try {
             await axios.post(
@@ -236,33 +192,33 @@ export default function Chiendichdetail({ params }: Prop) {
                 { campaignId: id },
                 {
                     headers: { Authorization: `Bearer ${token}` },
-                }
+                },
             );
             setIsFavorite((prev) => !prev);
             toast.success(
-                isFavorite ? "Đã gỡ khỏi yêu thích" : "Đã thêm vào yêu thích"
+                isFavorite ? 'Đã gỡ khỏi yêu thích' : 'Đã thêm vào yêu thích',
             );
         } catch (err) {
-            console.error("Lỗi toggle yêu thích:", err);
-            toast.error("Thao tác không thành công");
+            console.error('Lỗi toggle yêu thích:', err);
+            toast.error('Thao tác không thành công');
         }
     };
 
     const volunteer = () => {
-        const jwt = localStorage.getItem("JWT");
-        if (!jwt) return toast.error("Vui lòng đăng nhập");
+        const jwt = localStorage.getItem('JWT');
+        if (!jwt) return toast.error('Vui lòng đăng nhập');
 
         if (!user) {
-            toast.error("Không tìm thấy thông tin người dùng");
+            toast.error('Không tìm thấy thông tin người dùng');
             return;
         }
         // Kiểm tra nếu user đã là tình nguyện viên
         const isAlreadyVolunteer = volunteers.some(
-            (v) => v.userId._id === user._id
+            (v) => v.userId._id === user._id,
         );
 
         if (isAlreadyVolunteer) {
-            toast.info("Bạn đã là tình nguyện viên chiến dịch này rồi");
+            toast.info('Bạn đã là tình nguyện viên chiến dịch này rồi');
             return;
         }
 
@@ -270,34 +226,34 @@ export default function Chiendichdetail({ params }: Prop) {
             <VolunteerForm
                 campaignId={id}
                 onClose={() => setOpenDialog(false)}
-            />
+            />,
         );
         setOpenDialog(true);
     };
 
     const items = [
         {
-            label: "Mô tả chiến dịch",
+            label: 'Mô tả chiến dịch',
             func: () => {
                 settab(1);
             },
         },
         {
-            label: "Danh sách từ thiện",
+            label: 'Danh sách từ thiện',
             func: () => {
                 settab(2);
             },
         },
         {
-            label: "Tình nguyện viên đã tham gia",
+            label: 'Tình nguyện viên đã tham gia',
             func: () => {
                 settab(3);
             },
         },
     ];
-    chiendich?.status === "success" &&
+    chiendich?.status === 'success' &&
         items.push({
-            label: "Báo cáo chiến dịch",
+            label: 'Báo cáo chiến dịch',
             func: () => {
                 settab(4);
             },
@@ -319,7 +275,7 @@ export default function Chiendichdetail({ params }: Prop) {
 
                         <div className="">
                             <p className="mb-2 border-b">
-                                Bạn đang ủng hộ chiến dịch{" "}
+                                Bạn đang ủng hộ chiến dịch{' '}
                                 <span className="font-bold">
                                     {chiendich?.name}
                                 </span>
@@ -327,31 +283,19 @@ export default function Chiendichdetail({ params }: Prop) {
                             <p className="mb-2 flex justify-between">
                                 Số tiền ủng hộ:
                                 <span className=" text-red-500 self-end">
-                                    {formatVND(
-                                        toggletax ? amount : amount * 0.95
-                                    )}
+                                    {formatVND(recd)}
                                 </span>
                             </p>
                             <p className="mb-2 flex justify-between">
-                                Phí dịch vụ (5%):
+                                Phí dịch vụ (2%):
                                 <span className=" text-red-500 self-end">
-                                    {formatVND(
-                                        toggletax
-                                            ? Math.ceil(
-                                                  Number((amount / 0.95) * 0.05)
-                                              )
-                                            : amount * 0.05
-                                    )}
+                                    {formatVND(retax)}
                                 </span>
                             </p>
                             <p className="mb-2 flex justify-between border-t">
                                 Tổng số tiền cần thanh toán:
                                 <span className="font-bold text-red-500 self-end">
-                                    {formatVND(
-                                        toggletax
-                                            ? Math.ceil(Number(amount / 0.95))
-                                            : amount
-                                    )}
+                                    {formatVND(reamount)}
                                 </span>
                             </p>
                             <div className="flex items-center ">
@@ -359,14 +303,14 @@ export default function Chiendichdetail({ params }: Prop) {
                                     onClick={() => settoggletax(!toggletax)}
                                     className={`w-10 h-5 !rounded-full flex items-center px-1 ${
                                         toggletax
-                                            ? "bg-blue-600"
-                                            : "bg-gray-300"
+                                            ? 'bg-blue-600'
+                                            : 'bg-gray-300'
                                     }`}
                                 >
                                     <motion.span
                                         layout
                                         transition={{
-                                            type: "spring",
+                                            type: 'spring',
                                             stiffness: 500,
                                             damping: 30,
                                         }}
@@ -374,7 +318,7 @@ export default function Chiendichdetail({ params }: Prop) {
                                         animate={{ x: toggletax ? 19 : 0 }}
                                     />
                                 </button>
-                                <span>Tôi chịu thuế nền tảng 5%</span>
+                                <span>Tôi chịu thuế nền tảng 2%</span>
                             </div>
                         </div>
                         <div className="flex gap-2 justify-end">
@@ -385,8 +329,8 @@ export default function Chiendichdetail({ params }: Prop) {
                                     donate();
                                 }}
                             >
-                                {" "}
-                                Xác nhận thanh toán{" "}
+                                {' '}
+                                Xác nhận thanh toán{' '}
                             </Button>
 
                             <Button
@@ -394,8 +338,8 @@ export default function Chiendichdetail({ params }: Prop) {
                                 color="error"
                                 onClick={() => setOpenModal(false)}
                             >
-                                {" "}
-                                Hủy{" "}
+                                {' '}
+                                Hủy{' '}
                             </Button>
                         </div>
                     </div>
@@ -433,14 +377,14 @@ export default function Chiendichdetail({ params }: Prop) {
                                     className="cursor-pointer bg-white p-1 rounded-full shadow"
                                     title={
                                         isFavorite
-                                            ? "Bỏ khỏi yêu thích"
-                                            : "Thêm vào yêu thích"
+                                            ? 'Bỏ khỏi yêu thích'
+                                            : 'Thêm vào yêu thích'
                                     }
                                 >
                                     <Bookmark
                                         size={25}
-                                        color={isFavorite ? "#2563eb" : "gray"}
-                                        fill={isFavorite ? "#2563eb" : "none"}
+                                        color={isFavorite ? '#2563eb' : 'gray'}
+                                        fill={isFavorite ? '#2563eb' : 'none'}
                                     />
                                 </div>
                             </div>
@@ -457,7 +401,7 @@ export default function Chiendichdetail({ params }: Prop) {
                                             src={
                                                 owner.avatar
                                                     ? owner.avatar
-                                                    : "/user.png"
+                                                    : '/user.png'
                                             }
                                             alt="anh"
                                         />
@@ -481,7 +425,7 @@ export default function Chiendichdetail({ params }: Prop) {
                                                     ((amount +
                                                         chiendich.current) /
                                                         chiendich.target) *
-                                                        100
+                                                        100,
                                                 )}%`,
                                             }}
                                         ></div>
@@ -492,7 +436,7 @@ export default function Chiendichdetail({ params }: Prop) {
                                                 width: `${Math.round(
                                                     (chiendich.current /
                                                         chiendich.target) *
-                                                        100
+                                                        100,
                                                 )}%`,
                                             }}
                                         ></div>
@@ -503,18 +447,18 @@ export default function Chiendichdetail({ params }: Prop) {
                                             chiendich.current /
                                                 chiendich.target ==
                                             1
-                                                ? "absolute w-full text-center"
-                                                : ""
+                                                ? 'absolute w-full text-center'
+                                                : ''
                                         }
                                     `}
                                         >
-                                            {" "}
+                                            {' '}
                                             {Math.round(
                                                 (chiendich.current /
                                                     chiendich.target) *
-                                                    100
-                                            )}{" "}
-                                            %{" "}
+                                                    100,
+                                            )}{' '}
+                                            %{' '}
                                         </p>
                                     </div>
 
@@ -532,14 +476,14 @@ export default function Chiendichdetail({ params }: Prop) {
                                         <VNInput
                                             onChange={(
                                                 _: string,
-                                                num: number
+                                                num: number,
                                             ) => setAmount(num)}
                                             value={
                                                 amount
                                                     ? amount.toLocaleString(
-                                                          "vi-VN"
+                                                          'vi-VN',
                                                       )
-                                                    : ""
+                                                    : ''
                                             }
                                             min={10000}
                                             max={
@@ -553,17 +497,21 @@ export default function Chiendichdetail({ params }: Prop) {
                                         />
                                     </div>
                                     <div className="flex gap-2">
-
                                         <Button
                                             variant="contained"
-                                            onClick={()=>{setOpenModal(true)}}
+                                            onClick={() => {
+                                                setOpenModal(true);
+                                            }}
                                             disabled={
                                                 chiendich.target -
                                                     chiendich.current <=
                                                 0
                                             }
                                             className="text-sm text-nowrap"
-                                        > Ủng hộ</Button>
+                                        >
+                                            {' '}
+                                            Ủng hộ
+                                        </Button>
                                         <Button
                                             variant="outlined"
                                             onClick={volunteer}
@@ -572,7 +520,6 @@ export default function Chiendichdetail({ params }: Prop) {
                                             Tình nguyện viên CD
                                         </Button>
                                     </div>
-
                                 </div>
                             </div>
                         </div>
@@ -591,13 +538,13 @@ export default function Chiendichdetail({ params }: Prop) {
                     />
                 </div>
 
-                <div className={`${tab === 1 ? "" : "hidden"} fullcol`}>
+                <div className={`${tab === 1 ? '' : 'hidden'} fullcol`}>
                     <Blocknotereader content={chiendich?.desc} />
                 </div>
-                <div className={`${tab === 2 ? "" : "hidden"} fullcol`}>
+                <div className={`${tab === 2 ? '' : 'hidden'} fullcol`}>
                     <DonationList id={id} />
                 </div>
-                <div className={`${tab === 3 ? "" : "hidden"} fullcol`}>
+                <div className={`${tab === 3 ? '' : 'hidden'} fullcol`}>
                     <VolunteerList id={id} volunteers={volunteers} />
                 </div>
                 <CampaignInProcessSection excludeId={id} />

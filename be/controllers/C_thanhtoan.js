@@ -1,10 +1,10 @@
-const crypto = require("crypto");
-const qs = require("qs");
-const mongoose = require("mongoose");
+const crypto = require('crypto');
+const qs = require('qs');
+const mongoose = require('mongoose');
 // const https = require("https");
-const axios = require("axios");
-const form = require("form-data");
-const nodemailer = require('nodemailer')
+const axios = require('axios');
+const form = require('form-data');
+const nodemailer = require('nodemailer');
 
 const {
     VNPay,
@@ -13,21 +13,21 @@ const {
     VnpLocale,
     dateFormat,
     VerifyReturnUrl,
-} = require("vnpay");
+} = require('vnpay');
 
-const Quyengop = require("../models/M_quyenGop");
-const Chiendich = require("../models/M_chiendich");
-const Deposit = require("../models/M_depositPayment");
-const M_viDoanhNghiepTransaction = require("../models/M_viDoanhNghiepTransaction");
-const M_viDoanhNghiep = require("../models/M_viDoanhNghiep");
+const Quyengop = require('../models/M_quyenGop');
+const Chiendich = require('../models/M_chiendich');
+const Deposit = require('../models/M_depositPayment');
+const M_viDoanhNghiepTransaction = require('../models/M_viDoanhNghiepTransaction');
+const M_viDoanhNghiep = require('../models/M_viDoanhNghiep');
 
 const transporter = nodemailer.createTransport({
-    service: "gmail",
+    service: 'gmail',
     auth: {
         user: process.env.EMAIL_USER,
         pass: process.env.EMAIL_PASS,
     },
-}); 
+});
 
 const config = {
     frontEndUrl: process.env.FRONT_END_URL,
@@ -40,9 +40,9 @@ const momoConfig = {
     accessKey: process.env.MOMO_ACCESS_KEY,
     secretKey: process.env.MOMO_SECRET_KEY,
     partnerCode: process.env.MOMO_PARTNER_CODE,
-    requestType: "payWithMethod",
+    requestType: 'payWithMethod',
 
-    refundUrl: "https://test-payment.momo.vn/v2/gateway/api/refund",
+    refundUrl: 'https://test-payment.momo.vn/v2/gateway/api/refund',
 
     redirectUrl: `${process.env.BASE_URL}/MOMO/payment/callback`,
     ipnUrl: `${process.env.BASE_URL}/MOMO/payment/callback`,
@@ -52,9 +52,9 @@ const momoConfig = {
 const vnpay = new VNPay({
     tmnCode: process.env.VNPAY_TMN_CODE,
     secureSecret: process.env.VNPAY_HASH_SECRET,
-    vnpayHost: "https://sandbox.vnpayment.vn/paymentv2/vpcpay.html",
+    vnpayHost: 'https://sandbox.vnpayment.vn/paymentv2/vpcpay.html',
     testMode: true,
-    hashAlgorithm: "SHA512",
+    hashAlgorithm: 'SHA512',
     loggerFn: ignoreLogger,
 });
 
@@ -64,38 +64,42 @@ const DonateMOMO = async (req, res) => {
     // 400 Thiếu amount hoặc campaignId
     // 404 Chiến dịch không tồn tại
 
-    const { amount , cd, tax , campaignId, paymentCode } = req.body;
-    console.log(req.body);
-    
+    const { amount, cd, tax, campaignId, paymentCode } = req.body;
+
     if (!amount || !campaignId)
         return res
             .status(400)
-            .json({ message: "Thiếu amount hoặc campaignId" });
-    if(cd + tax != amount) return res.status(403).json({message: "Số tiền không hợp lệ"})
+            .json({ message: 'Thiếu amount hoặc campaignId' });
+    // console.log(cd, tax, amount);
+
+    if (cd + tax != amount)
+        return res.status(403).json({ message: 'Số tiền không hợp lệ' });
 
     const chiendich = await Chiendich.findById(campaignId);
     if (!chiendich) {
-        return res.status(404).json({ message: "Chiến dịch không tồn tại" });
+        return res.status(404).json({ message: 'Chiến dịch không tồn tại' });
     } else if (chiendich.current >= chiendich.target) {
         return res
             .status(401)
-            .json({ message: "Chiến dịch đã đủ số tiền quyên góp" });
-    } else if (chiendich.status != "inProcess") {
-        return res
-            .status(402)
-            .json({
-                message: "Chiến dịch đang không trong trạng thái kêu gọi",
-            });
+            .json({ message: 'Chiến dịch đã đủ số tiền quyên góp' });
+    } else if (chiendich.status != 'inProcess') {
+        return res.status(402).json({
+            message: 'Chiến dịch đang không trong trạng thái kêu gọi',
+        });
     }
 
-    // const orderId = momoConfig.partnerCode + Date.now();
     const orderId = new mongoose.Types.ObjectId();
     const requestId = orderId;
-    const orderInfo = "Thanh toán với MoMo";
+    const orderInfo = 'Thanh toán với MoMo';
 
     const extraData = Buffer.from(
-        JSON.stringify({ campaignId, cd, tax, userId: req.user._id.toString() })
-    ).toString("base64");
+        JSON.stringify({
+            campaignId,
+            cd,
+            tax,
+            userId: req.user._id.toString(),
+        }),
+    ).toString('base64');
 
     const rawSignature =
         `accessKey=${momoConfig.accessKey}&amount=${amount}&extraData=${extraData}` +
@@ -104,41 +108,41 @@ const DonateMOMO = async (req, res) => {
         `&requestId=${requestId}&requestType=${momoConfig.requestType}`;
 
     const signature = crypto
-        .createHmac("sha256", momoConfig.secretKey)
+        .createHmac('sha256', momoConfig.secretKey)
         .update(rawSignature)
-        .digest("hex");
+        .digest('hex');
 
     const requestBody = JSON.stringify({
         partnerCode: momoConfig.partnerCode,
-        partnerName: "GivingVn",
-        storeId: "GivingStore",
+        partnerName: 'GivingVn',
+        storeId: 'GivingStore',
         requestId,
         amount: amount.toString(),
         orderId,
         orderInfo,
         redirectUrl: momoConfig.redirectUrl,
         ipnUrl: momoConfig.ipnUrl,
-        lang: "vi",
+        lang: 'vi',
         requestType: momoConfig.requestType,
         autoCapture: true,
         extraData,
-        orderGroupId: "",
+        orderGroupId: '',
         signature,
         ...(paymentCode ? { paymentCode } : {}),
     });
     try {
         const momoRes = await axios.post(
-            "https://test-payment.momo.vn/v2/gateway/api/create",
+            'https://test-payment.momo.vn/v2/gateway/api/create',
             JSON.parse(requestBody),
             {
                 headers: {
-                    "Content-Type": "application/json",
+                    'Content-Type': 'application/json',
                 },
-            }
+            },
         );
         const response = momoRes.data;
         return res.status(200).json({
-            message: "Request sent successfully",
+            message: 'Request sent successfully',
             resultCode: response.resultCode,
             messageFromMoMo: response.message,
             payUrl: response.payUrl || response.deeplink || null,
@@ -147,27 +151,19 @@ const DonateMOMO = async (req, res) => {
             data: response,
         });
     } catch (e) {
-        console.error("MoMo error:", e.message);
+        console.error('MoMo error:', e.message);
         return res.status(500).json({
-            message: "Lỗi khi tạo yêu cầu thanh toán MoMo",
+            message: 'Lỗi khi tạo yêu cầu thanh toán MoMo',
             error: e.message,
         });
     }
 };
 const MOMOReturn = async (req, res) => {
     try {
-        const { 
-            orderId, 
-            amount, 
-            extraData, 
-            resultCode, 
-            signature, 
-            ...others            
-        } =
+        const { orderId, amount, extraData, resultCode, signature, ...others } =
             req.query;
 
         console.log(req.query);
-        
 
         const rawSignature =
             `accessKey=${momoConfig.accessKey}&amount=${amount}&extraData=${extraData}` +
@@ -176,15 +172,15 @@ const MOMOReturn = async (req, res) => {
             `&responseTime=${others.responseTime}&resultCode=${resultCode}&transId=${others.transId}`;
 
         const expectedSignature = crypto
-            .createHmac("sha256", momoConfig.secretKey)
+            .createHmac('sha256', momoConfig.secretKey)
             .update(rawSignature)
-            .digest("hex");
+            .digest('hex');
 
         if (expectedSignature !== signature)
-            return res.status(400).json({ message: "Invalid signature" });
+            return res.status(400).json({ message: 'Invalid signature' });
 
         const donateAmount = parseInt(amount);
-        const extra = JSON.parse(Buffer.from(extraData, "base64").toString());
+        const extra = JSON.parse(Buffer.from(extraData, 'base64').toString());
         const campaignId = extra.campaignId;
         const userId = extra.userId;
         const cdAmount = parseInt(extra.cd);
@@ -193,7 +189,7 @@ const MOMOReturn = async (req, res) => {
         if (!campaignId || !userId) {
             return res
                 .status(400)
-                .json({ message: "Thiếu campaignId hoặc userId" });
+                .json({ message: 'Thiếu campaignId hoặc userId' });
         }
 
         const newDonation = new Quyengop({
@@ -201,10 +197,10 @@ const MOMOReturn = async (req, res) => {
             user: userId,
             chiendich: campaignId,
             amount: cdAmount, // Trừ thuế nền tảng 5%
-            content: "Ủng hộ qua MoMo",
+            content: 'Ủng hộ qua MoMo',
             isAnonymous: false,
-            status: "success",
-            paymentGateway: "momo",
+            status: 'success',
+            paymentGateway: 'momo',
             transactionId: others.transId,
             transactionDate: new Date(),
         });
@@ -213,51 +209,50 @@ const MOMOReturn = async (req, res) => {
         const campaign = await Chiendich.findByIdAndUpdate(
             campaignId,
             { $inc: { current: cdAmount, currentMO: cdAmount } },
-            { new: true }
+            { new: true },
         );
 
         if (campaign.current >= campaign.target) {
-            campaign.status = "waitDisbursement1";
+            campaign.status = 'waitDisbursement1';
             await campaign.save();
         }
 
-        taxPlatform(newDonation,taxAmount)
+        taxPlatform(newDonation, taxAmount);
 
         await newDonation.save();
         return res.redirect(
-            `${process.env.FRONT_END_URL}/chiendich/${campaignId}?success=${resultCode}`
+            `${process.env.FRONT_END_URL}/chiendich/${campaignId}?success=${resultCode}`,
         );
-
     } catch (err) {
         return res
             .status(500)
-            .json({ message: "Lỗi xử lý callback", error: err.message });
+            .json({ message: 'Lỗi xử lý callback', error: err.message });
     }
 };
 
 const PayDopositMOMO = async (req, res) => {
     const chiendichId = req.body.chiendichId;
     if (!chiendichId)
-        return res.status(404).json({ message: "Không tìm thấy chiến dịch" });
+        return res.status(404).json({ message: 'Không tìm thấy chiến dịch' });
 
     const { paymentCode } = req.body;
     const chiendich = await Chiendich.findById(chiendichId);
 
     if (!chiendich)
-        return res.status(404).json({ message: "Không tìm thấy chiến dịch" });
+        return res.status(404).json({ message: 'Không tìm thấy chiến dịch' });
     if (chiendich.deposit >= chiendich.target * 0.3)
         return res
             .status(400)
-            .json({ message: "Chiến dịch đã đủ tiền thế chân" });
+            .json({ message: 'Chiến dịch đã đủ tiền thế chân' });
 
     const amount = chiendich.target * 0.3 - chiendich.deposit;
 
     const orderId = momoConfig.partnerCode + Date.now();
-    const orderInfo = "Thanh toán với MoMo";
+    const orderInfo = 'Thanh toán với MoMo';
 
     const extraData = Buffer.from(
-        JSON.stringify({ chiendichId, userId: req.user._id.toString() })
-    ).toString("base64");
+        JSON.stringify({ chiendichId, userId: req.user._id.toString() }),
+    ).toString('base64');
 
     const rawSignature = [
         `accessKey=${momoConfig.accessKey}`,
@@ -270,16 +265,16 @@ const PayDopositMOMO = async (req, res) => {
         `redirectUrl=${momoConfig.depositReturnUrl}`,
         `requestId=${orderId}`,
         `requestType=${momoConfig.requestType}`,
-    ].join("&");
+    ].join('&');
 
     const signature = crypto
-        .createHmac("sha256", momoConfig.secretKey)
+        .createHmac('sha256', momoConfig.secretKey)
         .update(rawSignature)
-        .digest("hex");
+        .digest('hex');
 
     const requestBody = JSON.stringify({
-        partnerName: "GivingVn",
-        storeId: "GivingStore",
+        partnerName: 'GivingVn',
+        storeId: 'GivingStore',
 
         partnerCode: momoConfig.partnerCode,
         amount: amount.toString(),
@@ -289,68 +284,27 @@ const PayDopositMOMO = async (req, res) => {
         orderInfo,
         redirectUrl: momoConfig.depositReturnUrl,
         ipnUrl: momoConfig.depositReturnUrl,
-        lang: "vi",
+        lang: 'vi',
         requestType: momoConfig.requestType,
         autoCapture: true,
         extraData,
-        orderGroupId: "",
+        orderGroupId: '',
         signature,
         ...(paymentCode ? { paymentCode } : {}),
     });
-
-    // const options = {
-    //     hostname: "test-payment.momo.vn",
-    //     port: 443,
-    //     path: "/v2/gateway/api/create",
-    //     method: "POST",
-    //     headers: {
-    //         "Content-Type": "application/json",
-    //         "Content-Length": Buffer.byteLength(requestBody),
-    //     },
-    // };
-
-    // const momoReq = https.request(options, (momoRes) => {
-    //     let data = "";
-    //     momoRes.on("data", (chunk) => (data += chunk));
-    //     momoRes.on("end", () => {
-    //         const response = JSON.parse(data);
-    //         // console.log("✅ MoMo response:", response);
-    //         res.status(200).json({
-    //             message: "Request sent successfully",
-    //             resultCode: response.resultCode,
-    //             messageFromMoMo: response.message,
-    //             payUrl: response.payUrl || response.deeplink || null,
-    //             orderId: response.orderId,
-    //             requestId: response.requestId,
-    //             data: response,
-    //         });
-    //     });
-    // });
-
-    // momoReq.on("error", (e) => {
-    //     console.error("MoMo error:", e.message);
-    //     res.status(500).json({
-    //         message: "Lỗi khi gửi yêu cầu MoMo",
-    //         error: e.message,
-    //     });
-    // });
-    // momoReq.write(requestBody);
-    // momoReq.end();
-
-    // Thay thế đoạn gửi request MoMo bằng axios
     try {
         const momoResponse = await axios.post(
-            "https://test-payment.momo.vn/v2/gateway/api/create",
+            'https://test-payment.momo.vn/v2/gateway/api/create',
             JSON.parse(requestBody),
             {
                 headers: {
-                    "Content-Type": "application/json",
+                    'Content-Type': 'application/json',
                 },
-            }
+            },
         );
         const response = momoResponse.data;
         res.status(200).json({
-            message: "Request sent successfully",
+            message: 'Request sent successfully',
             resultCode: response.resultCode,
             messageFromMoMo: response.message,
             payUrl: response.payUrl || response.deeplink || null,
@@ -359,9 +313,9 @@ const PayDopositMOMO = async (req, res) => {
             data: response,
         });
     } catch (e) {
-        console.error("MoMo error:", e.message);
+        console.error('MoMo error:', e.message);
         res.status(500).json({
-            message: "Lỗi khi gửi yêu cầu MoMo",
+            message: 'Lỗi khi gửi yêu cầu MoMo',
             error: e.message,
         });
     }
@@ -377,14 +331,14 @@ const PayDopositMOMOReturn = async (req, res) => {
         `&responseTime=${others.responseTime}&resultCode=${resultCode}&transId=${others.transId}`;
 
     const expectedSignature = crypto
-        .createHmac("sha256", momoConfig.secretKey)
+        .createHmac('sha256', momoConfig.secretKey)
         .update(rawSignature)
-        .digest("hex");
+        .digest('hex');
 
     if (expectedSignature !== signature)
-        return res.status(400).json({ message: "Invalid signature" });
+        return res.status(400).json({ message: 'Invalid signature' });
 
-    const extra = JSON.parse(Buffer.from(extraData, "base64").toString());
+    const extra = JSON.parse(Buffer.from(extraData, 'base64').toString());
     console.log(extra);
 
     const { chiendichId, userId } = extra;
@@ -393,25 +347,25 @@ const PayDopositMOMOReturn = async (req, res) => {
     });
     if (existing) {
         return res.redirect(
-            `${config.frontEndUrl}chiendich/quanly/${chiendichId}?success=0`
+            `${config.frontEndUrl}chiendich/quanly/${chiendichId}?success=0`,
         );
     }
 
     if (!chiendichId || !userId) {
         return res
             .status(400)
-            .json({ message: "Thiếu campaignId hoặc userId" });
+            .json({ message: 'Thiếu campaignId hoặc userId' });
     }
 
     // Cập nhật chiến dịch
     const chiendich = await Chiendich.findByIdAndUpdate(
         chiendichId,
         { $inc: { deposit: parseInt(amount) } },
-        { new: true }
+        { new: true },
     );
 
     if (chiendich.deposit >= chiendich.target * 0.3) {
-        chiendich.status = "inProcess"; // Cập nhật trạng thái chiến dịch nếu đã đạt mục tiêu
+        chiendich.status = 'inProcess'; // Cập nhật trạng thái chiến dịch nếu đã đạt mục tiêu
         await chiendich.save();
     }
 
@@ -419,24 +373,24 @@ const PayDopositMOMOReturn = async (req, res) => {
         user: userId,
         chiendich: chiendichId,
         amount: parseInt(amount),
-        status: "success",
-        paymentGateway: "momo",
+        status: 'success',
+        paymentGateway: 'momo',
         transactionId: others.transId,
         transactionDate: new Date(),
     });
     await depositpay.save();
     try {
         return res.redirect(
-            `${process.env.FRONT_END_URL}/chiendich/quanly/${chiendichId}?success=${resultCode}`
+            `${process.env.FRONT_END_URL}/chiendich/quanly/${chiendichId}?success=${resultCode}`,
         );
     } catch (err) {
         return res
             .status(500)
-            .json({ message: "Lỗi xử lý callback", error: err.message });
+            .json({ message: 'Lỗi xử lý callback', error: err.message });
     }
 };
 
-// ____________________VNPAY____________________ ko dùng 
+// ____________________VNPAY____________________ ko dùng
 // const DonateVNPAY = async (req, res) => {
 //     try {
 //         const { amount, content, chiendichId } = req.body;
@@ -709,14 +663,16 @@ const PayDopositMOMOReturn = async (req, res) => {
 // };
 
 // ____________________REFUND____________________
-const moduleRefundMOMO = async (id,amount) => {
+const moduleRefundMOMO = async (id, amount) => {
     // id : _id của bản ghi quyên góp (được lưu thay thế vnp_TmnCode(VNPAY)
     // return false;
-    const quyengop = await Quyengop.findById(id).populate('chiendich').populate('user');
+    const quyengop = await Quyengop.findById(id)
+        .populate('chiendich')
+        .populate('user');
     if (!quyengop) return false;
-    else if(!amount) return false;
-    else if (quyengop.paymentGateway != "momo") return false;
-    else if(quyengop.status == "refunded") return false
+    else if (!amount) return false;
+    else if (quyengop.paymentGateway != 'momo') return false;
+    else if (quyengop.status == 'refunded') return false;
 
     const rawSignature = [
         `accessKey=${momoConfig.accessKey}`,
@@ -726,11 +682,11 @@ const moduleRefundMOMO = async (id,amount) => {
         `partnerCode=${momoConfig.partnerCode}`,
         `requestId=${quyengop._id}`,
         `transId=${quyengop.transactionId}`,
-    ].join("&");
+    ].join('&');
     const signature = crypto
-        .createHmac("sha256", momoConfig.secretKey)
+        .createHmac('sha256', momoConfig.secretKey)
         .update(rawSignature)
-        .digest("hex");
+        .digest('hex');
 
     try {
         const response = await axios.post(momoConfig.refundUrl, {
@@ -740,34 +696,40 @@ const moduleRefundMOMO = async (id,amount) => {
             requestId: String(quyengop._id),
             orderId: String(quyengop._id + new Date().getTime()),
             transId: String(quyengop.transactionId),
-            orderInfo: "Refund",
+            orderInfo: 'Refund',
             signature: signature,
         });
         if (response.status == 200) {
-            quyengop.status = "refunded";
+            quyengop.status = 'refunded';
             await quyengop.save();
             const chiendich = await Chiendich.findById(quyengop.chiendich);
             chiendich.current -= amount;
             await chiendich.save();
-            
+
             transporter.sendMail({
                 from: process.env.EMAIL_USER,
                 to: quyengop.user.email,
                 subject: `Hoàn tiền từ chiến dịch ${quyengop.chiendich.name}`,
-                text: `Hoàn tiền từ chiến dịch ${quyengop.chiendich.name}\nSố tiền: ${quyengop.amount} VNĐ\nMã truy cứu: ${response.data.transId}\nNgày: ${new Date().toLocaleDateString()}\nThời gian: ${new Date().toLocaleTimeString()}
+                text: `Hoàn tiền từ chiến dịch ${
+                    quyengop.chiendich.name
+                }\nSố tiền: ${quyengop.amount} VNĐ\nMã truy cứu: ${
+                    response.data.transId
+                }\nNgày: ${new Date().toLocaleDateString()}\nThời gian: ${new Date().toLocaleTimeString()}
                 `,
             });
 
             return true;
         } else return false;
-    } catch (error) { console.log(error);}
+    } catch (error) {
+        console.log(error);
+    }
 };
-const moduleRefundDepositMoMo = async (id,amount) => {
+const moduleRefundDepositMoMo = async (id, amount) => {
     // id chien dich
-    const deposit = await Deposit.findOne({chiendich:id}).populate('user');
+    const deposit = await Deposit.findOne({ chiendich: id }).populate('user');
     if (!deposit) return false;
-    else if(!amount) return false;
-    else if(deposit.status == "refunded") return false
+    else if (!amount) return false;
+    else if (deposit.status == 'refunded') return false;
 
     const rawSignature = [
         `accessKey=${momoConfig.accessKey}`,
@@ -777,11 +739,11 @@ const moduleRefundDepositMoMo = async (id,amount) => {
         `partnerCode=${momoConfig.partnerCode}`,
         `requestId=${deposit._id}`,
         `transId=${deposit.transactionId}`,
-    ].join("&");
+    ].join('&');
     const signature = crypto
-        .createHmac("sha256", momoConfig.secretKey)
+        .createHmac('sha256', momoConfig.secretKey)
         .update(rawSignature)
-        .digest("hex");
+        .digest('hex');
     try {
         const response = await axios.post(momoConfig.refundUrl, {
             partnerCode: momoConfig.partnerCode,
@@ -790,21 +752,25 @@ const moduleRefundDepositMoMo = async (id,amount) => {
             requestId: String(deposit._id),
             orderId: String(deposit._id + new Date().getTime()),
             transId: String(deposit.transactionId),
-            orderInfo: "Refund",
+            orderInfo: 'Refund',
             signature: signature,
         });
         if (response.status == 200) {
-            deposit.status = "refunded";
+            deposit.status = 'refunded';
             await deposit.save();
             const chiendich = await Chiendich.findById(id);
             chiendich.deposit -= amount;
             await chiendich.save();
-            
+
             transporter.sendMail({
                 from: process.env.EMAIL_USER,
                 to: deposit.user.email,
                 subject: `Hoàn tiền từ chiến dịch ${quyengop.chiendich.name}`,
-                text: `Hoàn tiền từ chiến dịch ${quyengop.chiendich.name}\nSố tiền: ${quyengop.amount} VNĐ\nMã truy cứu: ${response.data.transId}\nNgày: ${new Date().toLocaleDateString()}\nThời gian: ${new Date().toLocaleTimeString()}
+                text: `Hoàn tiền từ chiến dịch ${
+                    quyengop.chiendich.name
+                }\nSố tiền: ${quyengop.amount} VNĐ\nMã truy cứu: ${
+                    response.data.transId
+                }\nNgày: ${new Date().toLocaleDateString()}\nThời gian: ${new Date().toLocaleTimeString()}
                 `,
             });
             return true;
@@ -814,32 +780,30 @@ const moduleRefundDepositMoMo = async (id,amount) => {
     }
 };
 
-
 // _________________Thuế nền tảng_________________
-const taxPlatform = async(donation, tax) => {
+const taxPlatform = async (donation, tax) => {
     const newViDoanhNghiepTransaction = new M_viDoanhNghiepTransaction({
         amount: tax,
-        type: "thu",
-        content: `Thu từ Thuế nền tảng 5% của quyenGop ${donation._id}`,
-    })
+        type: 'thu',
+        content: `Thu từ Thuế nền tảng 2% của quyenGop ${donation._id}`,
+    });
 
-    M_viDoanhNghiep.findOne({ name: "GivingVn" })
-    .then((viDoanhNghiep) =>{
+    M_viDoanhNghiep.findOne({ name: 'GivingVn' }).then((viDoanhNghiep) => {
         // console.log("Vi doanh nghiep", viDoanhNghiep);
         // console.log("Vi doanh nghiep trans ", newViDoanhNghiepTransaction);
-        if(!!viDoanhNghiep){
+        if (!!viDoanhNghiep) {
             viDoanhNghiep.balance += Number(tax);
             viDoanhNghiep.save();
             newViDoanhNghiepTransaction.save();
-        }else{
+        } else {
             const newViDoanhNghiep = new M_viDoanhNghiep({
-                name: "GivingVn",
+                name: 'GivingVn',
                 balance: tax,
             });
             newViDoanhNghiep.save();
         }
-    })
-}
+    });
+};
 
 module.exports = {
     DonateMOMO,

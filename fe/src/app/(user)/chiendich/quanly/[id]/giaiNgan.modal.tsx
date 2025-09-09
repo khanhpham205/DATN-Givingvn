@@ -1,14 +1,14 @@
 /* eslint-disable @next/next/no-img-element */
 /* eslint-disable @typescript-eslint/no-unused-vars */
-import { useEffect, useState } from "react";
-import { toast } from "react-toastify";
-import Button from "react-bootstrap/Button";
-import Modal from "react-bootstrap/Modal";
+import { useEffect, useState } from 'react';
+import { toast } from 'react-toastify';
+import Button from 'react-bootstrap/Button';
+import Modal from 'react-bootstrap/Modal';
 
-import VNInput from "@/components/VNCurrencyInput";
+import VNInput from '@/components/VNCurrencyInput';
 
 const apiurl = process.env.NEXT_PUBLIC_API_URL;
-const formatVND = (value: number) => value.toLocaleString("vi-VN") + " VND";
+const formatVND = (value: number) => value.toLocaleString('vi-VN') + ' VND';
 interface Prop {
     ShowModel: boolean;
     setShowModel: (value: boolean) => void;
@@ -19,19 +19,19 @@ export default function GiaiNgan({ ShowModel, setShowModel, id }: Prop) {
     const [stage, setStage] = useState<number>(1);
     const [amount, setamount] = useState<number>();
     const [file, setfile] = useState<File | null>(null);
-    const [files, setfiles] = useState<File[] >([]);
-    const [stk, setstk] = useState<string>("");
+    const [files, setfiles] = useState<File[]>([]);
+    const [stk, setstk] = useState<string>('');
 
-    const [amountin, setamountin] = useState<string>("100.000");
+    const [amountin, setamountin] = useState<string>('100.000');
     const [current, setcurrent] = useState<number>();
     const [depositholding, setdepositholding] = useState<number>(0);
 
     const callgiaingan1 = async () => {
         const res = await fetch(`${apiurl}/chiendich/giaingan/${id}`, {
-            method: "POST",
+            method: 'POST',
             headers: {
-                Authorization: `Bearer ${localStorage.getItem("JWT")}`,
-                "Content-Type": "application/json",
+                Authorization: `Bearer ${localStorage.getItem('JWT')}`,
+                'Content-Type': 'application/json',
             },
             body: JSON.stringify({
                 stk: stk,
@@ -39,84 +39,95 @@ export default function GiaiNgan({ ShowModel, setShowModel, id }: Prop) {
         });
         switch (res.status) {
             case 200:
-                toast.success("Yêu cầu giải ngân thành công");
+                toast.success('Yêu cầu giải ngân thành công');
                 setShowModel(false);
                 break;
             case 400:
-                toast.error("Vui lòng nhập số tài khoản nhận tiền");
+                toast.error('Vui lòng nhập số tài khoản nhận tiền');
                 break;
             case 405:
                 toast.error(
-                    "Bạn đã có yêu cầu giải ngân đang chờ xử lý, Vui lòng chờ xử lý"
+                    'Bạn đã có yêu cầu giải ngân đang chờ xử lý, Vui lòng chờ xử lý',
                 );
                 break;
             case 404:
-                toast.error("Không tìm thấy chiến dịch");
+                toast.error('Không tìm thấy chiến dịch');
                 break;
             case 401:
                 toast.error(
-                    "Bạn không có quyền truy cập, chỉnh sửa chiến dịch này"
+                    'Bạn không có quyền truy cập, chỉnh sửa chiến dịch này',
                 );
                 break;
             case 402:
-                toast.error("Chiến dịch không thể giải ngân");
+                toast.error('Chiến dịch không thể giải ngân');
                 break;
             case 403:
-                toast.error("Số tiền giải ngân không hợp lệ");
+                toast.error('Số tiền giải ngân không hợp lệ');
                 break;
             case 406:
-                toast.error("Vui lòng nhập các hạng mục chi tiêu trước");
+                toast.error('Vui lòng nhập các hạng mục chi tiêu trước');
                 break;
             default:
-                toast.error("Lỗi không xác định");
+                toast.error('Lỗi không xác định');
                 break;
         }
     };
 
     const callgiaingan23 = async () => {
-        if(!files || files.length == 0 ) return toast.error("Vui lòng chọn ảnh minh chứng sử dụng số tiền đã giải ngân");
+        if (!files || files.length == 0)
+            return toast.error(
+                'Vui lòng chọn ảnh minh chứng sử dụng số tiền đã giải ngân',
+            );
         const formData = new FormData();
-        formData.append("stk", stk);
-        formData.append("amountinput", String(parseInt(amountin.replace(/\./g, ""), 10)));
+        formData.append('stk', stk);
+        formData.append(
+            'amountinput',
+            String(parseInt(amountin.replace(/\./g, ''), 10)),
+        );
         // formData.append("filesudung", JSON.stringify(files));
         files.forEach((file) => {
-            formData.append("filesudung", file);
+            formData.append('filesudung', file);
         });
+
         const res = await fetch(`${apiurl}/chiendich/giaingan/${id}`, {
-            method: "POST",
+            method: 'POST',
             headers: {
-                Authorization: `Bearer ${localStorage.getItem("JWT")}`,
+                Authorization: `Bearer ${localStorage.getItem('JWT')}`,
             },
             body: formData,
         });
         switch (res.status) {
             case 200:
-                toast.success("Yêu cầu giải ngân thành công");
+                toast.success('Yêu cầu giải ngân thành công');
                 setShowModel(false);
                 break;
             case 400:
-                toast.error("Vui lòng nhập số tài khoản nhận tiền");
+                toast.error('Vui lòng nhập số tài khoản nhận tiền');
                 break;
             case 405:
-                toast.error("Bạn đã có yêu cầu giải ngân đang chờ xử lý, Vui lòng chờ xử lý");
+                toast.error(
+                    'Bạn đã có yêu cầu giải ngân đang chờ xử lý, Vui lòng chờ xử lý',
+                );
                 break;
             case 404:
-                toast.error("Không tìm thấy chiến dịch");
+                toast.error('Không tìm thấy chiến dịch');
                 break;
             case 401:
-                toast.error("Bạn không có quyền truy cập, chỉnh sửa chiến dịch này");
+                toast.error(
+                    'Bạn không có quyền truy cập, chỉnh sửa chiến dịch này',
+                );
                 break;
             case 402:
-                toast.error("Chiến dịch không thể giải ngân");
+                toast.error('Chiến dịch không thể giải ngân');
                 break;
             case 403:
-                toast.error("Số tiền giải ngân không hợp lệ");
+                toast.error('Số tiền giải ngân không hợp lệ');
                 break;
             case 406:
-                toast.error("Vui lòng nhập các hạng mục chi tiêu trước");
+                toast.error('Vui lòng nhập các hạng mục chi tiêu trước');
                 break;
             default:
-                toast.error("Lỗi không xác định");
+                toast.error('Lỗi không xác định');
                 break;
         }
     };
@@ -131,8 +142,8 @@ export default function GiaiNgan({ ShowModel, setShowModel, id }: Prop) {
     };
 
     const handleSubmit = async () => {
-        if (stk == "") {
-            toast.error("Vui lòng nhập số tài khoản nhận tiền");
+        if (stk == '') {
+            toast.error('Vui lòng nhập số tài khoản nhận tiền');
             return;
         }
         switch (stage) {
@@ -151,9 +162,9 @@ export default function GiaiNgan({ ShowModel, setShowModel, id }: Prop) {
     useEffect(() => {
         (async () => {
             const res = await fetch(`${apiurl}/chiendich/giaingan/${id}`, {
-                method: "GET",
+                method: 'GET',
                 headers: {
-                    Authorization: `Bearer ${localStorage.getItem("JWT")}`,
+                    Authorization: `Bearer ${localStorage.getItem('JWT')}`,
                 },
             });
             const data = await res.json();
@@ -183,13 +194,13 @@ export default function GiaiNgan({ ShowModel, setShowModel, id }: Prop) {
                         <div className="flex flex-col mb-3 gap-2">
                             <p className="m-0">
                                 Số tiền giải ngân sẽ được giải ngân dựa trên các
-                                hạng mục chi tiêu bạn đã thêm{" "}
+                                hạng mục chi tiêu bạn đã thêm{' '}
                             </p>
                             <h5 className="m-0 flex justify-between">
                                 Số tiền giải ngân:
                                 <p className="text-red-500 m-0">
-                                    {" "}
-                                    {formatVND(amount || 0)}{" "}
+                                    {' '}
+                                    {formatVND(amount || 0)}{' '}
                                 </p>
                             </h5>
                         </div>
@@ -198,11 +209,11 @@ export default function GiaiNgan({ ShowModel, setShowModel, id }: Prop) {
                     {(stage == 2 || stage == 3) && (
                         <div className="flex flex-col mb-3 gap-2">
                             <p className="m-0">
-                                Số tiền còn lại (chưa tính thế chân):{" "}
+                                Số tiền còn lại (chưa tính thế chân):{' '}
                                 {formatVND(current || 0)}
                             </p>
                             <p className="m-0">
-                                Số tiền thế chân còn lại:{" "}
+                                Số tiền thế chân còn lại:{' '}
                                 {formatVND(depositholding)}
                             </p>
 
@@ -241,23 +252,20 @@ export default function GiaiNgan({ ShowModel, setShowModel, id }: Prop) {
                                 />
                             </div> */}
                             <div className=" bg-gray-200 px-2 py-2 rounded-lg">
-                                <h5>Ảnh minh chứng sử dụng số tiền đã giải ngân:</h5>
+                                <h5>
+                                    Ảnh minh chứng sử dụng số tiền đã giải ngân:
+                                </h5>
                                 <ul className="flex  items-center gap-2 p-0">
-                                    {
-                                        files.map((file, index) => (
-                                            <li
-                                                key={index}
-                                                
-                                            >
-                                                <img
-                                                    className=" bg-gray-300 w-30 aspect-square object-cover rounded-lg"
-                                                    src={URL.createObjectURL(file)}
-                                                    alt={`file-${index}`}
-                                                    title={file.name}
-                                                />
-                                            </li>
-                                        ))
-                                    }
+                                    {files.map((file, index) => (
+                                        <li key={index}>
+                                            <img
+                                                className=" bg-gray-300 w-30 aspect-square object-cover rounded-lg"
+                                                src={URL.createObjectURL(file)}
+                                                alt={`file-${index}`}
+                                                title={file.name}
+                                            />
+                                        </li>
+                                    ))}
                                 </ul>
                                 <label
                                     className=" 
@@ -266,9 +274,12 @@ export default function GiaiNgan({ ShowModel, setShowModel, id }: Prop) {
                                         w-fit
                                     "
                                     htmlFor="imgs"
-                                >Thêm / đổi ảnh minh chứng</label>
+                                >
+                                    Thêm / đổi ảnh minh chứng
+                                </label>
 
-                                <input type="file"
+                                <input
+                                    type="file"
                                     accept="image/png,image/jpeg,image/jpg,image/webp"
                                     onChange={handleChangeImgs}
                                     multiple
@@ -279,7 +290,9 @@ export default function GiaiNgan({ ShowModel, setShowModel, id }: Prop) {
                             </div>
                             <label htmlFor="stk">Số tiền cần giải ngân: </label>
                             <VNInput
-                                max={(current || 0) + (Number(depositholding || 0))}
+                                max={
+                                    (current || 0) + Number(depositholding || 0)
+                                }
                                 value={amountin}
                                 onChange={setamountin}
                             />

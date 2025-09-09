@@ -1,5 +1,5 @@
-const { removeVietnameseTones } = require("../utils/string");
-const mongoose = require("mongoose");
+const { removeVietnameseTones } = require('../utils/string');
+const mongoose = require('mongoose');
 
 const disbursementSchema = new mongoose.Schema({
     phase1: { type: Boolean, default: false }, // Giai đoạn 1 - Mua sắm
@@ -24,99 +24,94 @@ const disbursementSchema = new mongoose.Schema({
 // ]; // ✅ 25 tỉnh/thành
 
 const MA_MIEN_TRUNG = [
-    "38",
-    "40",
-    "42",
-    "44",
-    "45",
-    "46",
-    "48",
-    "49",
-    "51",
-    "52",
-    "54",
-    "56",
-    "58",
-    "60",
-    "62",
-    "64",
-    "66",
-    "67",
-    "68",
+    '38',
+    '40',
+    '42',
+    '44',
+    '45',
+    '46',
+    '48',
+    '49',
+    '51',
+    '52',
+    '54',
+    '56',
+    '58',
+    '60',
+    '62',
+    '64',
+    '66',
+    '67',
+    '68',
 ]; // ✅ 19 tỉnh/thành
 
 const MA_MIEN_NAM = [
-    "70",
-    "72",
-    "74",
-    "75",
-    "77",
-    "79",
-    "80",
-    "82",
-    "83",
-    "84",
-    "86",
-    "87",
-    "89",
-    "91",
-    "92",
-    "93",
-    "94",
-    "95",
-    "96",
+    '70',
+    '72',
+    '74',
+    '75',
+    '77',
+    '79',
+    '80',
+    '82',
+    '83',
+    '84',
+    '86',
+    '87',
+    '89',
+    '91',
+    '92',
+    '93',
+    '94',
+    '95',
+    '96',
 ]; // ✅ 19 tỉnh/thành
 
 const ChiendichSchema = new mongoose.Schema(
     {
         danhmuc: {
             type: mongoose.Schema.Types.ObjectId,
-            ref: "danhMuc",
+            ref: 'danhMuc',
             required: true,
         },
         tacGia: {
             type: mongoose.Schema.Types.ObjectId,
-            ref: "User",
+            ref: 'User',
         },
         nhanVien: {
             type: mongoose.Schema.Types.ObjectId,
-            ref: "nhanVien",
+            ref: 'nhanVien',
         },
 
         name: { type: String, required: true, unique: true },
         name_unsigned: { type: String },
         desc: { type: String, required: true },
+        thumbnail: { type: String, required: true }, //ảnh bìa chiến dịch
 
-        target: { type: Number, required: true },
         current: { type: Number, default: 0 },
+        target: { type: Number, required: true },
         currentMO: { type: Number, default: 0 },
         deposit: { type: Number, default: 0 },
-        wallet: { type: Number, default: 0 },
-
-        thumbnail: { type: String, required: true }, //ảnh bìa chiến dịch
 
         status: {
             type: String,
-            default: "pending",
+            default: 'pending',
             enum: [
-                "pending",
-                "canceled",
-                "depositWaiting",
-                "inProcess",
-                "pausing",
-                "waitDisbursement1",
-                "waitDisbursement2",
-                "waitDisbursement3",
-                "waitReport",
-                "success",
-                "fail",
+                'pending',
+                'canceled',
+                'depositWaiting',
+                'inProcess',
+                'pausing',
+                'waitDisbursement1',
+                'waitDisbursement2',
+                'waitDisbursement3',
+                'waitReport',
+                'success',
+                'fail',
             ],
         },
         startDate: { type: Date },
         endDate: { type: Date },
-
-        file_Recipient: { type: String, requiref: true },
-        file_Plan: { type: String, requiref: true },
 
         location: {
             provinceId: { type: String, required: true }, // mã tỉnh lọc 3 miền
@@ -126,41 +121,41 @@ const ChiendichSchema = new mongoose.Schema(
             detail: { type: String, required: true }, // số nhà, tên đường...
             region: {
                 type: String,
-                enum: ["Bắc", "Trung", "Nam"],
+                enum: ['Bắc', 'Trung', 'Nam'],
             },
         },
     },
     {
         timestamps: true,
-        collection: "chienDich",
-    }
+        collection: 'chienDich',
+    },
 );
 
-ChiendichSchema.pre("save", function (next) {
-    if (this.isModified("name")) {
+ChiendichSchema.pre('save', function (next) {
+    if (this.isModified('name')) {
         this.name_unsigned = removeVietnameseTones(this.name);
     }
 
     if (
-        !this.isModified("location") &&
-        !this.isModified("location.provinceId")
+        !this.isModified('location') &&
+        !this.isModified('location.provinceId')
     ) {
         next();
     }
 
     const provinceId = this.location.provinceId;
-    if (!provinceId) return next(new Error("provinceId is required"));
+    if (!provinceId) return next(new Error('provinceId is required'));
 
     if (MA_MIEN_TRUNG.includes(String(provinceId))) {
-        this.location.region = "Trung";
+        this.location.region = 'Trung';
     } else if (MA_MIEN_NAM.includes(String(provinceId))) {
-        this.location.region = "Nam";
+        this.location.region = 'Nam';
     } else {
-        this.location.region = "Bắc";
+        this.location.region = 'Bắc';
     }
     next();
 });
 
 const Chiendich =
-    mongoose.models.chienDich || mongoose.model("chienDich", ChiendichSchema);
+    mongoose.models.chienDich || mongoose.model('chienDich', ChiendichSchema);
 module.exports = Chiendich;
