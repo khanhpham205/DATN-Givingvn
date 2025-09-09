@@ -1,26 +1,26 @@
 /* eslint-disable @next/next/no-img-element */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 /* eslint-disable @typescript-eslint/no-unused-vars */
-"use client";
+'use client';
 
-import { use, useEffect, useRef, useState } from "react";
-import Image from "next/image";
-import { Button } from "@mui/material";
-import { toast } from "react-toastify";
-import { Dialog } from "@mui/material";
+import { use, useEffect, useRef, useState } from 'react';
+import Image from 'next/image';
+import { Button } from '@mui/material';
+import { toast } from 'react-toastify';
+import { Dialog } from '@mui/material';
 
-import HangmucCT from "./hangMucChiTieu";
-import GiaiNganmodal from "./giaiNgan.modal";
-import BaoCaomodal from "./baocao.add.modal";
+import HangmucCT from './hangMucChiTieu';
+import GiaiNganmodal from './giaiNgan.modal';
+import BaoCaomodal from './baocao.add.modal';
 
-import Loading from "@/components/loadingPage";
-import DonationList from "@/components/DonateList";
-import Blocknotereader from "@/components/blocknotereader";
-import GooeyNav from "@/components/ui/GooeyNav";
-import { useRouter } from "next/navigation";
-import { useAuth } from "@/Authcontext";
+import Loading from '@/components/loadingPage';
+import DonationList from '@/components/DonateList';
+import Blocknotereader from '@/components/blocknotereader';
+import GooeyNav from '@/components/ui/GooeyNav';
+import { useRouter } from 'next/navigation';
+import { useAuth } from '@/Authcontext';
 
-const formatVND = (value: number) => value.toLocaleString("vi-VN") + " VND";
+const formatVND = (value: number) => value.toLocaleString('vi-VN') + ' VND';
 interface Prop {
     params: Promise<{ id: string }>;
 }
@@ -34,25 +34,25 @@ export default function Chiendichdetail({ params }: Prop) {
 
     const items = [
         {
-            label: "Mô tả chiến dịch",
+            label: 'Mô tả chiến dịch',
             func: () => {
                 settab(1);
             },
         },
         {
-            label: "Danh sách từ thiện",
+            label: 'Danh sách từ thiện',
             func: () => {
                 settab(2);
             },
         },
         {
-            label: "Báo cáo chiến dịch",
+            label: 'Báo cáo chiến dịch',
             func: () => {
                 settab(3);
             },
         },
         {
-            label: "Hạng mục chi tiêu",
+            label: 'Hạng mục chi tiêu',
             func: () => {
                 settab(4);
             },
@@ -72,60 +72,66 @@ export default function Chiendichdetail({ params }: Prop) {
         _id: string;
         name: string;
         avatar: string;
-    }>({ _id: "", name: "", avatar: "" });
+    }>({ _id: '', name: '', avatar: '' });
 
     const payDepositMOMO = async () => {
-        const Promisehandle = fetch(`${process.env.NEXT_PUBLIC_API_URL}/MOMO/deposit`,{
-                method: "POST",
+        const Promisehandle = fetch(
+            `${process.env.NEXT_PUBLIC_API_URL}/MOMO/deposit`,
+            {
+                method: 'POST',
                 headers: {
-                    Authorization: `Bearer ${localStorage.getItem("JWT")}`,
-                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${localStorage.getItem('JWT')}`,
+                    'Content-Type': 'application/json',
                 },
                 body: JSON.stringify({
                     chiendichId: id,
                 }),
-            }
-        ).then(response=>{
-            if(response.status != 200){
-                throw new Error('Đã có lỗi xảy ra khi thanh toán');
-            }
-            return response.json();
-        })
-        .then((data)=>{
-            window.location.href = data.data.payUrl
-            return data;
-        })
+            },
+        )
+            .then((response) => {
+                if (response.status != 200) {
+                    throw new Error('Đã có lỗi xảy ra khi thanh toán');
+                }
+                return response.json();
+            })
+            .then((data) => {
+                window.location.href = data.data.payUrl;
+                return data;
+            });
         toast.promise(Promisehandle, {
             pending: 'Đang xử lý...',
-            success: {render(){
-                return'Đang chuyển hướng'}
+            success: {
+                render() {
+                    return 'Đang chuyển hướng';
+                },
             },
-            error: 'Đã có lỗi xảy ra khi thanh toán'
+            error: 'Đã có lỗi xảy ra khi thanh toán',
         });
-        
     };
 
     useEffect(() => {
         (async () => {
-            if (localStorage.getItem("JWT")) {
+            if (localStorage.getItem('JWT')) {
                 try {
                     const res = await fetch(
                         `${process.env.NEXT_PUBLIC_API_URL}/chiendich/checkowner/${id}`,
                         {
                             headers: {
                                 Authorization: `Bearer ${localStorage.getItem(
-                                    "JWT"
+                                    'JWT',
                                 )}`,
                             },
-                        }
+                        },
                     );
-                    const resbaocao = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/chiendich/baocao/${id}`)
+                    const resbaocao = await fetch(
+                        `${process.env.NEXT_PUBLIC_API_URL}/chiendich/baocao/${id}`,
+                    );
                     const baocaodata = await resbaocao.json();
                     setbaocao(baocaodata.content || '');
                     if (res.status != 200) {
-                        throw Error('Không có quyền truy cập')
+                        throw Error('Không có quyền truy cập');
                     }
-                    
+
                     const data = await res.json();
                     setChiendich(data.chiendich);
                     setowner(data.chiendich.tacGia || data.chiendich.nhanVien);
@@ -134,37 +140,37 @@ export default function Chiendichdetail({ params }: Prop) {
                 } catch (err) {
                     router.push(`/chiendich/${id}`);
                 }
-            }else{
+            } else {
                 router.push(`/chiendich/${id}`);
             }
         })();
 
         const query = new URLSearchParams(window.location.search);
-        const success = query.get("success");
+        const success = query.get('success');
         if (!success) return;
         switch (success) {
-            case "0":
-                toast.success("Thanh toán tiền thế chân thành công");
+            case '0':
+                toast.success('Thanh toán tiền thế chân thành công');
                 // router.refresh();
                 const url = new URL(window.location.href);
-                url.searchParams.delete("success");
+                url.searchParams.delete('success');
                 window.history.replaceState({}, document.title, url.toString());
                 break;
             default:
-                toast.warning("Thanh toán tiền thế chân không thành công");
+                toast.warning('Thanh toán tiền thế chân không thành công');
                 break;
         }
         if (!!success) {
             const url = new URL(window.location.href);
-            url.searchParams.delete("success");
+            url.searchParams.delete('success');
             window.history.replaceState({}, document.title, url.toString());
         }
     }, [id, router]);
 
-    if(!loaded) return  <Loading />
+    if (!loaded) return <Loading />;
     return (
         <>
-            {chiendich && 
+            {chiendich && (
                 <div className="gridsys mt-3">
                     <img
                         className=" col-span-5 border-1 border-gray-200 bg-gray-200 rounded w-full object-cover aspect-square"
@@ -181,55 +187,55 @@ export default function Chiendichdetail({ params }: Prop) {
                                 className={`
                                     text-center rounded text-white p-1  w-full font-bold
                                     ${
-                                        chiendich.status === "pending"
-                                            ? "bg-gray-500"
-                                            : chiendich.status === "canceled"
-                                            ? "bg-rose-500"
+                                        chiendich.status === 'pending'
+                                            ? 'bg-gray-500'
+                                            : chiendich.status === 'canceled'
+                                            ? 'bg-rose-500'
                                             : chiendich.status ===
-                                              "depositWaiting"
-                                            ? "bg-yellow-500"
-                                            : chiendich.status === "inProcess"
-                                            ? "bg-blue-500"
+                                              'depositWaiting'
+                                            ? 'bg-yellow-500'
+                                            : chiendich.status === 'inProcess'
+                                            ? 'bg-blue-500'
                                             : chiendich.status ===
-                                              "waitDisbursement1"
-                                            ? "bg-blue-500"
+                                              'waitDisbursement1'
+                                            ? 'bg-blue-500'
                                             : chiendich.status ===
-                                              "waitDisbursement2"
-                                            ? "bg-blue-500"
+                                              'waitDisbursement2'
+                                            ? 'bg-blue-500'
                                             : chiendich.status ===
-                                              "waitDisbursement3"
-                                            ? "bg-blue-500"
-                                            : chiendich.status === "waitReport"
-                                            ? "bg-blue-500"
-                                            : chiendich.status === "success"
-                                            ? "bg-green-500"
-                                            : chiendich.status === "fail"
-                                            ? "bg-rose-500"
-                                            : ""
+                                              'waitDisbursement3'
+                                            ? 'bg-blue-500'
+                                            : chiendich.status === 'waitReport'
+                                            ? 'bg-blue-500'
+                                            : chiendich.status === 'success'
+                                            ? 'bg-green-500'
+                                            : chiendich.status === 'fail'
+                                            ? 'bg-rose-500'
+                                            : ''
                                     }
                                 `}
                             >
-                                {chiendich.status === "pending"
-                                    ? "Chờ duyệt"
-                                    : chiendich.status === "canceled"
-                                    ? "Đã hủy"
-                                    : chiendich.status === "depositWaiting"
-                                    ? "Đợi đóng tiền thế chân"
-                                    : chiendich.status === "inProcess"
-                                    ? "Đang diễn ra kêu gọi"
-                                    : chiendich.status === "waitDisbursement1"
-                                    ? "Chờ giải ngân giai đoạn 1"
-                                    : chiendich.status === "waitDisbursement2"
-                                    ? "Chờ giải ngân giai đoạn 2"
-                                    : chiendich.status === "waitDisbursement3"
-                                    ? "Chờ giải ngân giai đoạn 3"
-                                    : chiendich.status === "waitReport"
-                                    ? "Chờ báo cáo"
-                                    : chiendich.status === "success"
-                                    ? "Thành công"
-                                    : chiendich.status === "fail"
-                                    ? "Kêu gọi thất bại"
-                                    : ""}
+                                {chiendich.status === 'pending'
+                                    ? 'Chờ duyệt'
+                                    : chiendich.status === 'canceled'
+                                    ? 'Đã hủy'
+                                    : chiendich.status === 'depositWaiting'
+                                    ? 'Đợi đóng tiền thế chân'
+                                    : chiendich.status === 'inProcess'
+                                    ? 'Đang diễn ra kêu gọi'
+                                    : chiendich.status === 'waitDisbursement1'
+                                    ? 'Chờ giải ngân giai đoạn 1'
+                                    : chiendich.status === 'waitDisbursement2'
+                                    ? 'Chờ giải ngân giai đoạn 2'
+                                    : chiendich.status === 'waitDisbursement3'
+                                    ? 'Chờ giải ngân giai đoạn 3'
+                                    : chiendich.status === 'waitReport'
+                                    ? 'Chờ báo cáo'
+                                    : chiendich.status === 'success'
+                                    ? 'Thành công'
+                                    : chiendich.status === 'fail'
+                                    ? 'Kêu gọi thất bại'
+                                    : ''}
                             </div>
                             <div className="w-full">
                                 <div className="flex justify-between w-full">
@@ -238,12 +244,7 @@ export default function Chiendichdetail({ params }: Prop) {
                                         {formatVND(chiendich.deposit)}
                                     </h5>
                                 </div>
-                                <div className="flex justify-between w-full">
-                                    <h5>Số tiền đã có (wallet): </h5>
-                                    <h5 className="!text-red-500">
-                                        {formatVND(chiendich.wallet)}
-                                    </h5>
-                                </div>
+
                                 <div className="flex justify-between w-full">
                                     <h5>Số tiền kêu gọi: </h5>
                                     <h5 className="!text-red-500">
@@ -261,7 +262,7 @@ export default function Chiendichdetail({ params }: Prop) {
 
                         {/* thong tin chi tiet du an */}
                         <div className="w-full flex flex-col gap-2">
-                            {chiendich.status === "inProcess" && (
+                            {chiendich.status === 'inProcess' && (
                                 <div className="w-full flex flex-col p-6 gap-2 items-center rounded bg-gray-200 ">
                                     {/* thong tin nha tu thien */}
                                     <div className="flex w-full flex-row items-center gap-3">
@@ -272,7 +273,7 @@ export default function Chiendichdetail({ params }: Prop) {
                                             src={
                                                 owner.avatar
                                                     ? owner.avatar
-                                                    : "/user.png"
+                                                    : '/user.png'
                                             }
                                             alt="anh"
                                         />
@@ -294,7 +295,7 @@ export default function Chiendichdetail({ params }: Prop) {
                                                 width: `${Math.round(
                                                     (chiendich.current /
                                                         chiendich.target) *
-                                                        100
+                                                        100,
                                                 )}%`,
                                             }}
                                         ></div>
@@ -305,7 +306,7 @@ export default function Chiendichdetail({ params }: Prop) {
                                                 width: `${Math.round(
                                                     (chiendich.current /
                                                         chiendich.target) *
-                                                        100
+                                                        100,
                                                 )}%`,
                                             }}
                                         ></div>
@@ -313,7 +314,7 @@ export default function Chiendichdetail({ params }: Prop) {
                                             {Math.round(
                                                 (chiendich.current /
                                                     chiendich.target) *
-                                                    100
+                                                    100,
                                             )}
                                             %
                                         </p>
@@ -330,7 +331,7 @@ export default function Chiendichdetail({ params }: Prop) {
 
                             <div className="">
                                 {/* cac nut chuwc nanwg */}
-                                {chiendich.status === "depositWaiting" && (
+                                {chiendich.status === 'depositWaiting' && (
                                     <Button
                                         variant="outlined"
                                         className=""
@@ -339,7 +340,11 @@ export default function Chiendichdetail({ params }: Prop) {
                                         Thanh toán tiền thế chân
                                     </Button>
                                 )}
-                                {["waitDisbursement1", "waitDisbursement2", "waitDisbursement3"].includes(chiendich.status) && (
+                                {[
+                                    'waitDisbursement1',
+                                    'waitDisbursement2',
+                                    'waitDisbursement3',
+                                ].includes(chiendich.status) && (
                                     <Button
                                         variant="contained"
                                         onClick={() =>
@@ -348,22 +353,21 @@ export default function Chiendichdetail({ params }: Prop) {
                                     >
                                         Giải ngân
                                     </Button>
-                            )}
-                            {[
-                                "waitDisbursement3",
-                                "waitReport"
-                            ].includes(chiendich.status) && (
-                                <div className="flex flex-col gap-2 mt-2">
-                                    <Button
-                                        variant="contained"
-                                        onClick={() =>
-                                            setOpenBaoCaoModal(true)
-                                        }
-                                    >
-                                        Báo cáo & Kết thúc chiến dịch
-                                    </Button>
-                                </div>
-                            )}
+                                )}
+                                {['waitDisbursement3', 'waitReport'].includes(
+                                    chiendich.status,
+                                ) && (
+                                    <div className="flex flex-col gap-2 mt-2">
+                                        <Button
+                                            variant="contained"
+                                            onClick={() =>
+                                                setOpenBaoCaoModal(true)
+                                            }
+                                        >
+                                            Báo cáo & Kết thúc chiến dịch
+                                        </Button>
+                                    </div>
+                                )}
                             </div>
                         </div>
                     </div>
@@ -379,20 +383,20 @@ export default function Chiendichdetail({ params }: Prop) {
                         />
                     </div>
 
-                    <div className={`${tab === 1 ? "" : "hidden"} fullcol`}>
+                    <div className={`${tab === 1 ? '' : 'hidden'} fullcol`}>
                         <Blocknotereader content={chiendich?.desc} />
                     </div>
-                    <div className={`${tab === 2 ? "" : "hidden"} fullcol`}>
+                    <div className={`${tab === 2 ? '' : 'hidden'} fullcol`}>
                         <DonationList id={id} />
                     </div>
-                    <div className={`${tab === 3 ? "" : "hidden"} fullcol`}>
-                        {baocao?
-                            <Blocknotereader content={baocao} />:
+                    <div className={`${tab === 3 ? '' : 'hidden'} fullcol`}>
+                        {baocao ? (
+                            <Blocknotereader content={baocao} />
+                        ) : (
                             <p>Chưa có báo cáo</p>
-                        }
+                        )}
                     </div>
-                    <div className={`${tab === 4 ? "" : "hidden"} fullcol`}>
-                        
+                    <div className={`${tab === 4 ? '' : 'hidden'} fullcol`}>
                         <HangmucCT id={id} chiendichstatus={chiendich.status} />
                     </div>
 
@@ -403,7 +407,7 @@ export default function Chiendichdetail({ params }: Prop) {
                         {dialogContent}
                     </Dialog>
                 </div>
-            }
+            )}
 
             {/* {openModal && (
                 <div
