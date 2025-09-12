@@ -737,13 +737,12 @@ const getChiendichById = async (req, res) => {
             .populate('danhmuc')
             .populate('tacGia', 'name avatar info_name role')
             .populate('nhanVien', 'name avatar');
-        chiendich.thumbnail = process.env.BASE_URL + chiendich.thumbnail;
-
-        chiendich.desc = getdesc(chiendich.desc);
-
         if (!chiendich) {
             return res.status(400).json({ Error: 'Chiến dịch không tồn tại' });
         }
+        chiendich.thumbnail = process.env.BASE_URL + chiendich.thumbnail;
+
+        chiendich.desc = getdesc(chiendich.desc);
 
         // if(chiendich.status == 'pending' && !req.admin){
         //     return res.status(401).json({Error:'Chiến dịch chưa được duyệt'})
@@ -1365,9 +1364,8 @@ const duyetyeucauGiaiNgan = async (req, res) => {
                 subject: 'Yêu cầu giải ngân đã được duyệt',
                 text: `Yêu cầu giải ngân của chiến dịch ${
                     yeucau.chienDich.name
-                } của bạn đã được duyệt và chuyển khoản.\nSố tiền còn lại của chiến dịch là:\n   - Wallet: ${
-                    yeucau.chienDich.wallet
-                }\n   - Current: ${yeucau.chienDich.current}\n   - Deposit: ${
+                } của bạn đã được duyệt và chuyển khoản.\nSố tiền còn lại của chiến dịch là:\n   
+                - Current: ${yeucau.chienDich.current}\n   - Deposit: ${
                     yeucau.chienDich.deposit
                 }\n    Total: ${
                     yeucau.chienDich.current +

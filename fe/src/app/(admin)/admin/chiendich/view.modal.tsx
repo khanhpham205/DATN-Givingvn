@@ -1,18 +1,18 @@
 /* eslint-disable @next/next/no-img-element */
 /* eslint-disable @typescript-eslint/no-unused-vars */
 
-import { useEffect, useState } from "react";
-import { mutate } from "swr";
-import { toast } from "react-toastify";
+import { useEffect, useState } from 'react';
+import { mutate } from 'swr';
+import { toast } from 'react-toastify';
 
-import Image from "next/image";
-import Button from "react-bootstrap/Button";
-import Modal from "react-bootstrap/Modal";
+import Image from 'next/image';
+import Button from 'react-bootstrap/Button';
+import Modal from 'react-bootstrap/Modal';
 
-import Blocknotereader from "@/components/blocknotereader";
-import GooeyNav from "@/components/ui/GooeyNav";
-import DonationList from "@/components/DonateList";
-import HangmucCT from "@/components/HangMucChiTieu";
+import Blocknotereader from '@/components/blocknotereader';
+import GooeyNav from '@/components/ui/GooeyNav';
+import DonationList from '@/components/DonateList';
+import HangmucCT from '@/components/HangMucChiTieu';
 
 // pause resume ban
 
@@ -21,15 +21,17 @@ interface Prop {
     setShowUpdateModel: (value: boolean) => void;
     chiendich: M_chiendich | undefined;
 }
-const formatVND = (value: number) => value.toLocaleString("vi-VN") + " VND";
+const formatVND = (value: number) => value.toLocaleString('vi-VN') + ' VND';
+
 export default function ViewChiendich(props: Prop) {
     const { ShowUpdateModel, setShowUpdateModel, chiendich } = props;
     const [tab, settab] = useState<number>(1);
-    const [baocao, setbaocao] = useState<string>("");
+    const [baocao, setbaocao] = useState<string>('');
 
     const handleClose = () => {
         setShowUpdateModel(false);
     };
+    console.log(chiendich);
 
     const handleDuyet = async () => {
         const fe = await fetch(
@@ -37,35 +39,35 @@ export default function ViewChiendich(props: Prop) {
                 chiendich!._id
             }`,
             {
-                method: "POST",
+                method: 'POST',
                 headers: {
-                    Accept: "application/json",
-                    Authorization: `Bearer ${localStorage.getItem("JWT")}`,
+                    Accept: 'application/json',
+                    Authorization: `Bearer ${localStorage.getItem('JWT')}`,
                 },
-            }
+            },
         );
         switch (fe.status) {
             case 200:
-                toast.success("Duyệt chiến dịch thành công");
+                toast.success('Duyệt chiến dịch thành công');
                 handleClose();
                 mutate(`${process.env.NEXT_PUBLIC_API_URL}/chiendich/`);
                 break;
             case 400:
-                toast.warning("Bạn không có quyền duyệt chiến dịch");
+                toast.warning('Bạn không có quyền duyệt chiến dịch');
                 break;
             case 404:
-                toast.warning("Không tìm thấy chiến dịch");
+                toast.warning('Không tìm thấy chiến dịch');
                 break;
             case 401:
-                toast.warning("Chiến dịch đã được duyệt hoặc không cần duyệt");
+                toast.warning('Chiến dịch đã được duyệt hoặc không cần duyệt');
                 break;
             case 402:
                 toast.warning(
-                    "Bạn không thể duyệt chiến dịch ngoài vùng quản lý"
+                    'Bạn không thể duyệt chiến dịch ngoài vùng quản lý',
                 );
                 break;
             default:
-                toast.warning("Thao tác thất bại, thử lại sau!");
+                toast.warning('Thao tác thất bại, thử lại sau!');
                 break;
         }
     };
@@ -75,165 +77,182 @@ export default function ViewChiendich(props: Prop) {
                 chiendich!._id
             }`,
             {
-                method: "POST",
+                method: 'POST',
                 headers: {
-                    Accept: "application/json",
-                    Authorization: `Bearer ${localStorage.getItem("JWT")}`,
+                    Accept: 'application/json',
+                    Authorization: `Bearer ${localStorage.getItem('JWT')}`,
                 },
-            }
+            },
         );
         switch (fe.status) {
             case 200:
-                toast.success("Từ chôi chiến dịch thành công");
+                toast.success('Từ chôi chiến dịch thành công');
                 handleClose();
                 mutate(`${process.env.NEXT_PUBLIC_API_URL}/chiendich/`);
                 break;
             case 400:
-                toast.warning("Bạn không có quyền duyệt chiến dịch");
+                toast.warning('Bạn không có quyền duyệt chiến dịch');
                 break;
             case 404:
-                toast.warning("Không tìm thấy chiến dịch");
+                toast.warning('Không tìm thấy chiến dịch');
                 break;
             case 401:
-                toast.warning("Chiến dịch đã được duyệt hoặc không cần duyệt");
+                toast.warning('Chiến dịch đã được duyệt hoặc không cần duyệt');
                 break;
             case 402:
                 toast.warning(
-                    "Bạn không thể duyệt chiến dịch ngoài vùng quản lý"
+                    'Bạn không thể duyệt chiến dịch ngoài vùng quản lý',
                 );
                 break;
             default:
-                toast.warning("Thao tác thất bại, thử lại sau!");
+                toast.warning('Thao tác thất bại, thử lại sau!');
                 break;
         }
     };
 
     const handlePause = async () => {
-        const pausePromise = fetch(`${process.env.NEXT_PUBLIC_API_URL}/chiendich/pause/${chiendich!._id}`, {
-            method: 'POST',
-            headers: {
-                Accept: 'application/json',
-                Authorization: `Bearer ${localStorage.getItem('JWT')}`
-            }
-        })
-        .then(response => {
+        const pausePromise = fetch(
+            `${process.env.NEXT_PUBLIC_API_URL}/chiendich/pause/${
+                chiendich!._id
+            }`,
+            {
+                method: 'POST',
+                headers: {
+                    Accept: 'application/json',
+                    Authorization: `Bearer ${localStorage.getItem('JWT')}`,
+                },
+            },
+        ).then((response) => {
             if (!response.ok) {
                 throw new Error('Lỗi HTTP: ' + response.status);
             }
-            if(response.status == 200){
+            if (response.status == 200) {
                 mutate(`${process.env.NEXT_PUBLIC_API_URL}/chiendich/`);
-                chiendich!.status='pausing'
+                chiendich!.status = 'pausing';
                 return response;
-            }else{
+            } else {
                 throw new Error('Không thể dừng chiến dịch');
             }
-        })
+        });
 
         toast.promise(pausePromise, {
             pending: 'Đang xử lý...',
-            success: {render(){
-                return'Đã dừng chiến dịch thành công'}
+            success: {
+                render() {
+                    return 'Đã dừng chiến dịch thành công';
+                },
             },
-            error: 'Không thể dừng chiến dịch'
+            error: 'Không thể dừng chiến dịch',
         });
     };
     const handleResume = async () => {
-        const pausePromise = fetch(`${process.env.NEXT_PUBLIC_API_URL}/chiendich/resume/${chiendich!._id}`, {
-            method: 'POST',
-            headers: {
-                Accept: 'application/json',
-                Authorization: `Bearer ${localStorage.getItem('JWT')}`
-            }
-        })
-        .then(response => {
+        const pausePromise = fetch(
+            `${process.env.NEXT_PUBLIC_API_URL}/chiendich/resume/${
+                chiendich!._id
+            }`,
+            {
+                method: 'POST',
+                headers: {
+                    Accept: 'application/json',
+                    Authorization: `Bearer ${localStorage.getItem('JWT')}`,
+                },
+            },
+        ).then((response) => {
             if (!response.ok) {
                 throw new Error('Lỗi HTTP: ' + response.status);
             }
-            if(response.status == 200){
+            if (response.status == 200) {
                 mutate(`${process.env.NEXT_PUBLIC_API_URL}/chiendich/`);
-                chiendich!.status='inProcess'
+                chiendich!.status = 'inProcess';
                 return response;
-            }else{
+            } else {
                 throw new Error('Không thể dừng chiến dịch');
             }
-        })
+        });
 
         toast.promise(pausePromise, {
             pending: 'Đang xử lý...',
-            success: {render(){
-                return'Đã tiếp tục chiến dịch thành công'}
+            success: {
+                render() {
+                    return 'Đã tiếp tục chiến dịch thành công';
+                },
             },
-            error: 'Không thể tiếp tục chiến dịch'
+            error: 'Không thể tiếp tục chiến dịch',
         });
     };
     const handleBan = async () => {
-        const pausePromise = fetch(`${process.env.NEXT_PUBLIC_API_URL}/chiendich/ban/${chiendich!._id}`, {
-            method: 'POST',
-            headers: {
-                Accept: 'application/json',
-                Authorization: `Bearer ${localStorage.getItem('JWT')}`
-            }
-        })
-        .then(response => {
+        const pausePromise = fetch(
+            `${process.env.NEXT_PUBLIC_API_URL}/chiendich/ban/${
+                chiendich!._id
+            }`,
+            {
+                method: 'POST',
+                headers: {
+                    Accept: 'application/json',
+                    Authorization: `Bearer ${localStorage.getItem('JWT')}`,
+                },
+            },
+        ).then((response) => {
             if (!response.ok) {
                 throw new Error('Lỗi HTTP: ' + response.status);
             }
-            if(response.status == 200){
+            if (response.status == 200) {
                 mutate(`${process.env.NEXT_PUBLIC_API_URL}/chiendich/`);
-                chiendich!.status='canceled'
-                
+                chiendich!.status = 'canceled';
+
                 return response;
-            }else{
+            } else {
                 throw new Error('Không thể dừng chiến dịch');
             }
-        })
+        });
 
         toast.promise(pausePromise, {
             pending: 'Đang xử lý...',
-            success: {render(){
-                return'Đã hủy chiến dịch thành công'}
+            success: {
+                render() {
+                    return 'Đã hủy chiến dịch thành công';
+                },
             },
-            error: 'Không thể hủy chiến dịch'
+            error: 'Không thể hủy chiến dịch',
         });
     };
 
- 
     useEffect(() => {
         console.log(chiendich?.status);
-        if (chiendich?.status == "success") {
+        if (chiendich?.status == 'success') {
             (async () => {
                 const resbaocao = await fetch(
-                    `${process.env.NEXT_PUBLIC_API_URL}/chiendich/baocao/${chiendich._id}`
+                    `${process.env.NEXT_PUBLIC_API_URL}/chiendich/baocao/${chiendich._id}`,
                 );
                 const baocaodata = await resbaocao.json();
-                setbaocao(baocaodata.content || "");
+                setbaocao(baocaodata.content || '');
             })();
         } else {
-            setbaocao("");
+            setbaocao('');
         }
     }, [chiendich]);
 
     const items = [
         {
-            label: "Mô tả chiến dịch",
+            label: 'Mô tả chiến dịch',
             func: () => {
                 settab(1);
             },
         },
         {
-            label: "Danh sách từ thiện",
+            label: 'Danh sách từ thiện',
             func: () => {
                 settab(2);
             },
         },
         {
-            label: "Báo cáo chiến dịch",
+            label: 'Báo cáo chiến dịch',
             func: () => {
                 settab(3);
             },
         },
         {
-            label: "Hạng mục chi tiêu",
+            label: 'Hạng mục chi tiêu',
             func: () => {
                 settab(4);
             },
@@ -249,7 +268,7 @@ export default function ViewChiendich(props: Prop) {
             size="lg"
         >
             <Modal.Header closeButton>
-                <Modal.Title style={{ color: "var(--secondary)" }}>
+                <Modal.Title style={{ color: 'var(--secondary)' }}>
                     Chi tiết chiến dịch
                 </Modal.Title>
             </Modal.Header>
@@ -281,11 +300,11 @@ export default function ViewChiendich(props: Prop) {
                                                     Tên: {chiendich.tacGia.name}
                                                 </h5>
                                                 <h5 className="m-0">
-                                                    Tên thật:{" "}
+                                                    Tên thật:{' '}
                                                     {chiendich.tacGia.info_name}
                                                 </h5>
                                                 <h5 className="m-0">
-                                                    Role:{" "}
+                                                    Role:{' '}
                                                     {chiendich.tacGia.role}
                                                 </h5>
                                             </div>
@@ -307,15 +326,12 @@ export default function ViewChiendich(props: Prop) {
                                 <h4 className="m-0">
                                     Thế chân: {formatVND(chiendich.deposit)}
                                 </h4>
-                                <h4 className="m-0">
-                                    Đã có: {formatVND(chiendich.wallet)}
-                                </h4>
                             </div>
                         </div>
                         <h5>
-                            Địa chỉ: {chiendich.location.detail},{" "}
-                            {chiendich.location.ward},{" "}
-                            {chiendich.location.district},{" "}
+                            Địa chỉ: {chiendich.location.detail},{' '}
+                            {chiendich.location.ward},{' '}
+                            {chiendich.location.district},{' '}
                             {chiendich.location.province}
                         </h5>
 
@@ -333,21 +349,21 @@ export default function ViewChiendich(props: Prop) {
                             </div>
                             <div
                                 className={`${
-                                    tab === 1 ? "" : "hidden"
+                                    tab === 1 ? '' : 'hidden'
                                 } fullcol`}
                             >
                                 <Blocknotereader content={chiendich?.desc} />
                             </div>
                             <div
                                 className={`${
-                                    tab === 2 ? "" : "hidden"
+                                    tab === 2 ? '' : 'hidden'
                                 } fullcol`}
                             >
-                                <DonationList id={chiendich?._id || ""} />
+                                <DonationList id={chiendich?._id || ''} />
                             </div>
                             <div
                                 className={`${
-                                    tab === 3 ? "" : "hidden"
+                                    tab === 3 ? '' : 'hidden'
                                 } fullcol`}
                             >
                                 {baocao ? (
@@ -358,11 +374,11 @@ export default function ViewChiendich(props: Prop) {
                             </div>
                             <div
                                 className={`${
-                                    tab === 4 ? "" : "hidden"
+                                    tab === 4 ? '' : 'hidden'
                                 } fullcol`}
                             >
                                 <HangmucCT
-                                    id={chiendich?._id || ""}
+                                    id={chiendich?._id || ''}
                                     chiendichstatus={chiendich.status}
                                 />
                             </div>
@@ -372,7 +388,7 @@ export default function ViewChiendich(props: Prop) {
             </Modal.Body>
 
             <Modal.Footer>
-                {chiendich?.status == "pending" && (
+                {chiendich?.status == 'pending' && (
                     <>
                         <Button onClick={handleDuyet}>Duyệt chiến dịch</Button>
                         <Button onClick={handleTochoi} variant="warning">
@@ -380,13 +396,17 @@ export default function ViewChiendich(props: Prop) {
                         </Button>
                     </>
                 )}
-                {chiendich?.status == "inProcess" && (
+                {chiendich?.status == 'inProcess' && (
                     <Button onClick={handlePause}>Dừng chiến dịch</Button>
                 )}
-                {chiendich?.status == "pausing" && <>
-                    <Button onClick={handleResume}>Tiếp tục chiến dịch</Button>
-                    <Button onClick={handleBan}>Hủy chiến dịch</Button>
-                </>}
+                {chiendich?.status == 'pausing' && (
+                    <>
+                        <Button onClick={handleResume}>
+                            Tiếp tục chiến dịch
+                        </Button>
+                        <Button onClick={handleBan}>Hủy chiến dịch</Button>
+                    </>
+                )}
                 <Button variant="secondary" onClick={handleClose}>
                     Close
                 </Button>
