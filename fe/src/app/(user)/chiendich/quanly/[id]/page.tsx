@@ -257,6 +257,12 @@ export default function Chiendichdetail({ params }: Prop) {
                                         {formatVND(chiendich.current)}
                                     </h5>
                                 </div>
+                                <div className="flex justify-between w-full">
+                                    <h5>Số tiền còn lại: </h5>
+                                    <h5 className="!text-red-500">
+                                        {formatVND(chiendich.currentMO)}
+                                    </h5>
+                                </div>
                             </div>
                         </div>
 

@@ -1365,13 +1365,11 @@ const duyetyeucauGiaiNgan = async (req, res) => {
                 text: `Yêu cầu giải ngân của chiến dịch ${
                     yeucau.chienDich.name
                 } của bạn đã được duyệt và chuyển khoản.\nSố tiền còn lại của chiến dịch là:\n   
-                - Current: ${yeucau.chienDich.current}\n   - Deposit: ${
-                    yeucau.chienDich.deposit
-                }\n    Total: ${
-                    yeucau.chienDich.current +
-                    yeucau.chienDich.wallet +
-                    yeucau.chienDich.deposit
-                }`,
+                    Total: ${
+                        yeucau.chienDich.current +
+                        yeucau.chienDich.wallet +
+                        yeucau.chienDich.deposit
+                    }`,
                 attachments: [
                     {
                         filename: file.filename,

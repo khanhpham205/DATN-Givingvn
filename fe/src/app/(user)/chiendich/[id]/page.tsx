@@ -489,10 +489,10 @@ export default function Chiendichdetail({ params }: Prop) {
                                             max={
                                                 chiendich.target -
                                                     chiendich.current <
-                                                50000000
+                                                45000000
                                                     ? chiendich.target -
                                                       chiendich.current
-                                                    : 50000000
+                                                    : 45000000
                                             }
                                         />
                                     </div>

@@ -70,7 +70,8 @@ const DonateMOMO = async (req, res) => {
         return res
             .status(400)
             .json({ message: 'Thiếu amount hoặc campaignId' });
-    // console.log(cd, tax, amount);
+    if (amount < 10000 && amount > 50000000)
+        return res.status(403).json({ message: 'Số tiền không hợp lệ' });
 
     if (cd + tax != amount)
         return res.status(403).json({ message: 'Số tiền không hợp lệ' });

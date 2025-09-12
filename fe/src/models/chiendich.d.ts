@@ -1,45 +1,46 @@
 interface M_chiendich {
     _id: string;
     danhmuc: M_danhmuc;
-    author?:{
+    author?: {
         _id: string;
         name: string;
         avatar: string;
-    } | null
-    tacGia?:{
+    } | null;
+    tacGia?: {
         _id: string;
         name: string;
         info_name?: string;
         avatar: string;
-        role:string;
-    }| null
-    nhanVien?:{
+        role: string;
+    } | null;
+    nhanVien?: {
         _id: string;
         name: string;
         avatar: string;
-    }| null
+    } | null;
     name: string;
     name_unsigned: string;
     desc: string;
     status: string;
     current: number;
+    currentMO: number;
     target: number;
     thumbnail: string;
     startDate: string;
     endDate: string;
-    location:{
-        provinceId:number
+    location: {
+        provinceId: number;
         province: string;
         district: string;
         ward: string;
         detail: string;
         region: string;
         regionId: number;
-    }
+    };
     createdAt: string;
     updatedAt: string;
-    deposit:number;
-    wallet:number;
+    deposit: number;
+    wallet: number;
 }
 interface M_Volunteer {
     _id: string;
@@ -48,7 +49,7 @@ interface M_Volunteer {
         _id: string;
         name: string;
         avatar?: string;
-    }
+    };
 }
 interface M_Donation {
     _id: string;
@@ -58,7 +59,7 @@ interface M_Donation {
         _id: string;
         name: string;
         info_name?: string;
-    }
+    };
 }
 interface M_HangMucChiTieu {
     _id: string;
@@ -67,13 +68,12 @@ interface M_HangMucChiTieu {
     quantity: number;
     total: number;
     chienDich: string;
-
 }
 interface M_YeuCauGiaiNgan {
     _id: string;
     chienDich: M_chiendich;
     user: M_user;
-    STKUser:string;
+    STKUser: string;
     type: string;
     message: string;
     amount: number;
@@ -82,8 +82,6 @@ interface M_YeuCauGiaiNgan {
     UsedFilePath?: string[];
     updatedAt: string;
 }
-
-
 
 interface WardOption {
     label: string;
