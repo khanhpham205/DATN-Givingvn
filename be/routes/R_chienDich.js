@@ -74,7 +74,9 @@ const uploadfilesudungtien = multer({
         },
         filename: function (req, file, cb) {
             const ext = path.extname(file.originalname);
-            const filename = `filesudung-${req.filesudung}${ext}`;
+            const filename = `filesudung-${
+                req.filesudung
+            }-${new Date()}.${ext}`;
             cb(null, filename);
         },
     }),
