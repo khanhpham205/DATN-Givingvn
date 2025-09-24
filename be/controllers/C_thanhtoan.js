@@ -690,6 +690,8 @@ const moduleRefundMOMO = async (id, amount) => {
         .digest('hex');
 
     try {
+        console.log('refund quyen gop', amount);
+
         const response = await axios.post(momoConfig.refundUrl, {
             partnerCode: momoConfig.partnerCode,
             accessKey: momoConfig.accessKey,

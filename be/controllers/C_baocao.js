@@ -122,6 +122,8 @@ const refundSauHoanThanh = (id, percent) => {
             if (quyengops.length > 0) {
                 quyengops.forEach((quyengop) => {
                     const refundAmount = quyengop.amount * (percent / 100);
+                    console.log(refundAmount);
+
                     moduleRefundMOMO(quyengop._id, refundAmount);
                 });
             }
