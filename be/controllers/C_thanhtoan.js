@@ -675,7 +675,7 @@ const moduleRefundMOMO = async (id, amount) => {
     else if (quyengop.paymentGateway != 'momo') return false;
     else if (quyengop.status == 'refunded') return false;
 
-    const rawSignature = [
+    const rawSignature1 = [
         `accessKey=${momoConfig.accessKey}`,
         `amount=${String(amount)}`,
         `description=`,
@@ -684,14 +684,13 @@ const moduleRefundMOMO = async (id, amount) => {
         `requestId=${quyengop._id}`,
         `transId=${quyengop.transactionId}`,
     ].join('&');
-    const signature = crypto
+    const signature1 = crypto
         .createHmac('sha256', momoConfig.secretKey)
-        .update(rawSignature)
+        .update(rawSignature1)
         .digest('hex');
 
     try {
         console.log('refund quyen gop', amount);
-
         const response = await axios.post(momoConfig.refundUrl, {
             partnerCode: momoConfig.partnerCode,
             accessKey: momoConfig.accessKey,
@@ -700,7 +699,7 @@ const moduleRefundMOMO = async (id, amount) => {
             orderId: String(quyengop._id + new Date().getTime()),
             transId: String(quyengop.transactionId),
             orderInfo: 'Refund',
-            signature: signature,
+            signature: signature1,
         });
         if (response.status == 200) {
             quyengop.status = 'refunded';
